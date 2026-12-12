@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정우소프트웨어</title>
+<meta name="description" content="정우소프트웨어 - 소프트웨어 개발 및 판매. 커플룩 앱 제작사.">
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#666; --bg:#fafafa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:var(--bg); line-height:1.7; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  nav { display:flex; justify-content:space-between; align-items:center; height:60px; }
+  .logo { font-weight:800; font-size:1.2rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav ul { display:flex; gap:20px; list-style:none; }
+  nav a { color:var(--gray); text-decoration:none; font-size:.95rem; }
+  nav a:hover { color:var(--main); }
+  .hero { text-align:center; padding:90px 20px 70px; background:linear-gradient(135deg,#fff0f3,#fff); }
+  .hero h1 { font-size:2.2rem; margin-bottom:12px; }
+  .hero p { color:var(--gray); font-size:1.1rem; }
+  section { padding:60px 0; }
+  h2 { font-size:1.6rem; margin-bottom:24px; text-align:center; }
+  .card { background:#fff; border-radius:16px; padding:32px; box-shadow:0 4px 20px rgba(0,0,0,.06); display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .card .icon { width:96px; height:96px; border-radius:22px; background:var(--main); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2.6rem; flex-shrink:0; }
+  .card .info { flex:1; min-width:220px; }
+  .card h3 { font-size:1.4rem; margin-bottom:6px; }
+  .card p { color:var(--gray); margin-bottom:16px; }
+  .btn { display:inline-block; padding:10px 22px; border-radius:30px; background:var(--main); color:#fff; text-decoration:none; font-weight:600; margin:4px 6px 4px 0; }
+  .btn.line { background:#fff; color:var(--main); border:2px solid var(--main); }
+  .about { text-align:center; color:var(--gray); max-width:640px; margin:0 auto; }
+  footer { text-align:center; padding:30px 20px; color:#999; font-size:.85rem; border-top:1px solid #eee; background:#fff; }
+  @media (max-width:600px){ .hero h1{font-size:1.7rem;} nav ul{gap:12px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="./">정우<span>소프트웨어</span></a>
+      <ul>
+        <li><a href="#products">제품</a></li>
+        <li><a href="#about">회사소개</a></li>
+        <li><a href="#contact">문의</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>일상을 더 즐겁게 만드는 앱</h1>
+  <p>친구처럼 정감있게</p>
+  <p>개인의 일상을 따뜻하게 하는</p>
+  <p>소프트웨어</p>
+</div>
+
+<section id="products">
+  <div class="wrap">
+    <h2>제품</h2>
+    <div class="card">
+      <div class="icon">💑</div>
+      <div class="info">
+        <h3>커플룩</h3>
+        <!-- 수정: 커플룩 한 줄 소개 -->
+        <p>부부 연인 가족 친구 등 커플 사이의 스마트폰 라이프 공유</p>
+        <a class="btn" href="couplelook.html">자세히 보기</a>
+        <a class="btn line" href="https://github.com/jwsft/couplelook/releases/latest">다운로드</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" style="background:#fff;">
+  <div class="wrap">
+    <h2>정우(情友) 소프트웨어는</h2>
+    <p class="about">
+      개인PC 및 스마트폰 소프트웨어를 공급합니다.<br>
+      학생 직장인 주부 은퇴자의 디지탈 라이프를<br>
+      따뜻하게 하는 쉽고 편리한 앱을 추구합니다.
+    </p>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap" style="text-align:center;">
+    <h2>문의</h2>
+    <p style="color:var(--gray); margin-bottom:16px;">제품 문의, 오류 신고, 제안 모두 환영합니다.</p>
+    <a class="btn" href="mailto:jungwoosw@naver.com">이메일 보내기</a>
+  </div>
+</section>
+
+<footer>
+  © 2026 정우소프트웨어. All rights reserved. · <a href="privacy.html" style="color:#999;">개인정보처리방침</a>
+</footer>
+
+</body>
+</html>
