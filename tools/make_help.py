@@ -21,6 +21,36 @@ PAGE_NAMES = [
     ("커플 등록", "couple"),
 ]
 
+# "버튼과 메뉴" 는 길어서 최상위 메뉴 ("### 메뉴 ▾") 하나에 한 파일로 나눔. 제목의 "(" 앞부분에 이 글자가 있으면 그 이름
+MENU_NAMES = [
+    ("모드", "menu-mode"),
+    ("커플", "menu-couple"),
+    ("아나로그", "menu-analog"),
+    ("디지탈", "menu-digital"),
+    ("스케쥴", "menu-schedule"),
+    ("일정관리", "menu-sync"),
+    ("play", "menu-play"),
+    ("달력", "menu-calendar"),
+]
+MENU_GROUP = "버튼과 메뉴"
+
+def split_menu(title, sec):
+    """버튼과 메뉴 쪽을 "### 제목" 마다 나눔. 앞의 공통 설명은 첫 파일 맨 위에. [(파일, 제목, html), …]"""
+    chunks = re.split(r"(?=<h3 )", sec)
+    intro, subs = chunks[0], chunks[1:]
+    out = []
+    for k, sub in enumerate(subs):
+        h3 = plain(re.search(r"<h3[^>]*>(.*?)</h3>", sub).group(1))
+        short = h3.split("(")[0].strip()
+        name = next((n for key, n in MENU_NAMES if key in short), f"menu-{k + 1}")
+        if k == 0:
+            body = intro + sub
+        else:
+            # 나머지 파일은 그 메뉴 제목을 쪽 제목(h2 모양)으로
+            body = re.sub(r"<h3 (id=\"[^\"]+\")>(.*?)</h3>", r"<h2 \1>\2</h2>", sub, count=1)
+        out.append((f"help/{name}.html", f"{title} · {short}", body))
+    return out
+
 def slug(text, seen):
     # GitHub 와 같은 규칙: 소문자, 글자·숫자·_·-·공백만 남기고 공백 → -
     s = re.sub(r"<[^>]+>", "", text)
@@ -62,7 +92,11 @@ def main():
         sec = ids(sec)
         sec = re.sub(r"<hr\s*/?>\s*$", "", sec.strip())
         title = plain(re.search(r"<h2[^>]*>(.*?)</h2>", sec).group(1))
-        pages.append({"file": f"help/{page_name(title, i)}.html", "title": title, "html": sec})
+        if title.startswith(MENU_GROUP):
+            for f, t, h in split_menu(title, sec):
+                pages.append({"file": f, "title": t, "html": h, "group": MENU_GROUP})
+        else:
+            pages.append({"file": f"help/{page_name(title, i)}.html", "title": title, "html": sec})
     intro = re.sub(r"<hr\s*/?>\s*$", "", intro.strip())
 
     # #id 링크가 다른 쪽에 있으면 그 파일로
@@ -79,12 +113,24 @@ def main():
         return re.sub(r'href="#([^"]+)"', rep, chunk)
 
     # 목차 (help.html)
-    toc = "".join(f'<li><a href="{pg["file"]}">{html.escape(pg["title"])}</a></li>' for pg in pages)
+    # 목차: 버튼과 메뉴는 한 줄 아래에 메뉴별 쪽을 묶어서
+    toc = ""
+    for pg in pages:
+        g = pg.get("group")
+        if not g:
+            toc += f'<li><a href="{pg["file"]}">{html.escape(pg["title"])}</a></li>'
+        elif pg is next(q for q in pages if q.get("group") == g):
+            items = "".join(f'<li><a href="{q["file"]}">{html.escape(q["title"][len(g) + 3:])}</a></li>'
+                            for q in pages if q.get("group") == g)
+            toc += f'<li><a href="{pg["file"]}">{html.escape(g)}</a><ul class="sub">{items}</ul></li>'
+    
     index = (f'<div class="toc"><b>목차</b><ol>{toc}</ol></div>' + fix_links(intro, "help.html"))
     write(outdir, "help.html", "", "커플룩(CoupleLook) 도움말", version, index, "", "")
 
     for i, pg in enumerate(pages):
         sub = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', pg["html"])
+        if len(sub) < 3:
+            sub = re.findall(r'<h4 id="([^"]+)">(.*?)</h4>', pg["html"])
         mini = ""
         if len(sub) >= 3:
             mini = '<div class="toc"><b>이 쪽의 내용</b><ul>' + "".join(
@@ -140,6 +186,8 @@ TEMPLATE = """<!DOCTYPE html>
   .toc li { font-size:.93rem; break-inside:avoid; }
   .toc ol { margin:0; padding-left:22px; }
   .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
   .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
   .pager a { text-decoration:none; font-weight:600; }
   .ver a { color:#c4405f; }
