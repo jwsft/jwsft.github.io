@@ -21,7 +21,7 @@
   .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
   .toc b { display:block; margin-bottom:6px; }
   .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
-  .toc li { font-size:.93rem; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
   .toc ol { margin:0; padding-left:22px; }
   .toc ol li { font-size:1rem; padding:3px 0; }
   .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
@@ -41,12 +41,15 @@
   table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
   th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
   th { background:#fff5f7; color:var(--dark); }
-  th:first-child, td:first-child { white-space:nowrap; }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
   main { word-break:keep-all; }
   img { max-width:100%; height:auto; }
   footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
   footer a { color:#999; }
   @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
 </style>
 </head>
 <body>
@@ -81,7 +84,7 @@
 </tr>
 <tr>
 <td>시보</td>
-<td>앱이 꺼져 있어도 정각에 연주 (시스템 알람이 깨움) + "N시를 알려드립니다" 알림 + 메인 화면 + 30초 팝업</td>
+<td>앱이 꺼져 있어도 정각에 연주 (시스템 알람이 깨움) + "N시를 알려드립니다" 알림 + 메인 화면 + 30초 팝업 (꺼진 화면은 [이벤트 때 화면 켜기] 를 켰을 때만 켬)</td>
 </tr>
 <tr>
 <td>약 먹을 시간</td>
@@ -189,7 +192,7 @@
 <li><strong>알림 → 허용</strong>: 알림창 알림과 "재생 중" 알림의 [정지] 버튼이 보임</li>
 <li><strong>배터리 → "제한 없음"</strong>: 삼성 절전 기능 때문에 알림이 늦거나 안 울리는 것을 막음</li>
 <li><strong>다른 앱 위에 표시 → 허용</strong>: 다른 앱을 쓰는 중에도 시계 화면·팝업·녹음 앱이 앞으로 뜸</li>
-<li><strong>전체 화면 알림 → 허용</strong> (Android 14 이상): 화면이 꺼져 있을 때 알람처럼 시계 화면을 켬</li>
+<li><strong>전체 화면 알림 → 허용</strong> (Android 14 이상): 화면이 꺼져 있을 때 알람처럼 시계 화면을 켬 (시보 · 약 먹을 시간은 [자동 기능] 의 [이벤트 때 화면 켜기] 를 켠 경우만)</li>
 </ol>
 <h3 id="주의">주의</h3>
 <ul>

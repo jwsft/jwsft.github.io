@@ -42,6 +42,8 @@ def main():
     src, version, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
     md = open(src, encoding="utf-8").read()
     md = md.split("\n---\n\n## 소스 구성")[0]  # 개발자용 부분은 빼기
+    # 문단 바로 다음 줄에 붙은 표도 표로 (GitHub 는 표로 그리지만 markdown 모듈은 빈 줄이 있어야 표로 봄)
+    md = re.sub(r"(?m)^([^|\n][^\n]*)\n(\|[^\n]*\|[ \t]*\n\|[ \t:|-]+\|[ \t]*$)", r"\1\n\n\2", md)
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
     # "[팝업창](시계 화면 + 위쪽 안내)" 처럼 링크가 아닌 괄호 설명은 GitHub 처럼 글자 그대로
     body = re.sub(r'<a href="([^"]* [^"]*)">(.*?)</a>', lambda m: f"[{m.group(2)}]({m.group(1)})", body)
@@ -135,7 +137,7 @@ TEMPLATE = """<!DOCTYPE html>
   .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
   .toc b { display:block; margin-bottom:6px; }
   .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
-  .toc li { font-size:.93rem; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
   .toc ol { margin:0; padding-left:22px; }
   .toc ol li { font-size:1rem; padding:3px 0; }
   .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
@@ -155,12 +157,15 @@ TEMPLATE = """<!DOCTYPE html>
   table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
   th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
   th { background:#fff5f7; color:var(--dark); }
-  th:first-child, td:first-child { white-space:nowrap; }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
   main { word-break:keep-all; }
   img { max-width:100%; height:auto; }
   footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
   footer a { color:#999; }
   @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
 </style>
 </head>
 <body>
