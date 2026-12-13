@@ -33,6 +33,9 @@ MENU_NAMES = [
     ("달력", "menu-calendar"),
 ]
 MENU_GROUP = "버튼과 메뉴"
+# 한 메뉴 안에서 이 글자로 시작하는 "#### 소제목" 이 있으면 거기서 한 파일 더 나눔 (play 가 길어서)
+#   (소제목 앞글자, 새 파일 이름 끝, 목차 · 쪽 이동에 붙일 말)
+MENU_SPLITS = [("전용 상세 메뉴", "2", "상세 · 주고받기")]
 
 def split_menu(title, sec):
     """버튼과 메뉴 쪽을 "### 제목" 마다 나눔. 앞의 공통 설명은 첫 파일 맨 위에. [(파일, 제목, html), …]"""
@@ -48,7 +51,15 @@ def split_menu(title, sec):
         else:
             # 나머지 파일은 그 메뉴 제목을 쪽 제목(h2 모양)으로
             body = re.sub(r"<h3 (id=\"[^\"]+\")>(.*?)</h3>", r"<h2 \1>\2</h2>", sub, count=1)
-        out.append((f"help/{name}.html", f"{title} · {short}", body))
+        for key, suffix, label in MENU_SPLITS:
+            m = re.search(r'<h4 (id="[^"]+")>(' + re.escape(key) + r'.*?)</h4>', body)
+            if m:
+                out.append((f"help/{name}.html", f"{title} · {short}", body[:m.start()]))
+                rest = f'<h2 {m.group(1)}>{short} · {m.group(2)}</h2>' + body[m.end():]
+                out.append((f"help/{name}{suffix}.html", f"{title} · {short} {label}", rest))
+                break
+        else:
+            out.append((f"help/{name}.html", f"{title} · {short}", body))
     return out
 
 def slug(text, seen):
