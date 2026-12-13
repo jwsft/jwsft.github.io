@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
 """커플룩 도움말(help.html) 만들기.
 
-공개 저장소 jwsft/couplelook 의 README.md (사용 설명 부분) → 홈페이지 디자인의 help.html.
-사용: python3 tools/make_help.py <README.md 경로> <버전> > help.html
-  예: python3 tools/make_help.py ../couplelook/README.md 2026.12.13 > help.html
+공개 저장소 jwsft/couplelook 의 README.md (사용 설명 부분) → 홈페이지 디자인의 도움말 페이지들.
+사용: python3 tools/make_help.py <README.md 경로> <버전> <홈페이지 폴더>
+  예: python3 tools/make_help.py ../couplelook/README.md 2026.12.13 .
+만드는 파일: help.html (목차) + help/<쪽>.html ("## 제목" 하나에 한 파일)
 필요: pip install markdown
 """
-import html, re, sys
+import html, os, re, sys
 import markdown
+
+# README 의 "## 제목" → 파일 이름 (앞부분이 같으면 그 이름, 처음 보는 제목은 partN)
+PAGE_NAMES = [
+    ("설치하기", "install"),
+    ("화면 다루기", "screen"),
+    ("처음 실행할 때", "first-run"),
+    ("버튼과 메뉴", "menu"),
+    ("메인 화면을 닫았을 때", "background"),
+    ("시보", "chime"),
+    ("커플 등록", "couple"),
+]
 
 def slug(text, seen):
     # GitHub 와 같은 규칙: 소문자, 글자·숫자·_·-·공백만 남기고 공백 → -
@@ -17,30 +29,95 @@ def slug(text, seen):
     n = seen.get(s, 0); seen[s] = n + 1
     return s if n == 0 else f"{s}-{n}"
 
+def plain(s):
+    return re.sub(r"<[^>]+>", "", s)
+
+def page_name(title, n):
+    for prefix, name in PAGE_NAMES:
+        if title.startswith(prefix):
+            return name
+    return f"part{n}"
+
 def main():
-    src, version = sys.argv[1], sys.argv[2]
+    src, version, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
     md = open(src, encoding="utf-8").read()
     md = md.split("\n---\n\n## 소스 구성")[0]  # 개발자용 부분은 빼기
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
-    seen, toc = {}, []
-    def add_id(m):
-        level, inner = m.group(1), m.group(2)
-        hid = slug(inner, seen)
-        if level == "2":
-            toc.append((hid, re.sub(r"<[^>]+>", "", inner)))
-        return f'<h{level} id="{hid}">{inner}</h{level}>'
-    body = re.sub(r"<h([1-6])>(.*?)</h\1>", add_id, body)
+    # "[팝업창](시계 화면 + 위쪽 안내)" 처럼 링크가 아닌 괄호 설명은 GitHub 처럼 글자 그대로
+    body = re.sub(r'<a href="([^"]* [^"]*)">(.*?)</a>', lambda m: f"[{m.group(2)}]({m.group(1)})", body)
     body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
-    toc_html = "".join(f'<li><a href="#{h}">{t}</a></li>' for h, t in toc)
-    print(TEMPLATE.replace("{{VERSION}}", html.escape(version))
-                  .replace("{{TOC}}", toc_html).replace("{{BODY}}", body))
+
+    # 제목에 id, "## 제목" 마다 나누기
+    seen = {}
+    parts = re.split(r"(?=<h2>)", body)
+    intro, sections = parts[0], parts[1:]
+    def ids(chunk):
+        return re.sub(r"<h([1-6])>(.*?)</h\1>",
+                      lambda m: f'<h{m.group(1)} id="{slug(m.group(2), seen)}">{m.group(2)}</h{m.group(1)}>', chunk)
+    intro = ids(intro)
+    pages = []
+    for i, sec in enumerate(sections, 1):
+        sec = ids(sec)
+        sec = re.sub(r"<hr\s*/?>\s*$", "", sec.strip())
+        title = plain(re.search(r"<h2[^>]*>(.*?)</h2>", sec).group(1))
+        pages.append({"file": f"help/{page_name(title, i)}.html", "title": title, "html": sec})
+    intro = re.sub(r"<hr\s*/?>\s*$", "", intro.strip())
+
+    # #id 링크가 다른 쪽에 있으면 그 파일로
+    where = {}
+    for pg in pages:
+        for hid in re.findall(r'id="([^"]+)"', pg["html"]):
+            where[hid] = pg["file"]
+    def fix_links(chunk, here):
+        def rep(m):
+            hid = m.group(1); dest = where.get(hid)
+            if dest is None or dest == here:
+                return f'href="#{hid}"'
+            return f'href="{os.path.relpath(dest, os.path.dirname(here) or ".")}#{hid}"'
+        return re.sub(r'href="#([^"]+)"', rep, chunk)
+
+    # 목차 (help.html)
+    toc = "".join(f'<li><a href="{pg["file"]}">{html.escape(pg["title"])}</a></li>' for pg in pages)
+    index = (f'<div class="toc"><b>목차</b><ol>{toc}</ol></div>' + fix_links(intro, "help.html"))
+    write(outdir, "help.html", "", "커플룩(CoupleLook) 도움말", version, index, "", "")
+
+    for i, pg in enumerate(pages):
+        sub = re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', pg["html"])
+        mini = ""
+        if len(sub) >= 3:
+            mini = '<div class="toc"><b>이 쪽의 내용</b><ul>' + "".join(
+                f'<li><a href="#{h}">{plain(t)}</a></li>' for h, t in sub) + "</ul></div>"
+        prev = pages[i - 1] if i > 0 else None
+        nxt = pages[i + 1] if i + 1 < len(pages) else None
+        pager = '<div class="pager">'
+        pager += f'<a href="{os.path.basename(prev["file"])}">← {html.escape(prev["title"])}</a>' if prev else '<span></span>'
+        pager += f'<a href="{os.path.basename(nxt["file"])}">{html.escape(nxt["title"])} →</a>' if nxt else '<span></span>'
+        pager += "</div>"
+        content = mini + fix_links(pg["html"], pg["file"])
+        write(outdir, pg["file"], "../", f'{pg["title"]} - 커플룩 도움말', version, content, pager, f"{i + 1} / {len(pages)}")
+
+    # 예전 파일 중 이번에 안 만든 help/*.html 은 지우기
+    made = {pg["file"] for pg in pages}
+    d = os.path.join(outdir, "help")
+    for f in os.listdir(d):
+        if f.endswith(".html") and f"help/{f}" not in made:
+            os.remove(os.path.join(d, f))
+
+def write(outdir, rel, root, title, version, content, pager, count):
+    path = os.path.join(outdir, rel)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    crumb = "" if rel == "help.html" else f'<a href="{root}help.html">도움말 목차</a> · {count}<br>'
+    out = (TEMPLATE.replace("{{ROOT}}", root).replace("{{TITLE}}", html.escape(title))
+           .replace("{{VERSION}}", html.escape(version)).replace("{{CRUMB}}", crumb)
+           .replace("{{BODY}}", content).replace("{{PAGER}}", pager))
+    open(path, "w", encoding="utf-8").write(out)
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>커플룩(CoupleLook) 도움말 - 정우소프트웨어</title>
+<title>{{TITLE}} - 정우소프트웨어</title>
 <meta name="description" content="커플룩(CoupleLook) 앱 사용 설명서">
 <!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
 <style>
@@ -59,6 +136,11 @@ TEMPLATE = """<!DOCTYPE html>
   .toc b { display:block; margin-bottom:6px; }
   .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
   .toc li { font-size:.93rem; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
   h1 { font-size:1.7rem; margin:.2em 0 .4em; }
   h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
   h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
@@ -83,16 +165,16 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <header><div class="wrap"><nav>
-  <a class="logo" href="./">정우<span>소프트웨어</span></a>
-  <a class="back" href="couplelook.html">커플룩 소개 →</a>
+  <a class="logo" href="{{ROOT}}index.html">정우<span>소프트웨어</span></a>
+  <a class="back" href="{{ROOT}}couplelook.html">커플룩 소개 →</a>
 </nav></div></header>
 <div class="wrap"><main>
-<p class="ver">커플룩(CoupleLook) {{VERSION}} 기준 도움말 · 앱 버전은 [모드 ▾] → 정보 에서 확인</p>
-<div class="toc"><b>목차</b><ul>{{TOC}}</ul></div>
+<p class="ver">{{CRUMB}}커플룩(CoupleLook) {{VERSION}} 기준 도움말 · 앱 버전은 [모드 ▾] → 정보 에서 확인</p>
 {{BODY}}
+{{PAGER}}
 </main></div>
 <footer>
-  © 2026 정우소프트웨어 · <a href="./">홈</a> · <a href="couplelook.html">커플룩</a> · <a href="privacy.html">개인정보처리방침</a> · 문의 <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+  © 2026 정우소프트웨어 · <a href="{{ROOT}}index.html">홈</a> · <a href="{{ROOT}}help.html">도움말 목차</a> · <a href="{{ROOT}}couplelook.html">커플룩</a> · <a href="{{ROOT}}privacy.html">개인정보처리방침</a> · 문의 <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
 </footer>
 <script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
 </body>

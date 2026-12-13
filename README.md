@@ -5,17 +5,18 @@ https://jwsft.github.io
 - `index.html` — 회사 홈페이지
 - `couplelook.html` — 커플룩(CoupleLook) 소개
 - `privacy.html` — 커플룩 개인정보처리방침
-- `help.html` — 커플룩 도움말 (앱의 [도움말] 이 여는 페이지)
+- `help.html` — 커플룩 도움말 목차 (앱의 [도움말] 이 여는 페이지)
+- `help/*.html` — 도움말 각 쪽 (README 의 "## 제목" 하나에 한 파일)
 
 커플룩 설명서와 APK는 [jwsft/couplelook](https://github.com/jwsft/couplelook) 에 있습니다.
 
 ## 도움말 다시 만들기
 
-`help.html` 은 직접 고치지 않습니다. 커플룩 README(사용 설명 부분)를 고친 뒤:
+`help.html` 과 `help/` 는 직접 고치지 않습니다. 커플룩 README(사용 설명 부분)를 고친 뒤:
 
 ```
 pip install markdown
-python3 tools/make_help.py ../couplelook/README.md 2026.12.13 > help.html
+python3 tools/make_help.py ../couplelook/README.md 2026.12.13 .
 ```
 
-(두 번째 값은 도움말 맨 위에 보이는 "몇 버전 기준")
+(두 번째 값은 도움말 맨 위에 보이는 "몇 버전 기준", 세 번째는 홈페이지 폴더. 새 "## 제목" 은 tools/make_help.py 의 PAGE_NAMES 에 파일 이름을 더하면 되고, 없으면 partN.html)

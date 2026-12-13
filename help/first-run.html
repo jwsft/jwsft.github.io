@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>처음 실행할 때 설정 - 커플룩 도움말 - 정우소프트웨어</title>
+<meta name="description" content="커플룩(CoupleLook) 앱 사용 설명서">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  th:first-child, td:first-child { white-space:nowrap; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">정우<span>소프트웨어</span></a>
+  <a class="back" href="../couplelook.html">커플룩 소개 →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">도움말 목차</a> · 3 / 7<br>커플룩(CoupleLook) 2026.12.13 기준 도움말 · 앱 버전은 [모드 ▾] → 정보 에서 확인</p>
+<h2 id="처음-실행할-때-설정">처음 실행할 때 설정</h2>
+<h3 id="이용-연령-확인-만-14세-이상">이용 연령 확인 (만 14세 이상)</h3>
+<p>커플룩은 <strong>만 14세 이상</strong>만 이용할 수 있습니다 (커플 등록의 전화번호 · 이메일, 약 먹을 시간의 건강 정보 같은 개인정보를 다루므로. <a href="https://jwsft.github.io/privacy.html" target="_blank" rel="noopener">개인정보 처리 방침</a> 8항).</p>
+<ul>
+<li>처음 실행할 때 (이미 쓰던 사람도 업데이트 뒤 한 번) <strong>"이용 연령 확인"</strong> 창이 맨 먼저 뜹니다. 권한 설정 창 · 약 먹을 시간 동의 창은 그 뒤에.</li>
+<li><strong>[만 14세 이상입니다]</strong> → 확인 시각을 저장하고 다시 묻지 않습니다 (설정 백업에도 들어가고, 이미 확인한 폰은 예전 백업으로 복원해도 다시 묻지 않음).</li>
+<li><strong>[아니요]</strong> → "만 14세 미만은 커플룩을 이용할 수 없습니다" → <strong>[확인]</strong> = 앱을 닫음 (다음 실행 때 다시 물음), <strong>[뒤로]</strong> = 질문으로 돌아감.</li>
+<li>생년월일은 묻지 않습니다 (스스로 확인). [뒤로] 키나 창 밖을 눌러도 닫히지 않습니다.</li>
+</ul>
+<h3 id="처음-시계-설정">처음 시계 설정</h3>
+<p>앱을 설치하고 처음 열 때 (시계 설정이 한 번도 저장된 적 없으면) 아래 값으로 시작하고 바로 저장합니다. [모드 ▾] → 초기화는 이것과 별개 (원래 기본값).</p>
+<p>앱 데이터는 <strong>구글 자동 백업 (구글 드라이브) · 기기 간 전송에 넣지 않습니다</strong> (<code>res/xml/backup_rules.xml</code>, <code>data_extraction_rules.xml</code>: 설정 (SharedPreferences) · 앱 안 폴더 (배경 사진 · 슬라이드 목록 · 커플에게 받은 사진 · 동영상 · 음악) · 데이터베이스 모두 제외). 그래서 앱을 지웠다 다시 설치하면 예전 설정 · 파일이 되살아나지 않고 늘 아래 처음 값으로 시작합니다. 폰을 바꿀 때 설정 옮기기는 앱 안의 [설정 백업] 을 씁니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>처음 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모드</td>
+<td>아나로그 (아나로그 on · 하이브리드 off · 디지탈 off)</td>
+</tr>
+<tr>
+<td>초침</td>
+<td>1초 간격</td>
+</tr>
+<tr>
+<td>디자인</td>
+<td>테마 무지개 · 애니메이션 떠오르는 방울 · 숫자 3·6·9·12 보통 글씨 · 테두리 원 중간 · 눈금 굵게 (시간·분 모두) · 눈금 길이 짧게</td>
+</tr>
+<tr>
+<td>스크롤</td>
+<td>↕ 상하 핑퐁 + 흔들기(상하) 켜짐 · 3차원 높이 중간 (스크롤·흔들기는 처음 실행 때만 바로 움직임: 다음부터는 늘 꺼진 채로 시작)</td>
+</tr>
+<tr>
+<td>시보</td>
+<td>켜짐 · 진동·무음에서도 울림 · 매시 정각 · 괘종시계 · 끝까지 · 1~5시 건너뜀 (아래 시보의 "처음 설정")</td>
+</tr>
+</tbody>
+</table>
+<div class="pager"><a href="screen.html">← 화면 다루기</a><a href="menu.html">버튼과 메뉴 →</a></div>
+</main></div>
+<footer>
+  © 2026 정우소프트웨어 · <a href="../index.html">홈</a> · <a href="../help.html">도움말 목차</a> · <a href="../couplelook.html">커플룩</a> · <a href="../privacy.html">개인정보처리방침</a> · 문의 <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

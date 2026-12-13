@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화면 다루기 - 커플룩 도움말 - 정우소프트웨어</title>
+<meta name="description" content="커플룩(CoupleLook) 앱 사용 설명서">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  th:first-child, td:first-child { white-space:nowrap; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">정우<span>소프트웨어</span></a>
+  <a class="back" href="../couplelook.html">커플룩 소개 →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">도움말 목차</a> · 2 / 7<br>커플룩(CoupleLook) 2026.12.13 기준 도움말 · 앱 버전은 [모드 ▾] → 정보 에서 확인</p>
+<h2 id="화면-다루기">화면 다루기</h2>
+<ul>
+<li>앱은 버튼 없이 전체화면으로 시작합니다. <strong>화면을 한 번 누를 때마다</strong> 버튼이 보이기/숨기기 됩니다.</li>
+<li><strong>커플 등록</strong> 창은 [💑 커플] → 커플 등록 을 직접 고를 때만 열립니다 (앱을 시작할 때 저절로 뜨지 않음).</li>
+<li>화면을 누르면 나타나는 <strong>메뉴 설정 버튼</strong>은 5분 동안 화면을 만지지 않으면 저절로 사라집니다 (만질 때마다 처음부터 다시 셈).</li>
+<li><strong>[뒤로] 키로는 앱이 닫히지 않습니다.</strong> 열린 메뉴·창·폴더만 닫습니다.
+  앱이 닫히는 경우는 한 손가락 스와이프(아래)와 [닫힘] 시간이 다 됐을 때뿐입니다.</li>
+<li>OLED 번인 방지: 3분마다 화면 전체를 4dp 씩 옮깁니다 (가운데 → 8방향, 27분에 한 바퀴).</li>
+</ul>
+<h3 id="한-손가락-스와이프-모든-모드">한 손가락 스와이프 (모든 모드)</h3>
+<p>100dp 이상 밀어야 동작합니다. 버튼·슬라이더·메뉴가 먼저 받은 끌기는 무시합니다.
+디지털 모드에서는 <strong>빈 공간에서 민 것만</strong> 스와이프입니다. 시각·날짜 글자 위에서 끌면 글자 드래그(아래 [스크롤 ›])가 됩니다. 아날로그·하이브리드도 같아서 <strong>시계판 위에서 끌면 시계판 드래그</strong>, 시계판 밖 빈 공간에서 민 것만 스와이프입니다.</p>
+<table>
+<thead>
+<tr>
+<th>화면</th>
+<th>←</th>
+<th>→</th>
+<th>↑</th>
+<th>↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가로</td>
+<td>–</td>
+<td>–</td>
+<td>앱 종료</td>
+<td>앱 종료</td>
+</tr>
+<tr>
+<td>세로</td>
+<td>앱 종료</td>
+<td>앱 종료</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>– 방향은 아무 일 없음.</li>
+</ul>
+
+<div class="pager"><a href="install.html">← 설치하기</a><a href="first-run.html">처음 실행할 때 설정 →</a></div>
+</main></div>
+<footer>
+  © 2026 정우소프트웨어 · <a href="../index.html">홈</a> · <a href="../help.html">도움말 목차</a> · <a href="../couplelook.html">커플룩</a> · <a href="../privacy.html">개인정보처리방침</a> · 문의 <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>
