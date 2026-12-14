@@ -339,7 +339,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 45;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 46;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -828,22 +828,20 @@
       c.fillRect(8, H - fs - 22, tw + 20, fs + 14);
       c.fillStyle = '#ffd54a';
       c.fillText(label, 18, H - 18);
-      // 침입 탐지 시: 화면 중앙에 경고 + 감지 시각
+      // 침입 탐지 시: 화면 위쪽 가장자리에 경고 띠 + 감지 시각 (가운데를 가리지 않음)
       if (state === 'alarm' && alarmAt) {
-        const big = Math.round(H * 0.11), small = Math.round(H * 0.055);
-        const t1 = '침입 탐지!', t2 = '감지 시각 ' + alarmAt.toLocaleString('ko-KR');
-        c.textAlign = 'center';
-        c.font = '900 ' + big + 'px sans-serif'; const w1 = c.measureText(t1).width;
-        c.font = '800 ' + small + 'px sans-serif'; const w2 = c.measureText(t2).width;
-        const bw = Math.min(W - 20, Math.max(w1, w2) + 48), bh = big + small + 46;
-        const by = (H - bh) / 2;
-        c.fillStyle = (Math.floor(Date.now() / 500) % 2) ? 'rgba(200,0,0,0.75)' : 'rgba(140,0,0,0.75)';   // 깜박임
-        c.fillRect((W - bw) / 2, by, bw, bh);
+        const bh = Math.max(24, Math.round(H * 0.1));
+        const text = '침입 탐지!  감지 시각 ' + alarmAt.toLocaleString('ko-KR');
+        c.fillStyle = (Math.floor(Date.now() / 500) % 2) ? 'rgba(210,0,0,0.85)' : 'rgba(140,0,0,0.85)';   // 깜박임
+        c.fillRect(0, 0, W, bh);
+        let f = Math.round(bh * 0.62);
+        c.font = '900 ' + f + 'px sans-serif';
+        const tw = c.measureText(text).width;
+        if (tw > W - 20) { f = Math.floor(f * (W - 20) / tw); c.font = '900 ' + f + 'px sans-serif'; }   // 좁은 화면이면 글자 축소
+        c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillStyle = '#fff';
-        c.font = '900 ' + big + 'px sans-serif'; c.fillText(t1, W / 2, by + 14 + big * 0.85);
-        c.fillStyle = '#ffd54a';
-        c.font = '800 ' + small + 'px sans-serif'; c.fillText(t2, W / 2, by + 28 + big + small * 0.85);
-        c.textAlign = 'left';
+        c.fillText(text, W / 2, bh / 2 + 1);
+        c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       }
     };
     draw();
@@ -883,16 +881,16 @@
     const type = (recMime || 'video/webm').split(';')[0];
     const blob = new Blob(chunks, { type });
     if (!alarmHappened) { prevSeg = { blob, began }; return; }   // 아직 침입 없음: 직전 구간으로만 보관
-    if (prevSeg) { const pv = prevSeg; prevSeg = null; downloadVideo(pv.blob, pv.began, false); }
-    downloadVideo(blob, began, true);
+    if (prevSeg) { const pv = prevSeg; prevSeg = null; downloadVideo(pv.blob, pv.began, false, '_before'); }
+    downloadVideo(blob, began, true, '_ALARM');
   }
 
-  function downloadVideo(blob, began, sendTg) {
+  function downloadVideo(blob, began, sendTg, tag) {
     const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'CCTV_' + stamp(began) + '.' + ext;
+    a.download = 'CCTV_' + stamp(began) + (tag || '') + '.' + ext;   // _before: 침입 직전 구간, _ALARM: 침입 감지 구간
     document.body.appendChild(a);
     a.click();
     a.remove();
