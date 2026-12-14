@@ -35,6 +35,9 @@ nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0}
 nav ul a{color:var(--dim);text-decoration:none;font-size:.95rem}
 nav ul a:hover{color:#fff}
 #tog{position:fixed;right:16px;top:8px;z-index:6;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#tog[aria-expanded="true"]{background:rgba(255,23,68,.18);border-color:#ff1744;color:#fff;font-weight:700;text-shadow:0 0 4px #ff1744,0 0 10px #ff1744;box-shadow:0 0 6px #ff1744,0 0 16px rgba(255,23,68,.75),inset 0 0 8px rgba(255,23,68,.6);animation:neon 2.4s ease-in-out infinite}
+@keyframes neon{0%,100%{box-shadow:0 0 6px #ff1744,0 0 16px rgba(255,23,68,.75),inset 0 0 8px rgba(255,23,68,.6)}50%{box-shadow:0 0 10px #ff1744,0 0 26px rgba(255,23,68,.9),inset 0 0 12px rgba(255,23,68,.75)}}
+@media (prefers-reduced-motion:reduce){#tog[aria-expanded="true"]{animation:none}}
 #tog:focus-visible,.chip:focus-visible,.act:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:600px){.wrap{padding:0 14px}nav{padding-right:96px;gap:8px}nav ul{gap:9px}nav ul a{font-size:.85rem}.logo{font-size:1rem}#tog{padding:0 12px;right:8px}}
 @media (max-width:370px) and (orientation:landscape){nav ul{display:none}}
