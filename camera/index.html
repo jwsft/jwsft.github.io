@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v7 - 정우소프트웨어</title>
+<title>카메라 플레이어 v8 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +57,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v7</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v8</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -2891,9 +2891,21 @@ function rvDrawQr(text){
   if(typeof qrcode==='undefined')return;
   try{const qr=qrcode(0,'M');qr.addData(text);qr.make();const img=document.createElement('img');img.src=qr.createDataURL(6,2);img.alt='원격 보기 QR 코드';box.appendChild(img);box.classList.add('show')}catch(e){}
 }
-function rvShow(){
+// IP 카메라만 쓸 때는 브라우저가 카메라 권한을 받은 적이 없어서, Chrome이 PC의 실제 네트워크 주소를 숨김(mDNS)
+// → 뷰어가 PC를 찾지 못함. 권한을 한 번 받아 두면(바로 끔) 실제 주소로 연결됨.
+let rvUnlocked=false;
+async function rvUnlock(){
+  if(rvUnlocked||!cam.value.startsWith('ip:')||!navigator.mediaDevices)return;
+  $('rvResult').textContent='원격 연결을 위해 카메라(또는 마이크) 권한을 한 번 허용해 주세요. 바로 꺼집니다.';
+  for(const c of [{video:true},{audio:true}]){
+    try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());rvUnlocked=true;$('rvResult').textContent='';return}catch(e){}
+  }
+  $('rvResult').textContent='⚠️ 권한이 없어 같은 와이파이 밖에서만 연결될 수 있습니다.';
+}
+async function rvShow(){
   $('rvResult').textContent='';$('rvLink').textContent='링크 생성 중…';$('rvPinTxt').textContent='';
   $('rvQr').classList.remove('show');tgShowState();$('rvBox').classList.add('open');
+  await rvUnlock();
   if(!stream){$('rvResult').textContent='카메라가 꺼져 있습니다. 카메라를 켜야 원격으로 볼 수 있습니다.'}
   rvEnsure(err=>{
     if(err){$('rvLink').textContent=err;return}
