@@ -228,7 +228,7 @@
 <div id="rvBox">
   <div class="rv-inner">
     <h2>📡 원격 실시간 보기</h2>
-    <div class="help">스마트폰 카메라로 QR 코드를 찍거나 아래 링크를 열면 밖에서도 이 카메라 화면을 실시간으로 볼 수 있습니다. CCTV가 켜져 있는 동안만 보입니다. 접속한 뒤에는 [닫기]를 눌러 QR 코드를 숨기세요.</div>
+    <div class="help">스마트폰 카메라로 QR 코드를 찍거나 아래 링크를 열면 밖에서도 이 카메라 화면을 실시간으로 볼 수 있습니다. CCTV가 켜져 있는 동안만 보입니다. 감시가 시작되면 이 창은 자동으로 닫힙니다.</div>
     <div class="rv-qr" id="rvQr"></div>
     <div class="link" id="rvLink">링크 생성 중…</div>
     <div class="pin" id="rvPinTxt"></div>
@@ -342,7 +342,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 41;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 42;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -538,6 +538,9 @@
   // ---------- 감시 시작 ----------
   function beginWatch() {
     state = 'watching';
+    // 감시 시작 지연이 끝나면 QR/주소 창과 버튼을 자동으로 숨김 (QR은 지연 시간 동안만 표시)
+    $('rvBox').classList.remove('open');
+    $('floatView').style.display = 'none';
     bg = null;
     hitCount = 0;
     $('countdown').style.display = 'none';
