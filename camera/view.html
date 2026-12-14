@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://api.telegram.org https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0f14">
+<title>카메라 원격 보기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; color: #e8eef5; font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; overflow: hidden; }
+  #v { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #msg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+         background: rgba(0,0,0,.7); padding: 16px 22px; border-radius: 12px; font-size: 16px; font-weight: 700;
+         text-align: center; line-height: 1.6; max-width: 86vw; }
+  #msg:empty { display: none; }
+  #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+         padding: 8px 12px; background: linear-gradient(rgba(0,0,0,.6), transparent); font-size: 13px; font-weight: 700; }
+  #bar a { color: #4fc3f7; text-decoration: none; }
+  .dot { color: #ff3b3b; }
+</style>
+</head>
+<body>
+<video id="v" autoplay playsinline muted></video>
+<div id="bar"><span id="live"></span><a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></div>
+<div id="msg">연결 중…</div>
+
+<script src="peerjs.min.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const hostId = q.get('id'), pin = q.get('k') || '';
+  const msg = t => { document.getElementById('msg').textContent = t; };
+  const live = t => { document.getElementById('live').innerHTML = t; };
+  let waitCam = false, pending = false, gotStream = false, conn = null, retry = 0, giveUp = false;   // giveUp: 비번 오류·잠김·인원 초과면 재시도 안 함
+
+
+  if (typeof Peer === 'undefined') { msg('스트리밍 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+  if (!hostId) { msg('잘못된 링크입니다. 카메라 플레이어에서 받은 링크로 다시 열어 주세요.'); return; }
+
+  const peer = new Peer({ config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ] } });
+
+  peer.on('open', () => connect());
+
+  function connect() {
+    msg('연결 중…');
+    const old = conn;
+    const c = conn = peer.connect(hostId, { reliable: true });
+    if (old) { try { old.close(); } catch (e) {} }   // 이전 연결 정리 (아래 핸들러는 c !== conn 이면 무시)
+    c.on('open', () => c.send({ pin }));
+    c.on('data', d => {
+      if (c !== conn) return;
+      if (d === 'badpin') { giveUp = true; msg('비밀번호가 틀렸습니다. 카메라 플레이어에서 받은 링크를 그대로 열어 주세요.'); }
+      else if (d === 'nocam') { msg('카메라가 꺼져 있습니다. 켜지면 자동으로 연결됩니다.'); waitCam = true; try { c.close(); } catch (e) {} }
+      else if (d === 'busy') { giveUp = true; msg('이미 다른 사람이 보고 있어 접속할 수 없습니다. (동시 시청 인원 초과)'); }
+      else if (d === 'locked') { giveUp = true; msg('비밀번호 오입력이 많아 이 링크는 잠겼습니다. 카메라 플레이어에서 [새 링크]를 만드세요.'); }
+    });
+    c.on('close', () => { if (c === conn && !gotStream) { scheduleRetry(waitCam); waitCam = false; } });
+    c.on('error', () => { if (c === conn) scheduleRetry(); });
+  }
+
+  function scheduleRetry(wait) {
+    if (gotStream || giveUp || pending) return;
+    if (!wait) retry++;
+    if (retry > 20) { msg('연결이 안 됩니다. 카메라 플레이어가 켜져 있는지, 링크가 맞는지 확인하세요.'); return; }
+    pending = true;
+    setTimeout(() => { pending = false; connect(); }, 3000);
+  }
+
+  peer.on('call', call => {
+    call.answer();   // 영상은 받기만 함
+    call.on('stream', s => {
+      document.getElementById('v').srcObject = s;
+      gotStream = true;
+      msg('');
+      live('<span class="dot">●</span> LIVE');
+    });
+    call.on('close', () => { gotStream = false; live(''); msg('다시 연결 중…'); retry = 0; scheduleRetry(); });
+  });
+
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') { msg('카메라 플레이어가 켜져 있지 않습니다. 잠시 후 다시 시도합니다.'); scheduleRetry(); }
+    else msg('연결 오류: ' + e.type);
+  });
+
+  // 화면 터치하면 소리 켜기 (기본은 음소거라 자동재생됨)
+  document.getElementById('v').addEventListener('click', e => {
+    const v = e.target; v.muted = !v.muted;
+  });
+})();
+</script>
+</body>
+</html>
