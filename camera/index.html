@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v5 - 정우소프트웨어</title>
+<title>카메라 플레이어 v6 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -54,7 +54,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v5</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v6</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -2608,6 +2608,10 @@ async function tgCall(method,form,token){
   const j=await r.json().catch(()=>({ok:false,description:'HTTP '+r.status}));
   if(!j.ok)throw new Error(j.description||'전송 실패');return j.result;
 }
+function tgStamp(){   // 앱 이름 · 버전 · 현재 날짜 · 현재 시각
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),w='일월화수목금토'[d.getDay()];
+  return '카메라 플레이어 '+$('ver').textContent.trim()+'\n'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' ('+w+') '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
 async function tgText(text,token,chat){const f=new FormData();f.append('chat_id',chat||tg.chat);f.append('text',text);return tgCall('sendMessage',f,token)}
 $('tgBtn').onclick=()=>{$('tgToken').value=tg.token||'';$('tgChat').value=tg.chat||'';$('tgResult').textContent='';$('tgModal').classList.add('open')};
 $('tgClose').onclick=()=>$('tgModal').classList.remove('open');
@@ -2632,7 +2636,7 @@ $('tgFind').onclick=async()=>{
 $('tgTest').onclick=async()=>{
   const token=$('tgToken').value.trim(),chat=$('tgChat').value.trim();
   if(!token||!chat){$('tgResult').textContent='토큰과 채팅 ID를 넣으세요.';return}
-  try{await tgText('✅ 카메라 플레이어 테스트 메시지',token,chat);$('tgResult').textContent='보냈습니다. 텔레그램을 확인하세요.'}
+  try{await tgText('✅ 테스트 메시지\n'+tgStamp(),token,chat);$('tgResult').textContent='보냈습니다. 텔레그램을 확인하세요.'}
   catch(e){$('tgResult').textContent='실패: '+e.message}
 };
 
@@ -2660,7 +2664,7 @@ function rvEnsure(cb){
       if(rvLocked){try{conn.send('locked')}catch(e){}setTimeout(()=>conn.close(),600);return}
       const pin=(d&&d.pin!=null)?String(d.pin):'';
       if(pin!==rvPin){
-        if(++rvBad>=RV_MAX_BAD){rvLocked=true;if(tgOk())tgText('⚠️ 카메라 원격 보기 비밀번호가 '+rvBad+'회 틀려 링크를 잠갔습니다. 필요하면 [새 링크]를 만드세요.').catch(()=>{})}
+        if(++rvBad>=RV_MAX_BAD){rvLocked=true;if(tgOk())tgText('⚠️ 원격 보기 비밀번호가 '+rvBad+'회 틀려 링크를 잠갔습니다. 필요하면 [새 링크]를 만드세요.\n'+tgStamp()).catch(()=>{})}
         try{conn.send('badpin')}catch(e){}setTimeout(()=>conn.close(),600);return;
       }
       if(!stream){try{conn.send('nocam')}catch(e){}return}
@@ -2713,7 +2717,7 @@ $('rvSend').onclick=async()=>{
   if(!tgOk()){$('rvResult').textContent='텔레그램 설정이 필요합니다.';return}
   if(!rvId){$('rvResult').textContent='링크를 만드는 중입니다. 잠시 후 다시 누르세요.';return}
   $('rvResult').textContent='보내는 중…';
-  try{await tgText('📡 카메라 원격 보기\n'+rvLink());$('rvResult').textContent='텔레그램으로 보냈습니다.'}
+  try{await tgText('📡 카메라 원격 보기\n'+tgStamp()+'\n\n'+rvLink());$('rvResult').textContent='텔레그램으로 보냈습니다.'}
   catch(e){$('rvResult').textContent='전송 실패: '+e.message}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('rvBox').classList.remove('open');$('tgModal').classList.remove('open')}});
