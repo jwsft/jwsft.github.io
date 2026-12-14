@@ -92,6 +92,13 @@
   .btn-tg { background: #229ed9; font-size: 16px; padding: 12px 16px; }
   .tg-state { font-size: 13px; text-align: center; color: #8a97a6; }
   .tg-state.on { color: #4fc3f7; }
+  #consentBox { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 12px; }
+  #consentBox.open { display: flex; }
+  .consent-inner { background: #151c25; border-radius: 14px; padding: 18px; width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .consent-inner h2 { font-size: 19px; }
+  .consent-inner .consent-body { font-size: 14px; color: #cdd6e2; line-height: 1.7; white-space: pre-wrap; }
+  .consent-inner .row2 { display: flex; gap: 10px; }
+  .consent-inner .row2 .btn { font-size: 17px; padding: 14px; }
   #tgModal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 10px; }
   #tgModal.open { display: flex; }
   .tg-box { background: #151c25; border-radius: 14px; padding: 14px 16px; width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -209,6 +216,18 @@
 </div>
 <div id="cmdBadge"></div>
 
+<!-- 법적 책임 동의 팝업 -->
+<div id="consentBox">
+  <div class="consent-inner">
+    <h2>⚖ 사용 전 안내 및 동의</h2>
+    <div class="consent-body" id="consentText"></div>
+    <div class="row2">
+      <button class="btn btn-start" id="consentYes">동의하고 시작</button>
+      <button class="btn btn-gray" id="consentNo">동의 안 함</button>
+    </div>
+  </div>
+</div>
+
 <!-- 텔레그램 설정 창 -->
 <div id="tgModal">
   <div class="tg-box">
@@ -289,7 +308,12 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 30;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 31;   // 소스 수정 때마다 1씩 증가
+  const LEGAL_TEXT =
+    "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
+    "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
+    "촬영·녹화 및 개인정보·초상권 등 관련 법규의 준수 책임은 전적으로 사용자에게 있습니다.\n\n" +
+    "홈페이지: https://jwsft.github.io/";
   // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
   let armSeconds = 10, sirenSeconds = 5;
   try {
@@ -353,7 +377,12 @@
   $('sens').addEventListener('input', e => { $('sensVal').textContent = SENS[e.target.value].name; });
 
   // ---------- 시작 ----------
-  $('btnStart').addEventListener('click', start);
+  $('btnStart').addEventListener('click', () => {
+    $('consentText').textContent = LEGAL_TEXT;
+    $('consentBox').classList.add('open');
+  });
+  $('consentNo').addEventListener('click', () => $('consentBox').classList.remove('open'));   // 동의 안 함: 처음으로
+  $('consentYes').addEventListener('click', () => { $('consentBox').classList.remove('open'); start(); });
   $('btnStop1').addEventListener('click', stopAll);
   $('btnStop2').addEventListener('click', stopAll);
 
@@ -410,11 +439,7 @@
         try {
           await sendText(
             '🟢 침입탐지를 시작했습니다 (' + dev + ') · 앱 버전 v' + APP_VERSION + '\n' +
-            new Date().toLocaleString('ko-KR') + '\n\n' +
-            "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n" +
-            '본 앱의 사용 및 그 결과로 발생하는 어떠한 손해에 대해서도 정우소프트웨어는 책임지지 않습니다. ' +
-            '촬영·녹화 및 개인정보·초상권 등 관련 법규의 준수 책임은 사용자에게 있습니다.\n' +
-            '홈페이지: https://jwsft.github.io/'
+            new Date().toLocaleString('ko-KR') + '\n\n' + LEGAL_TEXT
           );
         } catch (e) {}
         // 2) 원격 보기 주소 (피어 준비될 때까지 최대 8초 대기)
