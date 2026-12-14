@@ -289,7 +289,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 28;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 29;   // 소스 수정 때마다 1씩 증가
   // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
   let armSeconds = 10, sirenSeconds = 5;
   try {
@@ -399,6 +399,8 @@
 
     requestWakeLock();
     startWatchdog();
+    alarmHappened = false;
+    startRecording();   // 시작 즉시 녹화 (시작 지연·사이렌 지연 등 전 과정 포함)
 
     // 텔레그램 설정돼 있으면 시작 안내 → 원격 보기 주소 → 도움말을 순서대로 자동 전송 (설정 없으면 skip)
     if (tg.token && tg.chat) {
@@ -502,7 +504,7 @@
     video.play().catch(() => {});      // 파이어폭스는 요소를 옮기면 멈출 수 있어 다시 재생
     $('snaps').innerHTML = '';
     show('alarm');
-    startRecording();   // 감지 순간부터 녹화
+    alarmHappened = true;   // 이 시점 이후 녹화분은 텔레그램으로도 전송
     // 사이렌은 감지 N초 후부터 울림
     let left = sirenSeconds;
     $('sirenMsg').textContent = '사이렌 ' + left + '초 후 발령';
@@ -774,7 +776,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000);
     recCount++;
-    tgSendVideo(blob, a.download, began);   // 텔레그램: 30초 영상 전송
+    if (alarmHappened) tgSendVideo(blob, a.download, began);   // 텔레그램은 침입 발생 구간만 전송
   }
 
   // ---------- 텔레그램 ----------
@@ -893,6 +895,7 @@
   // 브라우저 제약: PC에서 임의 명령 실행(/CMD)·모니터 지정 캡처는 불가.
   // 화면 캡처는 미리 "모니터 공유 추가"로 공유해 둔 화면만 가능.
   let detectEnabled = true;
+  let alarmHappened = false;
   let pollOn = false, pollBusy = false, pollOffset = 0, cmdCount = 0;
   let goTimer = null, goInterval = 30;
   let pendingConfirm = null;           // 'restart' | 'bye'
