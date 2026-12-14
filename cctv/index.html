@@ -339,7 +339,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 43;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 44;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -400,6 +400,7 @@
 
   let stream = null, audioCtx = null, siren = null, wakeLock = null;
   let bg = null;              // 배경(기준) 프레임
+  let alarmAt = null;
   let state = 'idle';         // idle | arming | watching | alarm
   let timers = [];
   let hitCount = 0;
@@ -587,6 +588,7 @@
   // ---------- 경보 ----------
   function triggerAlarm() {
     state = 'alarm';
+    alarmAt = new Date();   // 스트리밍·녹화 화면 중앙 경고에 표시할 감지 시각
     $('rvBox').classList.remove('open');   // 경보 시 QR/주소 창은 닫음 (침입자에게 노출 방지)
     $('alarmTime').textContent = '감지 시각: ' + new Date().toLocaleString('ko-KR');
     $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
@@ -809,16 +811,37 @@
     recCanvas.width = Math.round(vw * scale / 2) * 2;
     recCanvas.height = Math.round(vh * scale / 2) * 2;
     recCtx = recCanvas.getContext('2d');
+    // 이 캔버스 영상이 녹화와 원격 스트리밍에 함께 쓰임 → 워터마크가 그대로 전송됨
     const draw = () => {
-      if (video.readyState >= 2) recCtx.drawImage(video, 0, 0, recCanvas.width, recCanvas.height);
-      // 좌상단 표시: [정우소프트웨어 YYMMDD HH:mm:SS]
+      const W = recCanvas.width, H = recCanvas.height, c = recCtx;
+      if (video.readyState >= 2) c.drawImage(video, 0, 0, W, H);
+      c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      // 좌하단 표시: [정우소프트웨어 YYMMDD HH:mm:SS] (CCTV 기기의 시각)
+      const fs = Math.max(16, Math.round(H * 0.05));
       const label = wmLabel();
-      recCtx.font = 'bold 20px sans-serif';
-      const tw = recCtx.measureText(label).width;
-      recCtx.fillStyle = 'rgba(0,0,0,0.55)';
-      recCtx.fillRect(6, 6, tw + 16, 32);
-      recCtx.fillStyle = '#fff';
-      recCtx.fillText(label, 14, 29);
+      c.font = '800 ' + fs + 'px sans-serif';
+      const tw = c.measureText(label).width;
+      c.fillStyle = 'rgba(0,0,0,0.55)';
+      c.fillRect(8, H - fs - 22, tw + 20, fs + 14);
+      c.fillStyle = '#ffd54a';
+      c.fillText(label, 18, H - 18);
+      // 침입 탐지 시: 화면 중앙에 경고 + 감지 시각
+      if (state === 'alarm' && alarmAt) {
+        const big = Math.round(H * 0.11), small = Math.round(H * 0.055);
+        const t1 = '침입 탐지!', t2 = '감지 시각 ' + alarmAt.toLocaleString('ko-KR');
+        c.textAlign = 'center';
+        c.font = '900 ' + big + 'px sans-serif'; const w1 = c.measureText(t1).width;
+        c.font = '800 ' + small + 'px sans-serif'; const w2 = c.measureText(t2).width;
+        const bw = Math.min(W - 20, Math.max(w1, w2) + 48), bh = big + small + 46;
+        const by = (H - bh) / 2;
+        c.fillStyle = (Math.floor(Date.now() / 500) % 2) ? 'rgba(200,0,0,0.75)' : 'rgba(140,0,0,0.75)';   // 깜박임
+        c.fillRect((W - bw) / 2, by, bw, bh);
+        c.fillStyle = '#fff';
+        c.font = '900 ' + big + 'px sans-serif'; c.fillText(t1, W / 2, by + 14 + big * 0.85);
+        c.fillStyle = '#ffd54a';
+        c.font = '800 ' + small + 'px sans-serif'; c.fillText(t2, W / 2, by + 28 + big + small * 0.85);
+        c.textAlign = 'left';
+      }
     };
     draw();
     recDraw = setInterval(draw, 66);   // 약 15fps
@@ -1263,7 +1286,7 @@
         if (!stream) { try { conn.send('nocam'); } catch (e) {} return; }
         if (rvViewers.size >= RV_MAX_VIEWERS && !rvViewers.has(conn.peer)) { try { conn.send('busy'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
         try {
-          const call = rvPeer.call(conn.peer, stream);
+          const call = rvPeer.call(conn.peer, recStream || stream);   // 워터마크가 그려진 녹화 캔버스 영상을 전송
           rvViewers.add(conn.peer);
           const bye = () => rvViewers.delete(conn.peer);
           call.on('close', bye); call.on('error', bye); conn.on('close', bye);

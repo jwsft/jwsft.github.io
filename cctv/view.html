@@ -18,14 +18,11 @@
          padding: 8px 12px; background: linear-gradient(rgba(0,0,0,.6), transparent); font-size: 13px; font-weight: 700; }
   #bar a { color: #4fc3f7; text-decoration: none; }
   .dot { color: #ff3b3b; }
-  #wm { position: fixed; top: 10px; left: 12px; z-index: 4; font-weight: 800; color: #ffd54a;
-        font-size: min(6.5vw, 40px); line-height: 1.2; text-shadow: 0 0 4px #000, 0 0 10px #000; pointer-events: none; }
 </style>
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live"></span><a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></div>
-<div id="wm"></div>
 <div id="msg">연결 중…</div>
 
 <script src="peerjs.min.js"></script>
@@ -37,13 +34,6 @@
   const live = t => { document.getElementById('live').innerHTML = t; };
   let gotStream = false, conn = null, retry = 0, giveUp = false;   // giveUp: 비번 오류·잠김·인원 초과면 재시도 안 함
 
-  // 워터마크 (정우소프트웨어 + 시각), 큰 노란 글씨
-  function wmTick() {
-    const d = new Date(), p2 = n => String(n).padStart(2, '0');
-    document.getElementById('wm').textContent = '정우소프트웨어 ' + String(d.getFullYear()).slice(2) +
-      p2(d.getMonth() + 1) + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
-  }
-  wmTick(); setInterval(wmTick, 1000);
 
   if (typeof Peer === 'undefined') { msg('스트리밍 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
   if (!hostId) { msg('잘못된 링크입니다. CCTV에서 받은 링크로 다시 열어 주세요.'); return; }
