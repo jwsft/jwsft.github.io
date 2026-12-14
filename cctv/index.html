@@ -61,7 +61,7 @@
   #rotate { position: fixed; inset: 0; z-index: 99; background: #0b0f14; display: none;
             flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 700; text-align: center; }
   #rotate .ico { font-size: 56px; transform: rotate(90deg); }
-  @media (orientation: portrait) { #rotate { display: flex; } }
+  @media (orientation: portrait) { body.mobile #rotate { display: flex; } }   /* PC에서는 안내 안 함 */
 
   /* 작은 폰 높이 대응 */
   @media (max-height: 380px) {
@@ -90,10 +90,7 @@
     <div class="setting">
       <div class="row">
         <span>카메라</span>
-        <select id="facing" style="font-size:14px;padding:6px;border-radius:8px;">
-          <option value="user" selected>전면</option>
-          <option value="environment">후면</option>
-        </select>
+        <span id="camInfo" style="font-weight:700;color:#e8eef5">전면 카메라</span>
       </div>
     </div>
     <button class="btn btn-start" id="btnStart">침입탐지 시작</button>
@@ -141,6 +138,23 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
+  // ---------- 기기 판별: 모바일 / PC ----------
+  const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
+    ? navigator.userAgentData.mobile
+    : (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent) ||
+       (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));   // iPadOS
+  document.body.classList.add(IS_MOBILE ? 'mobile' : 'pc');
+  $('camInfo').textContent = IS_MOBILE ? '📱 전면 카메라' : '💻 PC 기본 카메라';
+  $('btnStart').closest('.screen').querySelector('.sub').innerHTML = IS_MOBILE
+    ? '휴대폰을 가로로 고정한 뒤 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.'
+    : 'PC 카메라가 방을 향하게 둔 뒤 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.';
+
+  function cameraConstraints() {
+    return IS_MOBILE
+      ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }   // 모바일: 전면 카메라 고정
+      : { width: { ideal: 1280 }, height: { ideal: 720 } };                     // PC: 기본 카메라
+  }
   const video = $('video');
   const work = $('work');
   const wctx = work.getContext('2d', { willReadFrequently: true });
@@ -191,7 +205,7 @@
       }
     } catch (e) {}
     try {
-      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      if (IS_MOBILE && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
     } catch (e) {}
   }
   // 첫 터치 때도 전체화면 시도
@@ -391,7 +405,7 @@
   async function openCamera() {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: $('facing').value }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      video: cameraConstraints(),
       audio: false
     });
     const track = stream.getVideoTracks()[0];
