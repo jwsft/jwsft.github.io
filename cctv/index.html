@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0f14">
+<title>CCTV 침입탐지</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #0b0f14; color: #e8eef5; font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 18px; }
+  .screen.active { display: flex; }
+
+  /* 시작 화면 */
+  h1 { font-size: 26px; letter-spacing: -0.5px; }
+  .sub { color: #8a97a6; font-size: 14px; text-align: center; line-height: 1.6; }
+  .btn { border: none; border-radius: 16px; font-size: 20px; font-weight: 700; padding: 20px 28px; width: 100%; max-width: 360px; color: #fff; cursor: pointer; }
+  .btn:active { transform: scale(0.97); }
+  .btn-start { background: #1f7aec; }
+  .btn-stop { background: #d32f2f; }
+  .setting { width: 100%; max-width: 360px; background: #151c25; border-radius: 14px; padding: 14px 16px; }
+  .setting label { display: flex; justify-content: space-between; font-size: 14px; color: #b8c4d1; margin-bottom: 8px; }
+  .setting input[type=range] { width: 100%; }
+  .setting .row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #b8c4d1; }
+
+  /* 감시 화면 */
+  #monitor { justify-content: flex-start; padding-top: 24px; }
+  .status { font-size: 30px; font-weight: 800; color: #ffd54a; text-align: center; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  .countdown { font-size: 64px; font-weight: 900; color: #fff; }
+  .msg { font-size: 15px; color: #8a97a6; text-align: center; }
+  .cam-wrap { position: relative; width: 100%; max-width: 480px; aspect-ratio: 3/4; background: #000; border-radius: 14px; overflow: hidden; border: 2px solid #263241; }
+  .cam-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
+  .rec { position: absolute; top: 10px; left: 10px; font-size: 13px; font-weight: 700; background: rgba(0,0,0,0.55); padding: 4px 10px; border-radius: 8px; }
+  .rec::before { content: "●"; color: #ff3b3b; margin-right: 6px; animation: blink 1s infinite; }
+
+  /* 경보 화면 */
+  #alarm { padding: 14px; gap: 12px; justify-content: flex-start; animation: flash 0.25s infinite; }
+  @keyframes flash {
+    0%   { background: #ff0000; }
+    50%  { background: #ffffff; }
+    100% { background: #ff0000; }
+  }
+  .alarm-title { font-size: 34px; font-weight: 900; color: #fff; text-shadow: 0 0 6px #000, 0 0 12px #000; animation: shake 0.15s infinite; }
+  @keyframes shake { 0%{transform:translateX(-4px)} 50%{transform:translateX(4px)} 100%{transform:translateX(-4px)} }
+  .alarm-time { font-size: 16px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 8px; }
+  #alarm .cam-wrap { border: 4px solid #000; flex: 1; aspect-ratio: auto; max-height: 55vh; }
+  .snap-row { display: flex; gap: 10px; width: 100%; max-width: 480px; overflow-x: auto; }
+  .snap-row img { height: 72px; border-radius: 8px; border: 3px solid #000; flex-shrink: 0; }
+  #alarm .btn-stop { background: #000; font-size: 22px; padding: 22px; }
+
+  canvas { display: none; }
+</style>
+</head>
+<body>
+
+<!-- 1. 시작 화면 -->
+<section id="home" class="screen active">
+  <h1>📹 CCTV 침입탐지</h1>
+  <p class="sub">휴대폰을 고정한 뒤 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.</p>
+
+  <div class="setting">
+    <label><span>감도</span><span id="sensVal">보통</span></label>
+    <input type="range" id="sens" min="1" max="5" value="3">
+  </div>
+  <div class="setting">
+    <div class="row">
+      <span>카메라</span>
+      <select id="facing" style="font-size:14px;padding:6px;border-radius:8px;">
+        <option value="environment">후면</option>
+        <option value="user">전면</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn btn-start" id="btnStart">침입탐지 시작</button>
+  <p class="msg" id="homeMsg"></p>
+</section>
+
+<!-- 2. 감시 화면 -->
+<section id="monitor" class="screen">
+  <div class="status">[침입탐지 중]</div>
+  <div class="countdown" id="countdown">10</div>
+  <div class="msg" id="monMsg">10초 후 감시를 시작합니다. 자리를 비워 주세요.</div>
+  <div class="cam-wrap">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="rec" id="recLabel" style="display:none">감시 중</div>
+    <div class="meter"><div id="meterBar"></div></div>
+  </div>
+  <button class="btn btn-stop" id="btnStop1">침입탐지 종료</button>
+</section>
+
+<!-- 3. 경보 화면 -->
+<section id="alarm" class="screen">
+  <div class="alarm-title">🚨 침입 감지! 🚨</div>
+  <div class="alarm-time" id="alarmTime"></div>
+  <div class="cam-wrap" id="alarmCam"></div>
+  <div class="snap-row" id="snaps"></div>
+  <button class="btn btn-stop" id="btnStop2">침입탐지 종료</button>
+</section>
+
+<canvas id="work"></canvas>
+<canvas id="snapCanvas"></canvas>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('video');
+  const work = $('work');
+  const wctx = work.getContext('2d', { willReadFrequently: true });
+  const snapCanvas = $('snapCanvas');
+
+  // 분석 해상도 (작을수록 빠르고 노이즈에 강함)
+  const W = 80, H = 60;
+  work.width = W; work.height = H;
+
+  // 감도 단계: [픽셀 밝기 차이 임계값, 변화 픽셀 비율(%)]
+  const SENS = {
+    1: { pix: 45, ratio: 6.0, name: '매우 낮음' },
+    2: { pix: 38, ratio: 3.5, name: '낮음' },
+    3: { pix: 30, ratio: 2.0, name: '보통' },
+    4: { pix: 24, ratio: 1.0, name: '높음' },
+    5: { pix: 18, ratio: 0.5, name: '매우 높음' },
+  };
+
+  let stream = null, audioCtx = null, siren = null, wakeLock = null;
+  let bg = null;              // 배경(기준) 프레임
+  let state = 'idle';         // idle | arming | watching | alarm
+  let timers = [];
+  let hitCount = 0;
+  let snapTimer = null;
+
+  // ---------- 화면 전환 ----------
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+
+  // ---------- 감도 표시 ----------
+  $('sens').addEventListener('input', e => { $('sensVal').textContent = SENS[e.target.value].name; });
+
+  // ---------- 시작 ----------
+  $('btnStart').addEventListener('click', start);
+  $('btnStop1').addEventListener('click', stopAll);
+  $('btnStop2').addEventListener('click', stopAll);
+
+  async function start() {
+    $('homeMsg').textContent = '';
+    // 사용자 터치 시점에 오디오를 만들어 둬야 나중에 사이렌이 울림
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+    } catch (e) {}
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: $('facing').value }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      });
+    } catch (e) {
+      $('homeMsg').textContent = '카메라를 열 수 없습니다: ' + (e.message || e.name) +
+        ' (HTTPS 주소에서 열었는지, 카메라 권한을 허용했는지 확인하세요)';
+      return;
+    }
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+
+    requestWakeLock();
+    show('monitor');
+    $('recLabel').style.display = 'none';
+    $('countdown').style.display = 'block';
+    $('monMsg').textContent = '10초 후 감시를 시작합니다. 자리를 비워 주세요.';
+    state = 'arming';
+
+    let remain = 10;
+    $('countdown').textContent = remain;
+    const t = setInterval(() => {
+      remain--;
+      if (remain > 0) {
+        $('countdown').textContent = remain;
+        beep(880, 0.08);
+      } else {
+        clearInterval(t);
+        beginWatch();
+      }
+    }, 1000);
+    timers.push(t);
+  }
+
+  // ---------- 감시 시작 ----------
+  function beginWatch() {
+    state = 'watching';
+    bg = null;
+    hitCount = 0;
+    $('countdown').style.display = 'none';
+    $('monMsg').textContent = '움직임을 감시하고 있습니다.';
+    $('recLabel').style.display = 'block';
+    beep(1320, 0.25);
+    const t = setInterval(detect, 200);   // 초당 5회 분석
+    timers.push(t);
+  }
+
+  // ---------- 움직임 감지 (프레임 차분) ----------
+  function detect() {
+    if (state !== 'watching' || video.readyState < 2) return;
+    wctx.drawImage(video, 0, 0, W, H);
+    const d = wctx.getImageData(0, 0, W, H).data;
+    const n = W * H;
+    const gray = new Float32Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      gray[i] = d[j] * 0.299 + d[j + 1] * 0.587 + d[j + 2] * 0.114;
+    }
+    if (!bg) { bg = gray; return; }
+
+    const s = SENS[$('sens').value];
+    let changed = 0;
+    for (let i = 0; i < n; i++) {
+      const diff = Math.abs(gray[i] - bg[i]);
+      if (diff > s.pix) changed++;
+      // 배경을 천천히 갱신해 서서히 바뀌는 조명 변화에 적응
+      bg[i] = bg[i] * 0.95 + gray[i] * 0.05;
+    }
+    const pct = changed / n * 100;
+    const bar = $('meterBar');
+    bar.style.width = Math.min(100, pct / s.ratio * 50) + '%';
+    bar.style.background = pct > s.ratio ? '#ff3b3b' : '#4caf50';
+
+    // 연속 2회 이상 넘으면 경보 (순간 노이즈 무시)
+    if (pct > s.ratio) {
+      hitCount++;
+      if (hitCount >= 2) triggerAlarm();
+    } else {
+      hitCount = 0;
+    }
+  }
+
+  // ---------- 경보 ----------
+  function triggerAlarm() {
+    state = 'alarm';
+    $('alarmTime').textContent = '감지 시각: ' + new Date().toLocaleString('ko-KR');
+    $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
+    $('snaps').innerHTML = '';
+    show('alarm');
+    startSiren();
+    if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500, 200, 500]);
+    takeSnap();
+    snapTimer = setInterval(takeSnap, 2000);  // 2초마다 사진 기록
+  }
+
+  function takeSnap() {
+    if (!video.videoWidth) return;
+    snapCanvas.width = video.videoWidth;
+    snapCanvas.height = video.videoHeight;
+    const c = snapCanvas.getContext('2d');
+    c.drawImage(video, 0, 0);
+    c.fillStyle = 'rgba(0,0,0,0.6)';
+    c.fillRect(0, snapCanvas.height - 40, snapCanvas.width, 40);
+    c.fillStyle = '#fff';
+    c.font = 'bold 24px sans-serif';
+    c.fillText(new Date().toLocaleString('ko-KR'), 12, snapCanvas.height - 12);
+    const url = snapCanvas.toDataURL('image/jpeg', 0.85);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'intrusion_' + Date.now() + '.jpg';
+    const img = document.createElement('img');
+    img.src = url;
+    a.appendChild(img);
+    const row = $('snaps');
+    row.insertBefore(a, row.firstChild);
+    while (row.children.length > 10) row.removeChild(row.lastChild);
+  }
+
+  // ---------- 사이렌 (Web Audio) ----------
+  function startSiren() {
+    if (!audioCtx) return;
+    audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 1000;
+    lfo.type = 'triangle';
+    lfo.frequency.value = 3;          // 초당 3회 오르내림
+    lfoGain.gain.value = 500;         // 500~1500Hz 사이를 왕복
+    lfo.connect(lfoGain).connect(osc.frequency);
+    gain.gain.value = 1.0;
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(); lfo.start();
+    siren = { osc, lfo };
+  }
+
+  function stopSiren() {
+    if (siren) {
+      try { siren.osc.stop(); siren.lfo.stop(); } catch (e) {}
+      siren = null;
+    }
+  }
+
+  function beep(freq, dur) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = freq;
+    g.gain.value = 0.3;
+    o.connect(g).connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + dur);
+  }
+
+  // ---------- 화면 꺼짐 방지 ----------
+  async function requestWakeLock() {
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state !== 'idle') requestWakeLock();
+  });
+
+  // ---------- 종료 ----------
+  function stopAll() {
+    state = 'idle';
+    timers.forEach(clearInterval); timers = [];
+    clearInterval(snapTimer); snapTimer = null;
+    stopSiren();
+    if (navigator.vibrate) navigator.vibrate(0);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    video.srcObject = null;
+    document.querySelector('#monitor .cam-wrap').insertBefore(video, $('recLabel'));
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    $('meterBar').style.width = '0';
+    show('home');
+  }
+})();
+</script>
+</body>
+</html>
