@@ -277,7 +277,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 25;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 26;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -380,17 +380,28 @@
     requestWakeLock();
     startWatchdog();
 
-    // 텔레그램 설정돼 있으면 원격 보기 링크를 자동 생성해 텔레그램으로 전송 (설정 없으면 skip)
-    if (tg.token && tg.chat && typeof Peer !== 'undefined') {
-      rvEnsure(async err => {
-        if (err || !rvId) return;
-        try {
-          const f = new FormData();
-          f.append('chat_id', tg.chat);
-          f.append('text', '📡 CCTV 원격 보기 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ')\n' + rvLink());
-          await tgCall('sendMessage', f);
-        } catch (e) {}
-      });
+    // 텔레그램 설정돼 있으면 시작 안내 → 원격 보기 주소 → 도움말을 순서대로 자동 전송 (설정 없으면 skip)
+    if (tg.token && tg.chat) {
+      (async () => {
+        const dev = IS_MOBILE ? '휴대폰' : 'PC';
+        // 1) 개시 안내
+        try { await sendText('🟢 침입탐지를 시작했습니다 (' + dev + ') · 앱 버전 v' + APP_VERSION + '\n' + new Date().toLocaleString('ko-KR')); } catch (e) {}
+        // 2) 원격 보기 주소 (피어 준비될 때까지 최대 8초 대기)
+        if (typeof Peer !== 'undefined') {
+          await new Promise(res => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; res(); } };
+            rvEnsure(async err => {
+              if (done) return;
+              if (!err && rvId) { try { await sendText('📡 CCTV 원격 보기 (' + dev + ')\n' + rvLink()); } catch (e) {} }
+              finish();
+            });
+            setTimeout(finish, 8000);
+          });
+        }
+        // 3) 도움말
+        try { await sendText(HELP); } catch (e) {}
+      })();
     }
     show('monitor');
     $('recLabel').style.display = 'none';
