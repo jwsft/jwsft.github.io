@@ -305,6 +305,7 @@
     state = 'alarm';
     $('alarmTime').textContent = '감지 시각: ' + new Date().toLocaleString('ko-KR');
     $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
+    video.play().catch(() => {});      // 파이어폭스는 요소를 옮기면 멈출 수 있어 다시 재생
     $('snaps').innerHTML = '';
     show('alarm');
     startRecording();   // 감지 순간부터 녹화
@@ -482,7 +483,11 @@
 
   function pickMime() {
     if (!window.MediaRecorder) return null;
-    const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const IS_FIREFOX = /Firefox\//.test(navigator.userAgent);
+    // 파이어폭스는 webm(VP8) 녹화가 가장 안정적
+    const list = IS_FIREFOX
+      ? ['video/webm;codecs=vp8', 'video/webm', 'video/mp4']
+      : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
 
@@ -498,6 +503,9 @@
     const vw = video.videoWidth || 960, vh = video.videoHeight || 720;
     const scale = Math.min(1, 960 / Math.max(vw, vh));
     recCanvas = document.createElement('canvas');
+    // 파이어폭스는 문서에 붙은 캔버스여야 프레임이 안정적으로 나옴 (화면 밖에 숨김)
+    recCanvas.style.cssText = 'display:block;position:fixed;left:-10000px;top:0;width:2px;height:2px;pointer-events:none';
+    document.body.appendChild(recCanvas);
     recCanvas.width = Math.round(vw * scale / 2) * 2;
     recCanvas.height = Math.round(vh * scale / 2) * 2;
     recCtx = recCanvas.getContext('2d');
@@ -511,7 +519,8 @@
     };
     draw();
     recDraw = setInterval(draw, 66);   // 약 15fps
-    recStream = recCanvas.captureStream(15);
+    const cap = recCanvas.captureStream || recCanvas.mozCaptureStream;
+    recStream = cap ? cap.call(recCanvas, 15) : stream;   // 캔버스 녹화 불가 시 카메라 직접 녹화
     recCount = 0;
     startSegment();
   }
@@ -562,7 +571,8 @@
     recorder = null;
     const done = () => {
       clearInterval(recDraw); recDraw = null;
-      if (recStream) recStream.getTracks().forEach(t => t.stop());
+      if (recStream && recStream !== stream) recStream.getTracks().forEach(t => t.stop());
+      if (recCanvas) recCanvas.remove();
       recStream = null; recCanvas = null; recCtx = null;
       $('recMsg').textContent = '';
     };
