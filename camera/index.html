@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카메라 플레이어 - 정우소프트웨어</title>
+<style>
+:root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .st{color:var(--dim);font-size:13px;margin-left:auto}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0}
+#stage{position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000}
+video.mirror{transform:scaleX(-1)}
+video.fill{object-fit:cover}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:var(--dim)}
+#msg.hide{display:none}
+#osd{position:absolute;top:12px;left:12px;display:flex;gap:8px;font-size:13px}
+#osd span{background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}
+#recBadge{display:none;color:#fff;background:var(--rec)!important}
+#recBadge.on{display:inline}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+select,button{font:inherit;color:var(--ink);background:#20262f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.rec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+.row{display:flex;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
+#shots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#shots a{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#shots img{display:block;width:100%}
+.hint{font-size:12px;color:var(--dim)}
+kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(240px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>카메라 플레이어</h1>
+  <span class="hint">정우(情友)소프트웨어</span>
+  <span class="st" id="status">대기 중</span>
+</header>
+<main>
+  <div id="stage">
+    <video id="v" autoplay playsinline muted></video>
+    <div id="osd"><span id="info">-</span><span id="recBadge">● REC 00:00</span></div>
+    <div id="msg">
+      <div>PC에 연결된 기본 카메라를 재생합니다.</div>
+      <button class="pri" id="startBtn" style="width:auto;padding:10px 22px">카메라 켜기</button>
+      <div class="hint">브라우저가 카메라 권한을 물으면 "허용"을 눌러 주세요.</div>
+    </div>
+    <div id="flash"></div>
+  </div>
+  <aside>
+    <div>
+      <label for="cam">카메라</label>
+      <select id="cam"><option value="">시스템 기본 카메라</option></select>
+    </div>
+    <div>
+      <label for="res">해상도</label>
+      <select id="res">
+        <option value="auto">자동 (기본)</option>
+        <option value="640x480">640 × 480</option>
+        <option value="1280x720">1280 × 720 (HD)</option>
+        <option value="1920x1080">1920 × 1080 (FHD)</option>
+        <option value="3840x2160">3840 × 2160 (4K)</option>
+      </select>
+    </div>
+    <div>
+      <label class="chk"><input type="checkbox" id="mirror" checked> 좌우 반전 (거울 모드)</label>
+      <label class="chk"><input type="checkbox" id="fill"> 화면 꽉 채우기</label>
+      <label class="chk"><input type="checkbox" id="audio"> 녹화 시 마이크 소리 포함</label>
+    </div>
+    <div class="row">
+      <button id="playBtn">일시정지</button>
+      <button id="stopBtn">끄기</button>
+    </div>
+    <button class="pri" id="shotBtn">사진 찍기</button>
+    <button class="rec" id="recBtn">녹화 시작</button>
+    <button id="fsBtn">전체 화면</button>
+    <div>
+      <label>찍은 사진 (클릭하면 저장)</label>
+      <div id="shots"></div>
+    </div>
+    <div class="hint">단축키: <kbd>Space</kbd> 사진 · <kbd>R</kbd> 녹화 · <kbd>F</kbd> 전체 화면 · <kbd>M</kbd> 반전</div>
+  </aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('v'),cam=$('cam'),res=$('res'),status=$('status'),info=$('info');
+let stream=null,rec=null,chunks=[],recT=0,recTimer=null;
+const store={get(k){try{return localStorage.getItem('jwcam.'+k)}catch(e){return null}},set(k,x){try{localStorage.setItem('jwcam.'+k,x)}catch(e){}}};
+
+// 저장된 설정 복원
+if(store.get('res'))res.value=store.get('res');
+if(store.get('mirror')!==null)$('mirror').checked=store.get('mirror')==='1';
+if(store.get('fill')!==null)$('fill').checked=store.get('fill')==='1';
+const applyView=()=>{v.classList.toggle('mirror',$('mirror').checked);v.classList.toggle('fill',$('fill').checked)};
+applyView();
+
+async function listCams(){
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const cur=cam.value||store.get('cam')||'';
+  cam.innerHTML='<option value="">시스템 기본 카메라</option>'+devs.map((d,i)=>{
+    const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('카메라 '+(i+1));return o.outerHTML}).join('');
+  if([...cam.options].some(o=>o.value===cur))cam.value=cur;
+}
+
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null}
+
+async function start(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showMsg('이 브라우저는 카메라를 지원하지 않습니다. 최신 Chrome / Edge / Firefox를 사용해 주세요.');return}
+  stopStream();
+  const c={};
+  if(cam.value)c.deviceId={exact:cam.value};
+  if(res.value!=='auto'){const [w,h]=res.value.split('x').map(Number);c.width={ideal:w};c.height={ideal:h}}
+  status.textContent='카메라 연결 중…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:Object.keys(c).length?c:true,audio:false});
+    v.srcObject=stream;await v.play().catch(()=>{});
+    $('msg').classList.add('hide');
+    await listCams();
+    const t=stream.getVideoTracks()[0],s=t.getSettings();
+    if(!cam.value&&s.deviceId){/* 기본 카메라 유지 */}
+    status.textContent='재생 중 · '+(t.label||'카메라');
+    $('playBtn').textContent='일시정지';
+    v.onloadedmetadata=updInfo;setTimeout(updInfo,300);
+    t.onended=()=>{status.textContent='카메라 연결이 끊어졌습니다';showMsg('카메라 연결이 끊어졌습니다.')};
+  }catch(e){
+    const m={NotAllowedError:'카메라 권한이 거부되었습니다. 주소창 왼쪽 자물쇠 아이콘에서 카메라를 "허용"으로 바꿔 주세요.',
+      NotFoundError:'연결된 카메라를 찾을 수 없습니다.',NotReadableError:'다른 프로그램(줌, 팀즈 등)이 카메라를 쓰고 있습니다. 그 프로그램을 닫고 다시 시도해 주세요.',
+      OverconstrainedError:'선택한 해상도를 이 카메라가 지원하지 않습니다. 해상도를 "자동"으로 바꿔 보세요.'}[e.name]||('카메라를 열 수 없습니다: '+e.message);
+    status.textContent='오류';showMsg(m);
+  }
+}
+function updInfo(){const s=stream&&stream.getVideoTracks()[0].getSettings();info.textContent=v.videoWidth?(v.videoWidth+'×'+v.videoHeight+(s&&s.frameRate?' · '+Math.round(s.frameRate)+'fps':'')):'-'}
+function showMsg(t){const m=$('msg');m.classList.remove('hide');m.firstElementChild.textContent=t;$('startBtn').textContent='다시 시도'}
+
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+function snapshot(){
+  if(!stream||!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  const x=c.getContext('2d');
+  if($('mirror').checked){x.translate(c.width,0);x.scale(-1,1)}
+  x.drawImage(v,0,0);
+  const url=c.toDataURL('image/png'),name='camera_'+stamp()+'.png';
+  const a=document.createElement('a');a.href=url;a.download=name;a.title=name;a.innerHTML='<img alt="">';a.firstChild.src=url;
+  $('shots').prepend(a);
+  const f=$('flash');f.style.opacity='.8';setTimeout(()=>f.style.opacity='0',80);
+}
+
+async function toggleRec(){
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!stream)return;
+  let rs=stream;
+  if($('audio').checked){
+    try{const a=await navigator.mediaDevices.getUserMedia({audio:true});rs=new MediaStream([...stream.getVideoTracks(),...a.getAudioTracks()])}
+    catch(e){status.textContent='마이크를 쓸 수 없어 소리 없이 녹화합니다'}
+  }
+  const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  if(!type){status.textContent='이 브라우저는 녹화를 지원하지 않습니다';return}
+  chunks=[];rec=new MediaRecorder(rs,{mimeType:type});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{
+    rs.getAudioTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:type.split(';')[0]});
+    download(URL.createObjectURL(blob),'camera_'+stamp()+(type.startsWith('video/mp4')?'.mp4':'.webm'));
+    clearInterval(recTimer);$('recBadge').classList.remove('on');$('recBtn').classList.remove('on');$('recBtn').textContent='녹화 시작';
+    status.textContent='녹화 파일을 저장했습니다';
+  };
+  rec.start(1000);recT=Date.now();
+  $('recBtn').classList.add('on');$('recBtn').textContent='녹화 중지';$('recBadge').classList.add('on');
+  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recT)/1000);$('recBadge').textContent='● REC '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+}
+
+function fullscreen(){const s=$('stage');document.fullscreenElement?document.exitFullscreen():s.requestFullscreen&&s.requestFullscreen().catch(()=>{})}
+
+$('startBtn').onclick=start;
+cam.onchange=()=>{store.set('cam',cam.value);start()};
+res.onchange=()=>{store.set('res',res.value);if(stream)start()};
+$('mirror').onchange=()=>{store.set('mirror',$('mirror').checked?'1':'0');applyView()};
+$('fill').onchange=()=>{store.set('fill',$('fill').checked?'1':'0');applyView()};
+$('playBtn').onclick=()=>{if(!stream)return start();if(v.paused){v.play();$('playBtn').textContent='일시정지';status.textContent='재생 중'}else{v.pause();$('playBtn').textContent='재생';status.textContent='일시정지'}};
+$('stopBtn').onclick=()=>{if(rec&&rec.state==='recording')rec.stop();stopStream();status.textContent='꺼짐';info.textContent='-';showMsg('카메라가 꺼져 있습니다.');$('startBtn').textContent='카메라 켜기'};
+$('shotBtn').onclick=snapshot;$('recBtn').onclick=toggleRec;$('fsBtn').onclick=fullscreen;
+v.ondblclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();snapshot()}else if(k==='r')toggleRec();else if(k==='f')fullscreen();
+  else if(k==='m'){$('mirror').click()}
+});
+if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>listCams().catch(()=>{}));
+window.addEventListener('resize',updInfo);
+// 저장된 권한이 있으면 바로 시작
+if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')start()}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
