@@ -435,7 +435,9 @@
   }
 
   // ---------- 종료 ----------
-  // ---------- 녹화 (감지 순간부터 종료까지 파일 하나로 저장) ----------
+  // ---------- 녹화 (감지 순간부터 30초씩 끊어 순차 저장) ----------
+  const SEG_MS = 30000;
+  let segTimer = null;
   let recCanvas = null, recCtx = null, recDraw = null, recStream = null;
   let recorder = null, recSegTimer = null, recMime = '', recCount = 0;
 
@@ -484,13 +486,18 @@
     r.onstop = () => saveVideo(chunks, began);
     r.start(1000);
     recorder = r;
-    const t0 = Date.now();
-    const tick = () => {
-      const sec = Math.floor((Date.now() - t0) / 1000);
-      $('recMsg').textContent = '● 녹화 중 ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-    };
-    tick();
-    recSegTimer = setInterval(tick, 1000);
+    if (!recSegTimer) {   // 전체 녹화 시간 표시 (처음 한 번만 시작)
+      const t0 = Date.now();
+      const tick = () => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        $('recMsg').textContent = '● 녹화 중 ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + ' · 저장 ' + recCount + '개';
+      };
+      tick();
+      recSegTimer = setInterval(tick, 1000);
+    }
+    segTimer = setTimeout(() => {
+      if (recorder === r) { r.stop(); startSegment(); }   // 30초마다 저장하고 다음 파일 녹화
+    }, SEG_MS);
   }
 
   function saveVideo(chunks, began) {
@@ -511,6 +518,7 @@
 
   function stopRecording() {
     clearInterval(recSegTimer); recSegTimer = null;
+    clearTimeout(segTimer); segTimer = null;
     const r = recorder;
     recorder = null;
     const done = () => {
