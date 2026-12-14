@@ -339,7 +339,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 44;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 45;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -779,6 +779,9 @@
 
   // ---------- 녹화 (감지 순간부터 30초씩 끊어 순차 저장) ----------
   const SEG_MS = 30000;
+  // 용량 절약 설정: 긴 쪽 640px · 10fps · 0.8Mbps (30초 파일 약 3MB)
+  const REC_MAX_PX = 640, REC_FPS = 10, REC_BPS = 800000;
+  let prevSeg = null;   // 침입 전 직전 30초 구간 (침입이 없으면 저장하지 않고 버림)
   let segTimer = null;
   let recCanvas = null, recCtx = null, recDraw = null, recStream = null;
   let recorder = null, recSegTimer = null, recMime = '', recCount = 0;
@@ -803,7 +806,7 @@
     if (recMime === null) { $('recMsg').textContent = '이 브라우저는 녹화를 지원하지 않습니다'; return; }
     // 카메라가 재연결돼도 끊기지 않도록 캔버스에 그려서 녹화 (시각 표시 포함)
     const vw = video.videoWidth || 960, vh = video.videoHeight || 720;
-    const scale = Math.min(1, 960 / Math.max(vw, vh));
+    const scale = Math.min(1, REC_MAX_PX / Math.max(vw, vh));
     recCanvas = document.createElement('canvas');
     // 파이어폭스는 문서에 붙은 캔버스여야 프레임이 안정적으로 나옴 (화면 밖에 숨김)
     recCanvas.style.cssText = 'display:block;position:fixed;left:-10000px;top:0;width:2px;height:2px;pointer-events:none';
@@ -844,9 +847,9 @@
       }
     };
     draw();
-    recDraw = setInterval(draw, 66);   // 약 15fps
+    recDraw = setInterval(draw, Math.round(1000 / REC_FPS));
     const cap = recCanvas.captureStream || recCanvas.mozCaptureStream;
-    recStream = cap ? cap.call(recCanvas, 15) : stream;   // 캔버스 녹화 불가 시 카메라 직접 녹화
+    recStream = cap ? cap.call(recCanvas, REC_FPS) : stream;   // 캔버스 녹화 불가 시 카메라 직접 녹화
     recCount = 0;
     startSegment();
   }
@@ -854,7 +857,7 @@
   function startSegment() {
     const chunks = [];
     const began = new Date();
-    const opts = recMime ? { mimeType: recMime, videoBitsPerSecond: 2500000 } : {};
+    const opts = recMime ? { mimeType: recMime, videoBitsPerSecond: REC_BPS } : {};
     const r = new MediaRecorder(recStream, opts);
     r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     r.onstop = () => saveVideo(chunks, began);
@@ -864,7 +867,7 @@
       const t0 = Date.now();
       const tick = () => {
         const sec = Math.floor((Date.now() - t0) / 1000);
-        $('recMsg').textContent = '● 녹화 중 ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + ' · 저장 ' + recCount + '개';
+        $('recMsg').textContent = '● 녹화 중 ' + String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0') + ' · 저장 ' + recCount + '개 (침입 시에만 저장)';
       };
       tick();
       recSegTimer = setInterval(tick, 1000);
@@ -874,11 +877,18 @@
     }, SEG_MS);
   }
 
+  // 침입이 감지된 구간과 그 직전 30초만 저장 (조용한 구간은 버림)
   function saveVideo(chunks, began) {
     if (!chunks.length) return;
     const type = (recMime || 'video/webm').split(';')[0];
-    const ext = type.includes('mp4') ? 'mp4' : 'webm';
     const blob = new Blob(chunks, { type });
+    if (!alarmHappened) { prevSeg = { blob, began }; return; }   // 아직 침입 없음: 직전 구간으로만 보관
+    if (prevSeg) { const pv = prevSeg; prevSeg = null; downloadVideo(pv.blob, pv.began, false); }
+    downloadVideo(blob, began, true);
+  }
+
+  function downloadVideo(blob, began, sendTg) {
+    const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -888,7 +898,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000);
     recCount++;
-    if (alarmHappened) tgSendVideo(blob, a.download, began);   // 텔레그램은 침입 발생 구간만 전송
+    if (sendTg) tgSendVideo(blob, a.download, began);   // 텔레그램은 침입 발생 구간만 전송
   }
 
   // ---------- 텔레그램 ----------
@@ -1362,7 +1372,7 @@
       clearInterval(recDraw); recDraw = null;
       if (recStream && recStream !== stream) recStream.getTracks().forEach(t => t.stop());
       if (recCanvas) recCanvas.remove();
-      recStream = null; recCanvas = null; recCtx = null;
+      recStream = null; recCanvas = null; recCtx = null; prevSeg = null;
       $('recMsg').textContent = '';
     };
     if (!r || r.state === 'inactive') { done(); return Promise.resolve(); }
