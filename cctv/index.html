@@ -247,7 +247,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 21;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 22;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -1011,7 +1011,11 @@
 
   function pollRefresh() {
     if (tg.cmd && tg.token && tg.chat) { pollOn = true; pollLoop(); }
-    else { pollOn = false; cmdState(''); }
+    else {
+      pollOn = false;
+      if (tg.token && tg.chat) cmdState('명령 받기 꺼짐 — [텔레그램 설정]에서 켜세요', 'err');
+      else cmdState('');
+    }
   }
 
   tgShowState();
