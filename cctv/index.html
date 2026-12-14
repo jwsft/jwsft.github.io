@@ -178,6 +178,52 @@
 <canvas id="work"></canvas>
 <canvas id="snapCanvas"></canvas>
 
+<!-- 인앱 브라우저(페이스북·카카오톡 등) → 외부 브라우저로 열기 -->
+<div id="inapp" style="display:none;position:fixed;inset:0;z-index:300;background:#0b0f14;color:#e8eef5;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:system-ui,sans-serif">
+  <div style="font-size:52px">📹</div>
+  <div style="font-size:20px;font-weight:800">CCTV 침입탐지는<br>크롬 등 외부 브라우저에서 실행됩니다</div>
+  <div id="inappMsg" style="font-size:14px;color:#8a97a6;line-height:1.6">앱 안의 브라우저는 카메라·가로 화면을 지원하지 않습니다.</div>
+  <a id="inappGo" href="#" style="display:block;width:100%;max-width:340px;background:#1f7aec;color:#fff;text-decoration:none;font-size:19px;font-weight:700;padding:18px;border-radius:14px">크롬으로 열기</a>
+  <button id="inappCopy" style="width:100%;max-width:340px;background:#37474f;color:#fff;border:none;font-size:16px;font-weight:700;padding:14px;border-radius:14px">주소 복사</button>
+</div>
+<script>
+(() => {
+  const ua = navigator.userAgent;
+  const inApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|KAKAOTALK|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  if (!inApp) return;
+  const isAndroid = /Android/i.test(ua);
+  const isKakao = /KAKAOTALK/i.test(ua);
+  const url = location.href.replace(/([?&])inapp=1(&|$)/, '$1').replace(/[?&]$/, '');
+  const back = url + (url.includes('?') ? '&' : '?') + 'inapp=1';   // 크롬이 없을 때 돌아올 주소 (무한 반복 방지)
+  const tried = /[?&]inapp=1/.test(location.search);
+
+  let go;
+  if (isKakao) {
+    go = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  } else if (isAndroid) {
+    go = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;' +
+         'S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+  }
+
+  const box = document.getElementById('inapp');
+  box.style.display = 'flex';
+  const btn = document.getElementById('inappGo');
+  if (go) {
+    btn.href = go;
+    if (!tried) setTimeout(() => { location.href = go; }, 300);   // 자동으로 외부 브라우저 호출 시도
+  } else {
+    btn.style.display = 'none';
+    document.getElementById('inappMsg').innerHTML =
+      '오른쪽 위(또는 아래) <b>⋯ 메뉴</b> → <b>"외부 브라우저로 열기"</b>를 누르세요.';
+  }
+  document.getElementById('inappCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    document.getElementById('inappCopy').textContent = '복사됨 — 크롬 주소창에 붙여 넣으세요';
+  };
+})();
+</script>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
