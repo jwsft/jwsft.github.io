@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v9 - 정우소프트웨어</title>
+<title>카메라 플레이어 v10 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +57,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v9</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v10</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -129,6 +129,10 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
     </div>
     <div id="rvResult" class="res"></div>
     <div id="rvDiag" class="hint"></div>
+    <details id="rvLogBox"><summary class="hint" style="cursor:pointer">연결 기록 (문제 생기면 [기록 복사]해서 보내 주세요)</summary>
+      <pre id="rvLogTxt" style="font-size:11.5px;line-height:1.45;max-height:180px;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap"></pre>
+      <button id="rvLogCopy">기록 복사</button>
+    </details>
   </div>
 </div>
 <div class="modal" id="ipModal">
@@ -2857,7 +2861,17 @@ const RV_MAX_BAD=5,RV_MAX_VIEWERS=3;
 let rvPeer=null,rvId='',rvPin='',rvStarting=false,rvBad=0,rvLocked=false;
 const rvViewers=new Map();   // peerId -> call
 function rvKey(n){const abc='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(n));let s='';for(let i=0;i<n;i++)s+=abc[r[i]%abc.length];return s}
-function rvLog(t){const el=$('rvDiag');if(el)el.textContent=t;$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):('원격 보기: '+t)}
+const rvLines=[];
+function rvTrace(t){const d=new Date(),p=n=>String(n).padStart(2,'0');rvLines.push(p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' '+t);if(rvLines.length>60)rvLines.shift();const el=document.getElementById('rvLogTxt');if(el){el.textContent=rvLines.join('\n');el.scrollTop=el.scrollHeight}}
+function rvWatchPc(pc,tag){   // 연결의 ICE 진행 상황을 기록
+  if(!pc||pc._w)return;pc._w=1;const kinds={};
+  pc.addEventListener('icecandidate',e=>{if(!e.candidate){rvTrace(tag+' 주소 수집 끝: '+(Object.entries(kinds).map(([k,n])=>k+' '+n).join(', ')||'❌ 0개'));return}
+    const c=e.candidate.candidate||'';const typ=(c.match(/ typ (\w+)/)||[])[1]||'?';const md=/\.local /.test(c)?'(mDNS)':'';const k=typ+md;kinds[k]=(kinds[k]||0)+1});
+  pc.addEventListener('icegatheringstatechange',()=>rvTrace(tag+' 주소 수집: '+pc.iceGatheringState));
+  pc.addEventListener('iceconnectionstatechange',()=>rvTrace(tag+' 연결 상태: '+pc.iceConnectionState));
+  pc.addEventListener('signalingstatechange',()=>rvTrace(tag+' 신호: '+pc.signalingState));
+}
+function rvLog(t){rvTrace(t);const el=$('rvDiag');if(el)el.textContent=t;$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):('원격 보기: '+t)}
 function rvLink(){return VIEW_URL+'?id='+rvId+'&k='+rvPin}
 function rvCountUI(){$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):''}
 function rvEnsure(cb){
@@ -2874,17 +2888,20 @@ function rvEnsure(cb){
     if(rvPeer.disconnected){try{rvPeer.reconnect()}catch(e){}return}
     try{rvPeer.socket&&rvPeer.socket.send({type:'HEARTBEAT'})}catch(e){}
   });
+  rvTrace('중계 서버 접속 시작 · '+location.protocol+' · '+navigator.userAgent.replace(/.*(Chrome|Edg|Firefox)\//,'$1/').split(' ')[0]+' · 카메라: '+(cam.value.startsWith('ip:')?'IP':'PC'));
   rvPeer.on('connection',conn=>{
     rvLog('👀 뷰어가 접속을 시도합니다…');
+    const w=()=>rvWatchPc(conn.peerConnection,'[데이터]');w();setTimeout(w,0);setTimeout(w,300);
     conn.on('open',()=>rvLog('🔗 뷰어와 연결됨 · 확인 중'));
     conn.on('data',d=>{
       if(rvLocked){try{conn.send('locked')}catch(e){}setTimeout(()=>conn.close(),600);return}
       const pin=(d&&d.pin!=null)?String(d.pin):'';
+      rvTrace('뷰어 비밀번호 '+(pin===rvPin?'일치':'불일치'));
       if(pin!==rvPin){
         if(++rvBad>=RV_MAX_BAD){rvLocked=true;if(tgOk())tgText('⚠️ 원격 보기 비밀번호가 '+rvBad+'회 틀려 링크를 잠갔습니다. 필요하면 [새 링크]를 만드세요.\n'+tgStamp()).catch(()=>{})}
         try{conn.send('badpin')}catch(e){}setTimeout(()=>conn.close(),600);return;
       }
-      if(!stream){try{conn.send('nocam')}catch(e){}return}
+      if(!stream){rvTrace('영상 없음 → nocam');try{conn.send('nocam')}catch(e){}return}
       if(rvViewers.size>=RV_MAX_VIEWERS&&!rvViewers.has(conn.peer)){try{conn.send('busy')}catch(e){}setTimeout(()=>conn.close(),600);return}
       try{
         const call=rvPeer.call(conn.peer,stream);rvLog('📤 영상 보내는 중');
@@ -2892,14 +2909,14 @@ function rvEnsure(cb){
         rvViewers.set(conn.peer,call);rvCountUI();
         const bye=()=>{rvViewers.delete(conn.peer);rvCountUI()};
         call.on('close',bye);call.on('error',bye);conn.on('close',bye);
-        const pc=call.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;if(st==='connected'||st==='completed')rvLog('🟢 원격 시청 연결 완료');else if(st==='failed')rvLog('❌ 직접 연결 실패 (방화벽/네트워크)')});
+        const pc=call.peerConnection;rvWatchPc(pc,'[영상]');if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;if(st==='connected'||st==='completed')rvLog('🟢 원격 시청 연결 완료');else if(st==='failed')rvLog('❌ 직접 연결 실패 (방화벽/네트워크)')});
       }catch(e){}
     });
   });
   rvPeer.on('disconnected',()=>{setTimeout(()=>{try{rvPeer&&!rvPeer.destroyed&&rvPeer.reconnect()}catch(e){}},2000)});
-  rvPeer.on('error',e=>{rvStarting=false;rvLog('⚠️ 오류: '+(e&&e.type||e))});
-  rvPeer.on('disconnected',()=>rvLog('⚠️ 중계 서버 연결 끊김 · 다시 연결 중'));
-  rvPeer.on('open',()=>{if(rvId)rvLog('✅ 중계 서버 연결됨 · 뷰어 대기 중')});
+  rvPeer.on('error',e=>{rvStarting=false;rvLog('⚠️ 오류: '+(e&&e.type||e)+' '+(e&&e.message||''))});
+  let wasDc=false;rvPeer.on('disconnected',()=>{wasDc=true;rvLog('⚠️ 중계 서버 연결 끊김 · 다시 연결 중')});
+  rvPeer.on('open',()=>{if(wasDc){wasDc=false;rvLog('✅ 중계 서버 다시 연결됨 · 뷰어 대기 중')}});
 }
 function rvRestream(){   // 카메라·해상도를 바꾸면 시청자에게 새 영상으로 다시 연결
   if(!rvPeer||!stream)return;
@@ -2918,7 +2935,7 @@ async function rvUnlock(){
   if(rvUnlocked||!cam.value.startsWith('ip:')||!navigator.mediaDevices)return;
   $('rvResult').textContent='원격 연결을 위해 카메라(또는 마이크) 권한을 한 번 허용해 주세요. 바로 꺼집니다.';
   for(const c of [{video:true},{audio:true}]){
-    try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());rvUnlocked=true;$('rvResult').textContent='';return}catch(e){}
+    try{const s=await navigator.mediaDevices.getUserMedia(c);s.getTracks().forEach(t=>t.stop());rvUnlocked=true;$('rvResult').textContent='';rvTrace('권한 받음: '+(c.video?'카메라':'마이크'));return}catch(e){rvTrace('권한 실패('+(c.video?'카메라':'마이크')+'): '+e.name)}
   }
   $('rvResult').textContent='⚠️ 권한이 없어 같은 와이파이 밖에서만 연결될 수 있습니다.';
 }
@@ -2936,6 +2953,7 @@ async function rvShow(){
 }
 function rvStop(){stopEvery('rvhb');if(rvPeer){try{rvPeer.destroy()}catch(e){}}rvPeer=null;rvId='';rvPin='';rvStarting=false;rvViewers.clear();rvCountUI()}
 $('rvBtn').onclick=rvShow;
+$('rvLogCopy').onclick=async()=>{const t='카메라 플레이어 '+$('ver').textContent+' 연결 기록\n'+rvLines.join('\n');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}$('rvResult').textContent='기록을 복사했습니다. 채팅에 붙여 넣어 주세요.'};
 $('rvClose').onclick=()=>$('rvBox').classList.remove('open');
 $('rvNew').onclick=()=>{rvStop();rvShow()};
 $('rvCopy').onclick=async()=>{
