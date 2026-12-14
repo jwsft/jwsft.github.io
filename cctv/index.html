@@ -177,7 +177,7 @@
     </div>
   </div>
   <div class="side">
-    <div class="status">[침입탐지 중]</div>
+    <div class="status" id="monStatus">[침입탐지 준비중]</div>
     <div class="countdown" id="countdown">10</div>
     <div class="msg" id="monMsg">10초 후 감시를 시작합니다. 자리를 비워 주세요.</div>
     <button class="btn btn-stop" id="btnStop1">침입탐지 종료</button>
@@ -320,7 +320,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 37;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 38;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -484,6 +484,7 @@
     show('monitor');
     $('recLabel').style.display = 'none';
     $('countdown').style.display = 'block';
+    $('monStatus').textContent = '[침입탐지 준비중]';
     $('monMsg').textContent = armSeconds + '초 후 감시를 시작합니다. 자리를 비워 주세요.';
     state = 'arming';
 
@@ -508,6 +509,7 @@
     bg = null;
     hitCount = 0;
     $('countdown').style.display = 'none';
+    $('monStatus').textContent = '[침입탐지 중]';
     $('monMsg').textContent = '움직임을 감시하고 있습니다.';
     $('recLabel').style.display = 'block';
     beep(1320, 0.25);
