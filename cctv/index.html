@@ -602,11 +602,16 @@
     recCtx = recCanvas.getContext('2d');
     const draw = () => {
       if (video.readyState >= 2) recCtx.drawImage(video, 0, 0, recCanvas.width, recCanvas.height);
-      recCtx.fillStyle = 'rgba(0,0,0,0.55)';
-      recCtx.fillRect(0, 0, recCanvas.width, 34);
-      recCtx.fillStyle = '#fff';
+      // 좌상단 표시: [정우소프트웨어 YYMMDD HH:mm:SS]
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      const label = '[정우소프트웨어 ' + String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate()) + ' ' +
+                    p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ']';
       recCtx.font = 'bold 20px sans-serif';
-      recCtx.fillText('● REC  ' + new Date().toLocaleString('ko-KR'), 10, 24);
+      const tw = recCtx.measureText(label).width;
+      recCtx.fillStyle = 'rgba(0,0,0,0.55)';
+      recCtx.fillRect(6, 6, tw + 16, 32);
+      recCtx.fillStyle = '#fff';
+      recCtx.fillText(label, 14, 29);
     };
     draw();
     recDraw = setInterval(draw, 66);   // 약 15fps
