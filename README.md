@@ -2,7 +2,7 @@
 
 https://jwsft.github.io
 
-- `index.html` — 회사 홈페이지
+- `index.html` — 회사 홈페이지 (눈 내리는 애니메이션 배경, 오른쪽 위 '눈 설정'으로 눈 형태·배경 선택)
 - `couplelook.html` — 커플룩(CoupleLook) 소개
 - `privacy.html` — 커플룩 개인정보처리방침
 - `help.html` — 커플룩 도움말 목차 (앱의 [도움말] 이 여는 페이지)
