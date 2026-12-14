@@ -102,6 +102,7 @@
   <div class="alarm-title">🚨 침입 감지! 🚨</div>
   <div class="alarm-time" id="alarmTime"></div>
   <div class="alarm-time" id="sirenMsg"></div>
+  <div class="alarm-time" id="recMsg"></div>
   <div class="cam-wrap" id="alarmCam"></div>
   <div class="snap-row" id="snaps"></div>
   <button class="btn btn-stop" id="btnStop2">침입탐지 종료</button>
@@ -267,6 +268,7 @@
     $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
     $('snaps').innerHTML = '';
     show('alarm');
+    startRecording();   // 감지 순간부터 녹화
     // 사이렌은 감지 5초 후부터 울림
     let left = 5;
     $('sirenMsg').textContent = '사이렌 ' + left + '초 후 발령';
@@ -433,7 +435,99 @@
   }
 
   // ---------- 종료 ----------
-  function stopAll() {
+  // ---------- 녹화 (감지 순간부터, 1분 단위 파일로 저장) ----------
+  const SEG_MS = 60000;
+  let recCanvas = null, recCtx = null, recDraw = null, recStream = null;
+  let recorder = null, recSegTimer = null, recMime = '', recCount = 0;
+
+  function pickMime() {
+    if (!window.MediaRecorder) return null;
+    const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  }
+
+  function stamp(d) {
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+
+  function startRecording() {
+    recMime = pickMime();
+    if (recMime === null) { $('recMsg').textContent = '이 브라우저는 녹화를 지원하지 않습니다'; return; }
+    // 카메라가 재연결돼도 끊기지 않도록 캔버스에 그려서 녹화 (시각 표시 포함)
+    const vw = video.videoWidth || 960, vh = video.videoHeight || 720;
+    const scale = Math.min(1, 960 / Math.max(vw, vh));
+    recCanvas = document.createElement('canvas');
+    recCanvas.width = Math.round(vw * scale / 2) * 2;
+    recCanvas.height = Math.round(vh * scale / 2) * 2;
+    recCtx = recCanvas.getContext('2d');
+    const draw = () => {
+      if (video.readyState >= 2) recCtx.drawImage(video, 0, 0, recCanvas.width, recCanvas.height);
+      recCtx.fillStyle = 'rgba(0,0,0,0.55)';
+      recCtx.fillRect(0, 0, recCanvas.width, 34);
+      recCtx.fillStyle = '#fff';
+      recCtx.font = 'bold 20px sans-serif';
+      recCtx.fillText('● REC  ' + new Date().toLocaleString('ko-KR'), 10, 24);
+    };
+    draw();
+    recDraw = setInterval(draw, 66);   // 약 15fps
+    recStream = recCanvas.captureStream(15);
+    recCount = 0;
+    startSegment();
+  }
+
+  function startSegment() {
+    const chunks = [];
+    const began = new Date();
+    const opts = recMime ? { mimeType: recMime, videoBitsPerSecond: 2500000 } : {};
+    const r = new MediaRecorder(recStream, opts);
+    r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    r.onstop = () => saveVideo(chunks, began);
+    r.start(1000);
+    recorder = r;
+    $('recMsg').textContent = '● 녹화 중 (저장 ' + recCount + '개)';
+    recSegTimer = setTimeout(() => {
+      if (recorder === r) { r.stop(); startSegment(); }   // 1분마다 파일 나눠 저장
+    }, SEG_MS);
+  }
+
+  function saveVideo(chunks, began) {
+    if (!chunks.length) return;
+    const type = (recMime || 'video/webm').split(';')[0];
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CCTV_' + stamp(began) + '.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    recCount++;
+    if (recorder) $('recMsg').textContent = '● 녹화 중 (저장 ' + recCount + '개)';
+  }
+
+  function stopRecording() {
+    clearTimeout(recSegTimer); recSegTimer = null;
+    const r = recorder;
+    recorder = null;
+    const done = () => {
+      clearInterval(recDraw); recDraw = null;
+      if (recStream) recStream.getTracks().forEach(t => t.stop());
+      recStream = null; recCanvas = null; recCtx = null;
+      $('recMsg').textContent = '';
+    };
+    if (!r || r.state === 'inactive') { done(); return Promise.resolve(); }
+    return new Promise(res => {
+      const prev = r.onstop;
+      r.onstop = () => { prev(); done(); res(); };
+      r.stop();
+    });
+  }
+
+  async function stopAll() {
+    await stopRecording();   // 마지막 녹화분 저장
     state = 'idle';
     timers.forEach(clearInterval); timers = [];
     clearInterval(snapTimer); snapTimer = null;
