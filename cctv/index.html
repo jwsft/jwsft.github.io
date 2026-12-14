@@ -36,6 +36,7 @@
   .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
   .wm { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  body.pc .wm { font-size: min(42px, 3.4vw); padding: 0.29em 0.64em; border-radius: 0.43em; top: 14px; left: 14px; }   /* PC 실시간 화면: 3배 */
   .rec { position: absolute; top: 10px; right: 10px; font-size: 13px; font-weight: 700; background: rgba(0,0,0,0.55); padding: 4px 10px; border-radius: 8px; }
   .rec::before { content: "●"; color: #ff3b3b; margin-right: 6px; animation: blink 1s infinite; }
 
