@@ -76,8 +76,11 @@ h2{font:600 clamp(24px,3.4vw,30px)/1.3 "Noto Sans KR",sans-serif;margin:0 0 24px
 .contact p{color:var(--dim);margin:0 0 16px}
 footer{text-align:center;padding:30px 20px 60px;color:#9aa6bb;font-size:.85rem;background:rgba(8,12,28,.6);border-top:1px solid var(--line)}
 footer a{color:#9aa6bb}
-.cctv-btn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:7;display:inline-block;padding:12px 26px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s,transform .5s}
-.cctv-btn.show{opacity:1;transform:none;pointer-events:auto}
+.btm-btns{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;gap:10px;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s,transform .5s}
+.btm-btns.show{opacity:1;transform:none;pointer-events:auto}
+.cctv-btn{display:inline-block;padding:12px 26px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;white-space:nowrap}
+.cal-btn{background:#1565c0;letter-spacing:0}
+@media (max-width:480px){.cctv-btn{padding:10px 14px;font-size:.9rem}}
 </style>
 <div class="hero">
   <h1>일상을 더 즐겁게 만드는 앱</h1>
@@ -127,7 +130,11 @@ footer a{color:#9aa6bb}
 </section>
 </main>
 
-<a class="cctv-btn" id="cctvBtn" href="cctv/">CCTV</a>
+<div class="btm-btns" id="cctvBtn">
+  <a class="cctv-btn" href="cctv/">CCTV</a>
+  <a class="cctv-btn cal-btn" href="calendar.html">음력달력(PC)</a>
+  <a class="cctv-btn cal-btn" href="m_calendar.html">음력달력(모바일)</a>
+</div>
 <footer>
   © 2026 정우소프트웨어. All rights reserved. · <a href="privacy.html">개인정보처리방침</a>
 </footer>
