@@ -26,7 +26,7 @@ video.fill{object-fit:cover}
 aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px}
 label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
 select,button{font:inherit;color:var(--ink);background:#20262f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
-button{cursor:pointer}
+button{cursor:pointer;position:relative;z-index:1}
 button:hover{border-color:var(--acc)}
 button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -161,29 +161,51 @@ function snapshot(){
   const f=$('flash');f.style.opacity='.8';setTimeout(()=>f.style.opacity='0',80);
 }
 
+let recId=0,recBusy=false,recType='',recStream=null;
+function recUI(on){
+  $('recBtn').classList.toggle('on',on);$('recBtn').textContent=on?'녹화 중지':'녹화 시작';
+  $('recBadge').classList.toggle('on',on);if(!on)clearInterval(recTimer);
+}
+function finishRec(id){
+  if(!recStream||(id!==undefined&&id!==recId))return;
+  try{recStream.getAudioTracks().forEach(t=>t.stop())}catch(e){}
+  recStream=null;recUI(false);recBusy=false;
+  if(!chunks.length){status.textContent='녹화된 내용이 없습니다 (너무 짧거나 오류)';return}
+  try{
+    const blob=new Blob(chunks,{type:recType.split(';')[0]});chunks=[];
+    download(URL.createObjectURL(blob),'camera_'+stamp()+(recType.startsWith('video/mp4')?'.mp4':'.webm'));
+    status.textContent='녹화 파일을 저장했습니다 ('+(blob.size/1048576).toFixed(1)+'MB)';
+  }catch(e){status.textContent='저장 오류: '+e.message}
+}
 async function toggleRec(){
-  if(rec&&rec.state==='recording'){rec.stop();return}
-  if(!stream)return;
+  if(recBusy)return;
+  // 녹화 중이면 → 즉시 중지 (버튼은 바로 원래대로)
+  if(rec&&rec.state!=='inactive'){
+    recBusy=true;$('recBtn').textContent='저장 중…';clearInterval(recTimer);
+    try{rec.requestData()}catch(e){}
+    try{rec.stop()}catch(e){}
+    const id=recId;setTimeout(()=>finishRec(id),3000); // onstop이 안 오면 3초 뒤 강제로 저장
+    return;
+  }
+  if(!stream){status.textContent='먼저 카메라를 켜 주세요';return}
+  recBusy=true;
   let rs=stream;
   if($('audio').checked){
     try{const a=await navigator.mediaDevices.getUserMedia({audio:true});rs=new MediaStream([...stream.getVideoTracks(),...a.getAudioTracks()])}
     catch(e){status.textContent='마이크를 쓸 수 없어 소리 없이 녹화합니다'}
   }
-  const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-  const type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-  if(!type){status.textContent='이 브라우저는 녹화를 지원하지 않습니다';return}
-  chunks=[];rec=new MediaRecorder(rs,{mimeType:type});
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{
-    rs.getAudioTracks().forEach(t=>t.stop());
-    const blob=new Blob(chunks,{type:type.split(';')[0]});
-    download(URL.createObjectURL(blob),'camera_'+stamp()+(type.startsWith('video/mp4')?'.mp4':'.webm'));
-    clearInterval(recTimer);$('recBadge').classList.remove('on');$('recBtn').classList.remove('on');$('recBtn').textContent='녹화 시작';
-    status.textContent='녹화 파일을 저장했습니다';
-  };
-  rec.start(1000);recT=Date.now();
-  $('recBtn').classList.add('on');$('recBtn').textContent='녹화 중지';$('recBadge').classList.add('on');
+  // WebM이 가장 안정적 (Chrome/Edge/Firefox 공통). 안 되면 MP4
+  const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1','video/mp4'];
+  recType=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  if(!recType){status.textContent='이 브라우저는 녹화를 지원하지 않습니다';recBusy=false;return}
+  chunks=[];recStream=rs;
+  try{rec=new MediaRecorder(rs,{mimeType:recType})}catch(e){status.textContent='녹화를 시작할 수 없습니다: '+e.message;recBusy=false;recStream=null;return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recId++;rec.onstop=()=>finishRec();
+  rec.onerror=e=>{status.textContent='녹화 오류';finishRec()};
+  rec.start(1000);recT=Date.now();recUI(true);status.textContent='녹화 중';
   recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recT)/1000);$('recBadge').textContent='● REC '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+  recBusy=false;
 }
 
 function fullscreen(){const s=$('stage');document.fullscreenElement?document.exitFullscreen():s.requestFullscreen&&s.requestFullscreen().catch(()=>{})}
@@ -194,7 +216,7 @@ res.onchange=()=>{store.set('res',res.value);if(stream)start()};
 $('mirror').onchange=()=>{store.set('mirror',$('mirror').checked?'1':'0');applyView()};
 $('fill').onchange=()=>{store.set('fill',$('fill').checked?'1':'0');applyView()};
 $('playBtn').onclick=()=>{if(!stream)return start();if(v.paused){v.play();$('playBtn').textContent='일시정지';status.textContent='재생 중'}else{v.pause();$('playBtn').textContent='재생';status.textContent='일시정지'}};
-$('stopBtn').onclick=()=>{if(rec&&rec.state==='recording')rec.stop();stopStream();status.textContent='꺼짐';info.textContent='-';showMsg('카메라가 꺼져 있습니다.');$('startBtn').textContent='카메라 켜기'};
+$('stopBtn').onclick=()=>{if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}finishRec()}stopStream();status.textContent='꺼짐';info.textContent='-';showMsg('카메라가 꺼져 있습니다.');$('startBtn').textContent='카메라 켜기'};
 $('shotBtn').onclick=snapshot;$('recBtn').onclick=toggleRec;$('fsBtn').onclick=fullscreen;
 v.ondblclick=fullscreen;
 document.addEventListener('keydown',e=>{
