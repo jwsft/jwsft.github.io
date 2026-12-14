@@ -260,10 +260,10 @@ const TYPES=[
 ];
 
 /* ---------- 상태 ---------- */
-const DEF={type:0,bg:0,density:200,speed:1,wind:0,size:1,acc:true,mouse:true};
+const DEF={type:2,bg:5,density:200,speed:1,wind:0,size:1,acc:true,mouse:true};
 let st={...DEF};
-try{Object.assign(st,JSON.parse(localStorage.getItem('snow-anim')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('snow-anim',JSON.stringify(st))}catch(e){}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('jwsft-snow')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('jwsft-snow',JSON.stringify(st))}catch(e){}};
 let flakes=[],pile=[],CW=4,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,ptr={x:-999,y:-999,on:false};
 
 function mk(f,top){const T=TYPES[st.type],z=.4+Math.random()*.6;
