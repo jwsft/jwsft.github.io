@@ -36,6 +36,17 @@
   .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
   .wm { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  #floatView { position: fixed; right: 12px; bottom: 82px; z-index: 68; display: none; background: #6a1b9a; color: #fff;
+               border: 1px solid #8e4ab5; font-size: 13px; font-weight: 700; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
+  #rvBox { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 14px; }
+  #rvBox.open { display: flex; }
+  .rv-inner { background: #151c25; border-radius: 14px; padding: 16px; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
+  .rv-inner h2 { font-size: 18px; }
+  .rv-inner .help { font-size: 13px; color: #8a97a6; line-height: 1.6; }
+  .rv-inner .link { font-size: 13px; word-break: break-all; background: #0b0f14; border: 1px solid #2b3a4c; border-radius: 8px; padding: 10px; color: #4fc3f7; }
+  .rv-inner .pin { font-size: 15px; font-weight: 800; color: #ffd54a; }
+  .rv-inner .row2 { display: flex; gap: 8px; }
+  .rv-inner .row2 .btn { font-size: 15px; padding: 11px; }
   #floatShare { position: fixed; right: 12px; bottom: 44px; z-index: 68; display: none; background: #37474f; color: #fff;
                 border: 1px solid #54657a; font-size: 13px; font-weight: 700; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
   #verBadge { position: fixed; top: 10px; right: 12px; z-index: 65; display: none; font-size: 14px; font-weight: 800;
@@ -169,6 +180,21 @@
 <a class="home-link" href="https://jwsft.github.io/" target="_blank" rel="noopener">정우소프트웨어</a>
 <div id="verBadge"></div>
 <button id="floatShare">🖥 모니터 추가</button>
+<button id="floatView">📡 원격 보기 링크</button>
+<div id="rvBox">
+  <div class="rv-inner">
+    <h2>📡 원격 실시간 보기</h2>
+    <div class="help">아래 링크를 열면 밖에서도 이 카메라 화면을 실시간으로 볼 수 있습니다. CCTV가 켜져 있는 동안만 보입니다. 링크를 아는 사람은 볼 수 있으니 주의하세요.</div>
+    <div class="link" id="rvLink">링크 생성 중…</div>
+    <div class="pin" id="rvPinTxt"></div>
+    <div class="row2">
+      <button class="btn btn-tg" id="rvCopy">링크 복사</button>
+      <button class="btn btn-gray" id="rvSend">텔레그램으로 보내기</button>
+      <button class="btn btn-gray" id="rvClose">닫기</button>
+    </div>
+    <div id="rvResult" style="font-size:13px;color:#ffd54a;min-height:16px"></div>
+  </div>
+</div>
 <div id="cmdBadge"></div>
 
 <!-- 텔레그램 설정 창 -->
@@ -247,10 +273,11 @@
 })();
 </script>
 
+<script src="peerjs.min.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 23;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 24;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -344,6 +371,7 @@
       }
     }
     if (IS_PC) $('floatShare').style.display = 'block';   // 감시 중에도 모니터 추가 가능
+    if (typeof Peer !== 'undefined') $('floatView').style.display = 'block';   // 원격 보기 (PC·휴대폰)
 
     try {
       await openCamera();
@@ -891,6 +919,7 @@
     '/go - ' + goInterval + '초마다 화면 반복 전송',
     '/stop - 반복 종료',
     '/interval=30 - 반복 간격(초) 변경',
+    '/view - 실시간 원격 보기 링크 받기',
     '/detectOn, /detectOff - 침입탐지 켜기/끄기',
     '/status - 상태',
     '/restart - 재시작 (확인)',
@@ -975,6 +1004,13 @@
       if (goTimer) startGo();
       return sendText('간격을 ' + n + '초로 설정했습니다.');
     }
+    if (low === '/view') {
+      return new Promise(res => rvEnsure(async err => {
+        if (err || !rvId) { await sendText('원격 보기 링크를 만들지 못했습니다.'); return res(); }
+        await sendText('📡 CCTV 원격 보기\n' + rvLink());
+        res();
+      }));
+    }
     if (low.startsWith('/cmd')) {
       return sendText('⚠ 브라우저 보안상 PC 명령 실행(/CMD)은 불가능합니다. 임의 명령 실행은 설치형 프로그램에서만 됩니다.');
     }
@@ -1033,6 +1069,68 @@
     }
   }
 
+  // ================= 원격 실시간 보기 (WebRTC / PeerJS) =================
+  let rvPeer = null, rvId = '', rvPin = '', rvStarting = false;
+
+  function rvBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }  // .../cctv/
+  function rvLink() { return rvBase() + 'view.html?id=' + rvId + '&k=' + rvPin; }
+
+  function rvEnsure(cb) {
+    if (rvPeer && rvId) { cb && cb(); return; }
+    if (typeof Peer === 'undefined') { cb && cb('라이브러리를 불러오지 못했습니다.'); return; }
+    if (rvStarting) { setTimeout(() => rvEnsure(cb), 400); return; }
+    rvStarting = true;
+    rvPin = String(Math.floor(1000 + Math.random() * 9000));
+    rvPeer = new Peer({ config: { iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ] } });
+    rvPeer.on('open', id => { rvId = id; rvStarting = false; cb && cb(); });
+    rvPeer.on('connection', conn => {
+      conn.on('data', d => {
+        const pin = (d && d.pin != null) ? String(d.pin) : '';
+        if (pin !== rvPin) { try { conn.send('badpin'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
+        if (!stream) { try { conn.send('nocam'); } catch (e) {} return; }
+        try { rvPeer.call(conn.peer, stream); } catch (e) {}
+      });
+    });
+    rvPeer.on('error', () => { rvStarting = false; });
+  }
+
+  function rvShowBox() {
+    $('rvResult').textContent = '';
+    $('rvLink').textContent = '링크 생성 중…';
+    $('rvPinTxt').textContent = '';
+    $('rvBox').classList.add('open');
+    rvEnsure(err => {
+      if (err) { $('rvLink').textContent = err; return; }
+      $('rvLink').textContent = rvLink();
+      $('rvPinTxt').textContent = '비밀번호(PIN): ' + rvPin + '  (링크에 포함되어 있음)';
+    });
+  }
+
+  $('floatView').addEventListener('click', rvShowBox);
+  $('rvClose').addEventListener('click', () => $('rvBox').classList.remove('open'));
+  $('rvCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(rvLink()); $('rvResult').textContent = '복사했습니다.'; }
+    catch (e) { const t = document.createElement('textarea'); t.value = rvLink(); document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); $('rvResult').textContent = '복사했습니다.'; }
+  });
+  $('rvSend').addEventListener('click', async () => {
+    if (!tg.token || !tg.chat) { $('rvResult').textContent = '텔레그램 설정이 필요합니다.'; return; }
+    try {
+      const f = new FormData(); f.append('chat_id', tg.chat);
+      f.append('text', '📡 CCTV 원격 보기\n' + rvLink());
+      await tgCall('sendMessage', f);
+      $('rvResult').textContent = '텔레그램으로 보냈습니다.';
+    } catch (e) { $('rvResult').textContent = '전송 실패: ' + e.message; }
+  });
+
+  function rvStop() {
+    if (rvPeer) { try { rvPeer.destroy(); } catch (e) {} }
+    rvPeer = null; rvId = ''; rvPin = ''; rvStarting = false;
+    $('rvBox').classList.remove('open');
+  }
+
   tgShowState();
   pollRefresh();
 
@@ -1075,6 +1173,8 @@
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     $('meterBar').style.width = '0';
     $('floatShare').style.display = 'none';
+    $('floatView').style.display = 'none';
+    rvStop();
     show('home');
   }
 })();
