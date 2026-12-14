@@ -41,7 +41,7 @@ function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VL
   RTCPeerConnection.prototype.setRemoteDescription = function (d) { try { vlog('  ← 카메라 PC 응답 받음: ' + (d && d.type)); } catch (e) {} return SR.apply(this, arguments); };
   const O = window.RTCPeerConnection;
   window.RTCPeerConnection = function (...a) { const pc = new O(...a); const k = {};
-    pc.addEventListener('icecandidate', e => { if (!e.candidate) { vlog('내 주소 수집 끝: ' + (Object.entries(k).map(([x, n]) => x + ' ' + n).join(', ') || '❌ 0개')); return; } const t = ty(e.candidate.candidate || ''); k[t] = (k[t] || 0) + 1; });
+    pc.addEventListener('icecandidate', e => { if (!e.candidate) { vlog('내 주소 수집 끝: ' + (Object.entries(k).map(([x, n]) => x + ' ' + n).join(', ') || '❌ 0개')); if (!Object.keys(k).length) window.NO_CAND = true; return; } const t = ty(e.candidate.candidate || ''); k[t] = (k[t] || 0) + 1; });
     pc.addEventListener('iceconnectionstatechange', () => vlog('연결 상태: ' + pc.iceConnectionState));
     pc.addEventListener('signalingstatechange', () => vlog('신호: ' + pc.signalingState));
     return pc; };
@@ -87,6 +87,11 @@ function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VL
       if (c !== conn || gotStream) { clearInterval(watch); return; }
       const pc = c.peerConnection;
       if (pc) diag('② 카메라 PC와 연결 시도 중 (' + pc.iceConnectionState + ')');
+      if (window.NO_CAND) { clearInterval(watch); giveUp = true; const op = /OPR\//.test(navigator.userAgent);
+        msg('이 브라우저가 실시간 영상 연결(WebRTC)을 막고 있습니다.\n\n' + (op
+          ? 'Opera: VPN을 끄고, 설정 → 개인정보 보호 및 보안 → WebRTC에서\n"기본 공용 및 사설 인터페이스"(또는 기본값)를 고른 뒤 새로 고치세요.'
+          : 'VPN·광고 차단·개인정보 보호 확장 프로그램의 WebRTC 차단을 끄거나, Chrome으로 열어 주세요.'));
+        diag('내 연결 주소 0개 (브라우저 설정/VPN 차단)'); return; }
       if (pc && pc.iceConnectionState === 'failed') { clearInterval(watch); msg('카메라 PC와 직접 연결이 안 됩니다. (방화벽/네트워크 문제)'); }
       if (++tries === 15 && !c.open) { msg('카메라 PC가 응답하지 않습니다. 다시 시도합니다…\n(카메라 플레이어 창이 켜져 있고 [원격 보기] 링크가 최신인지 확인하세요)'); clearInterval(watch); waitCam = true; try { c.close(); } catch (e) {} setTimeout(() => { if (c === conn && !gotStream) { pending = false; scheduleRetry(true); } }, 500); }
     }, 1000);
