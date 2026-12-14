@@ -36,6 +36,9 @@
   .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
   .wm { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  #verBadge { position: fixed; top: 10px; right: 12px; z-index: 65; display: none; font-size: 14px; font-weight: 800;
+              color: #ffd54a; background: rgba(0,0,0,.6); padding: 5px 11px; border-radius: 9px; }
+  body.mobile #verBadge { display: block; }
   #cmdBadge { position: fixed; left: 10px; bottom: 10px; z-index: 70; display: none; font-size: 12px; font-weight: 700;
               padding: 5px 10px; border-radius: 8px; background: rgba(0,0,0,.7); color: #9aa6bb; max-width: 70vw; }
   #cmdBadge.ok { color: #4fc3f7; } #cmdBadge.err { color: #ff8a80; background: rgba(60,0,0,.8); }
@@ -162,6 +165,7 @@
 
 <!-- 회사 홈페이지 버튼 (PC: 시작·감시·경보 화면 모두 우상단) -->
 <a class="home-link" href="https://jwsft.github.io/" target="_blank" rel="noopener">정우소프트웨어</a>
+<div id="verBadge"></div>
 <div id="cmdBadge"></div>
 
 <!-- 텔레그램 설정 창 -->
@@ -243,7 +247,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 20;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 21;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -816,6 +820,8 @@
 
   const IS_PC = !IS_MOBILE;
   if (IS_PC) $('btnShare').style.display = 'block';
+  $('verBadge').textContent = 'v' + APP_VERSION;
+  document.querySelectorAll('.home-link').forEach(a => a.textContent = '정우소프트웨어 · v' + APP_VERSION);
 
   // ---- 모니터 공유 추가 (사용자 클릭 필요) ----
   $('btnShare').addEventListener('click', async () => {
