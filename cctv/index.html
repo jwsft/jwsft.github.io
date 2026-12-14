@@ -117,6 +117,7 @@
     </div>
     <button class="btn btn-start" id="btnStart">침입탐지 시작</button>
     <button class="btn btn-tg" id="btnTg">✈ 텔레그램 설정</button>
+    <button class="btn btn-gray" id="btnShare" style="display:none">🖥 모니터 공유 추가 (텔레그램 전송용)</button>
     <div class="tg-state" id="tgState"></div>
     <p class="msg" id="homeMsg"></p>
   </div>
@@ -173,6 +174,7 @@
     <div class="fl">채팅 ID</div>
     <input type="text" id="tgChat" placeholder="예: 123456789" autocomplete="off">
     <label class="fl"><input type="checkbox" id="tgOn" checked> 침입 감지 시 텔레그램으로 사진·영상 자동 전송</label>
+    <label class="fl"><input type="checkbox" id="tgCmd"> 이 기기에서 텔레그램 명령 받기 (봇 서버 역할, PC 권장)</label>
     <div class="row2">
       <button class="btn btn-gray" id="tgFind">채팅 ID 자동 찾기</button>
       <button class="btn btn-gray" id="tgTest">테스트 전송</button>
@@ -367,6 +369,7 @@
   // ---------- 움직임 감지 (프레임 차분) ----------
   function detect() {
     if (state !== 'watching' || video.readyState < 2) return;
+    if (!detectEnabled) return;   // /detectOff 상태
     if (recovering) return;
     if (Date.now() < graceUntil) { bg = null; hitCount = 0; return; }   // 재연결 직후엔 기준 화면만 다시 잡음
     wctx.drawImage(video, 0, 0, W, H);
@@ -685,7 +688,7 @@
 
   // ---------- 텔레그램 ----------
   const TG_KEY = 'cctv_tg_v1';
-  let tg = { token: '', chat: '', on: true };
+  let tg = { token: '', chat: '', on: true, cmd: false };
   try { Object.assign(tg, JSON.parse(localStorage.getItem(TG_KEY) || '{}')); } catch (e) {}
   const tgReady = () => tg.on && tg.token && tg.chat;
   let tgSent = 0, tgFail = 0;
@@ -757,16 +760,18 @@
   // 설정 창
   function tgOpen() {
     $('tgToken').value = tg.token; $('tgChat').value = tg.chat; $('tgOn').checked = !!tg.on;
+    $('tgCmd').checked = !!tg.cmd;
     $('tgResult').textContent = '';
     $('tgModal').classList.add('open');
   }
   $('btnTg').addEventListener('click', tgOpen);
   $('tgClose').addEventListener('click', () => $('tgModal').classList.remove('open'));
   $('tgSave').addEventListener('click', () => {
-    tg = { token: $('tgToken').value.trim(), chat: $('tgChat').value.trim(), on: $('tgOn').checked };
+    tg = { token: $('tgToken').value.trim(), chat: $('tgChat').value.trim(), on: $('tgOn').checked, cmd: $('tgCmd').checked };
     try { localStorage.setItem(TG_KEY, JSON.stringify(tg)); } catch (e) {}
     tgShowState();
     $('tgModal').classList.remove('open');
+    pollRefresh();
   });
   $('tgFind').addEventListener('click', async () => {
     const token = $('tgToken').value.trim();
@@ -792,7 +797,192 @@
       $('tgResult').textContent = '성공! 텔레그램을 확인하세요. [저장]을 눌러야 적용됩니다.';
     } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
   });
+
+  // ================= 텔레그램 명령 수신 (봇 서버 역할) =================
+  // 브라우저 제약: PC에서 임의 명령 실행(/CMD)·모니터 지정 캡처는 불가.
+  // 화면 캡처는 미리 "모니터 공유 추가"로 공유해 둔 화면만 가능.
+  let detectEnabled = true;
+  let pollOn = false, pollBusy = false, pollOffset = 0;
+  let goTimer = null, goInterval = 30;
+  let pendingConfirm = null;           // 'restart' | 'bye'
+  const shareStreams = [];             // 공유된 모니터 스트림들
+
+  const IS_PC = !IS_MOBILE;
+  if (IS_PC) $('btnShare').style.display = 'block';
+
+  // ---- 모니터 공유 추가 (사용자 클릭 필요) ----
+  $('btnShare').addEventListener('click', async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+      $('homeMsg').textContent = '이 브라우저는 화면 공유를 지원하지 않습니다.'; return;
+    }
+    try {
+      const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false });
+      shareStreams.push(ds);
+      ds.getVideoTracks()[0].addEventListener('ended', () => {
+        const i = shareStreams.indexOf(ds); if (i >= 0) shareStreams.splice(i, 1);
+        updateShareMsg();
+      });
+      updateShareMsg();
+    } catch (e) { /* 사용자가 취소 */ }
+  });
+  function updateShareMsg() {
+    $('homeMsg').textContent = shareStreams.length
+      ? '공유된 화면 ' + shareStreams.length + '개 — 텔레그램에서 /screen 으로 받을 수 있습니다.'
+      : '';
+  }
+
+  async function frameBlob(streamOrVideo) {
+    let v, temp = false;
+    if (streamOrVideo instanceof MediaStream) {
+      v = document.createElement('video'); v.muted = true; v.srcObject = streamOrVideo;
+      await v.play().catch(() => {}); await new Promise(r => setTimeout(r, 150)); temp = true;
+    } else v = streamOrVideo;
+    if (!v.videoWidth) { if (temp) v.srcObject = null; return null; }
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    if (temp) { v.pause(); v.srcObject = null; }
+    return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  }
+
+  async function sendPhotoBlob(blob, caption) {
+    const f = new FormData(); f.append('chat_id', tg.chat);
+    if (caption) f.append('caption', caption);
+    f.append('photo', blob, 'shot.jpg');
+    await tgCall('sendPhoto', f);
+  }
+  async function sendText(text) {
+    const f = new FormData(); f.append('chat_id', tg.chat); f.append('text', text);
+    await tgCall('sendMessage', f);
+  }
+
+  const HELP = [
+    '📹 CCTV 명령',
+    '/screen - 공유된 모든 화면 전송',
+    '/screen1, /screen2 - 지정 화면 전송',
+    '/camera - 카메라 화면 전송',
+    '/go - ' + goInterval + '초마다 화면 반복 전송',
+    '/stop - 반복 종료',
+    '/interval=30 - 반복 간격(초) 변경',
+    '/detectOn, /detectOff - 침입탐지 켜기/끄기',
+    '/status - 상태',
+    '/restart - 재시작 (확인)',
+    '/bye - 종료 (확인)',
+    '/help - 도움말'
+  ].join('\n');
+
+  async function doScreens(which) {
+    if (!shareStreams.length) {
+      await sendText('공유된 화면이 없습니다. PC의 CCTV 화면에서 [🖥 모니터 공유 추가]를 먼저 누르세요.');
+      return;
+    }
+    const when = wmLabel();
+    if (which === 0) {
+      for (let i = 0; i < shareStreams.length; i++) {
+        const b = await frameBlob(shareStreams[i]);
+        if (b) await sendPhotoBlob(b, '🖥 화면 ' + (i + 1) + ' ' + when);
+      }
+    } else {
+      const st = shareStreams[which - 1];
+      if (!st) { await sendText('화면 ' + which + '은(는) 공유되지 않았습니다.'); return; }
+      const b = await frameBlob(st);
+      if (b) await sendPhotoBlob(b, '🖥 화면 ' + which + ' ' + when);
+    }
+  }
+
+  async function doCamera() {
+    if (!stream || !video.videoWidth) { await sendText('카메라가 켜져 있지 않습니다. CCTV를 먼저 시작하세요.'); return; }
+    const b = await frameBlob(video);
+    if (b) await sendPhotoBlob(b, '📷 카메라 ' + wmLabel());
+  }
+
+  function statusText() {
+    const map = { idle: '대기', arming: '감시 준비(카운트다운)', watching: '감시 중', alarm: '🚨 침입 경보 중' };
+    return ['📊 상태: ' + (map[state] || state),
+      '침입탐지: ' + (detectEnabled ? '켜짐' : '꺼짐'),
+      '반복 전송(/go): ' + (goTimer ? goInterval + '초마다 켜짐' : '꺼짐'),
+      '공유된 화면: ' + shareStreams.length + '개',
+      '기기: ' + (IS_PC ? 'PC' : '휴대폰')].join('\n');
+  }
+
+  function startGo() {
+    clearInterval(goTimer);
+    const run = () => { doScreens(0).catch(() => {}); };
+    run();
+    goTimer = setInterval(run, goInterval * 1000);
+  }
+
+  async function handleCommand(raw) {
+    const text = raw.trim();
+    const low = text.toLowerCase();
+
+    if (pendingConfirm) {
+      if (low === '/yes' || low === 'yes' || low === 'y') {
+        const act = pendingConfirm; pendingConfirm = null;
+        if (act === 'restart') { await sendText('🔄 재시작합니다.'); location.reload(); }
+        else if (act === 'bye') { await sendText('👋 종료합니다.'); try { await stopAll(); } catch (e) {} pollOn = false; try { window.close(); } catch (e) {} document.body.innerHTML = '<div style="color:#fff;font:700 22px system-ui;display:flex;height:100vh;align-items:center;justify-content:center">종료되었습니다. 탭을 닫으세요.</div>'; }
+        return;
+      }
+      if (low === '/no' || low === 'no' || low === 'n') { pendingConfirm = null; await sendText('취소했습니다.'); return; }
+      await sendText('확인 대기 중입니다. /yes 또는 /no 로 답하세요.');
+      return;
+    }
+
+    if (low === '/screen') return doScreens(0);
+    if (low === '/screen1') return doScreens(1);
+    if (low === '/screen2') return doScreens(2);
+    if (low === '/camera') return doCamera();
+    if (low === '/go') { startGo(); return sendText('▶ ' + goInterval + '초마다 화면을 전송합니다. (/stop 으로 종료)'); }
+    if (low === '/stop') { clearInterval(goTimer); goTimer = null; return sendText('⏹ 반복 전송을 멈췄습니다.'); }
+    if (low === '/detecton') { detectEnabled = true; return sendText('✅ 침입탐지 켜짐'); }
+    if (low === '/detectoff') { detectEnabled = false; return sendText('⛔ 침입탐지 꺼짐'); }
+    if (low === '/status') return sendText(statusText());
+    if (low === '/restart') { pendingConfirm = 'restart'; return sendText('재시작할까요? /yes 또는 /no'); }
+    if (low === '/bye') { pendingConfirm = 'bye'; return sendText('프로그램을 종료할까요? /yes 또는 /no'); }
+    if (low === '/help' || low === '//') return sendText(HELP);
+    if (low === '/interval' || low.startsWith('/interval=')) {
+      const m = text.match(/=\s*(\d+)/);
+      if (!m) return sendText('현재 간격: ' + goInterval + '초  (변경: /interval=60)');
+      const n = Math.max(5, Math.min(3600, parseInt(m[1], 10)));
+      goInterval = n;
+      if (goTimer) startGo();
+      return sendText('간격을 ' + n + '초로 설정했습니다.');
+    }
+    if (low.startsWith('/cmd')) {
+      return sendText('⚠ 브라우저 보안상 PC 명령 실행(/CMD)은 불가능합니다. 임의 명령 실행은 설치형 프로그램에서만 됩니다.');
+    }
+    // 알 수 없는 명령은 조용히 무시
+  }
+
+  // ---- getUpdates 롱폴링 (PC에서 명령 켠 경우만) ----
+  async function pollLoop() {
+    if (pollBusy) return; pollBusy = true;
+    while (pollOn && tg.cmd && tg.token && tg.chat) {
+      try {
+        const f = new FormData();
+        f.append('timeout', '25');
+        f.append('offset', String(pollOffset));
+        f.append('allowed_updates', '["message"]');
+        const res = await fetch('https://api.telegram.org/bot' + tg.token + '/getUpdates', { method: 'POST', body: f });
+        const j = await res.json();
+        if (j.ok) for (const u of j.result) {
+          pollOffset = u.update_id + 1;
+          const m = u.message;
+          if (!m || !m.text || !m.chat) continue;
+          if (String(m.chat.id) !== String(tg.chat)) continue;   // 내 채팅만
+          handleCommand(m.text).catch(() => {});
+        }
+      } catch (e) { await new Promise(r => setTimeout(r, 3000)); }
+    }
+    pollBusy = false;
+  }
+
+  function pollRefresh() {
+    if (tg.cmd && tg.token && tg.chat) { pollOn = true; pollLoop(); }
+    else pollOn = false;
+  }
+
   tgShowState();
+  pollRefresh();
 
   function stopRecording() {
     clearInterval(recSegTimer); recSegTimer = null;
@@ -821,6 +1011,7 @@
     clearInterval(snapTimer); snapTimer = null;
     clearInterval(sirenTimer); sirenTimer = null;
     clearInterval(watchdog); watchdog = null;
+    clearInterval(goTimer); goTimer = null;
     showNotice('');
     if (typeof tgShowProgress === 'function') $('tgMsg').textContent = '';
     stopSiren();
