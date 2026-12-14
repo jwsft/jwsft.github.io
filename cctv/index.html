@@ -308,7 +308,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 31;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 32;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -442,7 +442,9 @@
             new Date().toLocaleString('ko-KR') + '\n\n' + LEGAL_TEXT
           );
         } catch (e) {}
-        // 2) 원격 보기 주소 (피어 준비될 때까지 최대 8초 대기)
+        // 2) 도움말
+        try { await sendText(HELP); } catch (e) {}
+        // 3) 원격 보기 주소 (피어 준비될 때까지 최대 8초 대기)
         if (typeof Peer !== 'undefined') {
           await new Promise(res => {
             let done = false;
@@ -455,8 +457,6 @@
             setTimeout(finish, 8000);
           });
         }
-        // 3) 도움말
-        try { await sendText(HELP); } catch (e) {}
       })();
     }
     show('monitor');
