@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://api.telegram.org https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b0f14">
 <title>CCTV 침입탐지</title>
@@ -335,7 +336,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 39;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 40;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -1211,6 +1212,16 @@
 
   // ================= 원격 실시간 보기 (WebRTC / PeerJS) =================
   let rvPeer = null, rvId = '', rvPin = '', rvStarting = false;
+  const RV_MAX_BAD = 5, RV_MAX_VIEWERS = 2;   // 비밀번호 오입력 허용 횟수 / 동시 시청 인원
+  let rvBad = 0, rvLocked = false;
+  const rvViewers = new Set();
+  function rvMakeKey(n) {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';   // 헷갈리는 0/O/1/l/I 제외
+    const r = crypto.getRandomValues(new Uint32Array(n));
+    let s = '';
+    for (let i = 0; i < n; i++) s += abc[r[i] % abc.length];
+    return s;
+  }
 
   function rvBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }  // .../cctv/
   function rvLink() { return rvBase() + 'view.html?id=' + rvId + '&k=' + rvPin; }
@@ -1220,7 +1231,8 @@
     if (typeof Peer === 'undefined') { cb && cb('라이브러리를 불러오지 못했습니다.'); return; }
     if (rvStarting) { setTimeout(() => rvEnsure(cb), 400); return; }
     rvStarting = true;
-    rvPin = String(Math.floor(1000 + Math.random() * 9000));
+    rvPin = rvMakeKey(16);   // 추측 불가능한 16자리 키 (암호학적 난수)
+    rvBad = 0; rvLocked = false; rvViewers.clear();
     rvPeer = new Peer({ config: { iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' }
@@ -1228,10 +1240,24 @@
     rvPeer.on('open', id => { rvId = id; rvStarting = false; cb && cb(); });
     rvPeer.on('connection', conn => {
       conn.on('data', d => {
+        if (rvLocked) { try { conn.send('locked'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
         const pin = (d && d.pin != null) ? String(d.pin) : '';
-        if (pin !== rvPin) { try { conn.send('badpin'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
+        if (pin !== rvPin) {
+          rvBad++;
+          if (rvBad >= RV_MAX_BAD) {   // 틀린 시도가 계속되면 이 링크를 잠금 (새 링크를 만들어야 함)
+            rvLocked = true;
+            if (tg.token && tg.chat) sendText('⚠️ 원격 보기 비밀번호가 ' + rvBad + '회 틀려 링크를 잠갔습니다. 필요하면 CCTV 화면에서 새 링크를 만드세요.').catch(() => {});
+          }
+          try { conn.send('badpin'); } catch (e) {} setTimeout(() => conn.close(), 600); return;
+        }
         if (!stream) { try { conn.send('nocam'); } catch (e) {} return; }
-        try { rvPeer.call(conn.peer, stream); } catch (e) {}
+        if (rvViewers.size >= RV_MAX_VIEWERS && !rvViewers.has(conn.peer)) { try { conn.send('busy'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
+        try {
+          const call = rvPeer.call(conn.peer, stream);
+          rvViewers.add(conn.peer);
+          const bye = () => rvViewers.delete(conn.peer);
+          call.on('close', bye); call.on('error', bye); conn.on('close', bye);
+        } catch (e) {}
       });
     });
     rvPeer.on('error', () => { rvStarting = false; });
@@ -1245,7 +1271,9 @@
     rvEnsure(err => {
       if (err) { $('rvLink').textContent = err; return; }
       $('rvLink').textContent = rvLink();
-      $('rvPinTxt').textContent = '비밀번호(PIN): ' + rvPin + '  (링크에 포함되어 있음)';
+      $('rvPinTxt').textContent = rvLocked
+        ? '⚠️ 비밀번호 오입력이 많아 이 링크는 잠겼습니다. 감시를 다시 시작하면 새 링크가 만들어집니다.'
+        : '보안 키가 링크에 들어 있습니다. 링크를 아는 사람은 영상을 볼 수 있으니 본인만 보관하세요. (동시 시청 최대 ' + RV_MAX_VIEWERS + '명)';
     });
   }
 
