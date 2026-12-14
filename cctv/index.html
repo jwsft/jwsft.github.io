@@ -69,8 +69,8 @@
     <div class="row">
       <span>카메라</span>
       <select id="facing" style="font-size:14px;padding:6px;border-radius:8px;">
+        <option value="user" selected>전면</option>
         <option value="environment">후면</option>
-        <option value="user">전면</option>
       </select>
     </div>
   </div>
@@ -96,6 +96,7 @@
 <section id="alarm" class="screen">
   <div class="alarm-title">🚨 침입 감지! 🚨</div>
   <div class="alarm-time" id="alarmTime"></div>
+  <div class="alarm-time" id="sirenMsg"></div>
   <div class="cam-wrap" id="alarmCam"></div>
   <div class="snap-row" id="snaps"></div>
   <button class="btn btn-stop" id="btnStop2">침입탐지 종료</button>
@@ -131,6 +132,7 @@
   let timers = [];
   let hitCount = 0;
   let snapTimer = null;
+  let sirenTimer = null;
 
   // ---------- 화면 전환 ----------
   function show(id) {
@@ -243,7 +245,19 @@
     $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
     $('snaps').innerHTML = '';
     show('alarm');
-    startSiren();
+    // 사이렌은 감지 5초 후부터 울림
+    let left = 5;
+    $('sirenMsg').textContent = '사이렌 ' + left + '초 후 발령';
+    sirenTimer = setInterval(() => {
+      left--;
+      if (left > 0) {
+        $('sirenMsg').textContent = '사이렌 ' + left + '초 후 발령';
+      } else {
+        clearInterval(sirenTimer); sirenTimer = null;
+        $('sirenMsg').textContent = '🔊 사이렌 발령 중';
+        startSiren();
+      }
+    }, 1000);
     if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500, 200, 500]);
     takeSnap();
     snapTimer = setInterval(takeSnap, 2000);  // 2초마다 사진 기록
@@ -324,6 +338,7 @@
     state = 'idle';
     timers.forEach(clearInterval); timers = [];
     clearInterval(snapTimer); snapTimer = null;
+    clearInterval(sirenTimer); sirenTimer = null;
     stopSiren();
     if (navigator.vibrate) navigator.vibrate(0);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
