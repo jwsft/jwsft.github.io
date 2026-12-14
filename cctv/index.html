@@ -106,6 +106,10 @@
   .tg-box .help { font-size: 12.5px; color: #8a97a6; line-height: 1.6; }
   .tg-box input[type=text], .tg-box input[type=password] { width: 100%; font-size: 15px; padding: 9px 10px; border-radius: 8px; border: 1px solid #2b3a4c; background: #0b0f14; color: #e8eef5; }
   .tg-box .fl { font-size: 13px; color: #b8c4d1; }
+  .tg-box .pw-wrap { position: relative; }
+  .tg-box .pw-wrap input { padding-right: 46px !important; }
+  .tg-box .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: #b8c4d1; font-size: 18px; cursor: pointer; }
+  .tg-box .pw-eye:hover { background: #1c2733; }
   .tg-box .row2 { display: flex; gap: 8px; }
   .tg-box .row2 .btn { font-size: 15px; padding: 10px 12px; }
   .btn-gray { background: #37474f; }
@@ -243,7 +247,10 @@
       설정은 이 기기의 이 브라우저에만 저장되며, PC와 휴대폰에서 각각 한 번씩 설정해야 합니다.
     </div>
     <div class="fl">봇 토큰</div>
-    <input type="password" id="tgToken" placeholder="123456789:AA..." autocomplete="off">
+    <div class="pw-wrap">
+      <input type="password" id="tgToken" placeholder="123456789:AA..." autocomplete="off">
+      <button type="button" class="pw-eye" id="tgTokenEye" title="토큰 보이기" aria-label="토큰 보이기">👁</button>
+    </div>
     <div class="fl">채팅 ID</div>
     <input type="text" id="tgChat" placeholder="예: 123456789" autocomplete="off">
     <label class="fl"><input type="checkbox" id="tgOn" checked> 침입 감지 시 텔레그램으로 사진·영상 자동 전송</label>
@@ -313,7 +320,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 36;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 37;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -926,6 +933,12 @@
       $('tgChat').value = m.chat.id;
       $('tgResult').textContent = '찾았습니다: ' + (m.chat.first_name || m.chat.title || '') + ' (' + m.chat.id + ') — [저장]을 누르세요.';
     } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
+  });
+  $('tgTokenEye').addEventListener('click', () => {
+    const inp = $('tgToken'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('tgTokenEye').textContent = show ? '🙈' : '👁';
+    $('tgTokenEye').title = $('tgTokenEye').ariaLabel = show ? '토큰 숨기기' : '토큰 보이기';
   });
   $('tgTest').addEventListener('click', async () => {
     const token = $('tgToken').value.trim(), chat = $('tgChat').value.trim();
