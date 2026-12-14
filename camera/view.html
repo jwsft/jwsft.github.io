@@ -23,7 +23,8 @@
 <body>
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live"></span><a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></div>
-<div id="msg">연결 중…</div>
+<div id="msg">중계 서버 연결 중…</div>
+<div id="diag" style="position:fixed;left:0;right:0;bottom:8px;z-index:3;text-align:center;font-size:12px;color:#8a97a6"></div>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -43,14 +44,25 @@
     { urls: 'stun:stun1.l.google.com:19302' }
   ] } });
 
-  peer.on('open', () => connect());
+  const diag = t => { document.getElementById('diag').textContent = t; };
+  peer.on('open', () => { diag('① 중계 서버 연결됨'); connect(); });
 
   function connect() {
     msg('연결 중…');
     const old = conn;
     const c = conn = peer.connect(hostId, { reliable: true });
     if (old) { try { old.close(); } catch (e) {} }   // 이전 연결 정리 (아래 핸들러는 c !== conn 이면 무시)
-    c.on('open', () => c.send({ pin }));
+    msg('카메라 PC 찾는 중…');
+    c.on('open', () => { diag('② 카메라 PC와 연결됨 · 확인 중'); c.send({ pin }); });
+    // 직접 연결(ICE) 상태 표시
+    let tries = 0;
+    const watch = setInterval(() => {
+      if (c !== conn || gotStream) { clearInterval(watch); return; }
+      const pc = c.peerConnection;
+      if (pc) diag('② 카메라 PC와 연결 시도 중 (' + pc.iceConnectionState + ')');
+      if (pc && pc.iceConnectionState === 'failed') { clearInterval(watch); msg('카메라 PC와 직접 연결이 안 됩니다. (방화벽/네트워크 문제)'); }
+      if (++tries === 15 && !c.open) msg('카메라 PC가 응답하지 않습니다. 카메라 플레이어 창이 켜져 있고 [원격 보기] 링크가 최신인지 확인하세요.');
+    }, 1000);
     c.on('data', d => {
       if (c !== conn) return;
       if (d === 'badpin') { giveUp = true; msg('비밀번호가 틀렸습니다. 카메라 플레이어에서 받은 링크를 그대로 열어 주세요.'); }
@@ -72,10 +84,11 @@
 
   peer.on('call', call => {
     call.answer();   // 영상은 받기만 함
+    diag('③ 영상 받는 중…');
     call.on('stream', s => {
       document.getElementById('v').srcObject = s;
       gotStream = true;
-      msg('');
+      msg(''); diag('');
       live('<span class="dot">●</span> LIVE');
     });
     call.on('close', () => { gotStream = false; live(''); msg('다시 연결 중…'); retry = 0; scheduleRetry(); });

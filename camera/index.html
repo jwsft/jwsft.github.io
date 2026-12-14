@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v4 - 정우소프트웨어</title>
+<title>카메라 플레이어 v5 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -54,7 +54,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v4</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v5</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -124,6 +124,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
       <button id="rvClose">닫기</button>
     </div>
     <div id="rvResult" class="res"></div>
+    <div id="rvDiag" class="hint"></div>
   </div>
 </div>
 <div class="modal" id="tgModal">
@@ -2641,6 +2642,7 @@ const RV_MAX_BAD=5,RV_MAX_VIEWERS=3;
 let rvPeer=null,rvId='',rvPin='',rvStarting=false,rvBad=0,rvLocked=false;
 const rvViewers=new Map();   // peerId -> call
 function rvKey(n){const abc='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(n));let s='';for(let i=0;i<n;i++)s+=abc[r[i]%abc.length];return s}
+function rvLog(t){const el=$('rvDiag');if(el)el.textContent=t;$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):('원격 보기: '+t)}
 function rvLink(){return VIEW_URL+'?id='+rvId+'&k='+rvPin}
 function rvCountUI(){$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):''}
 function rvEnsure(cb){
@@ -2650,8 +2652,10 @@ function rvEnsure(cb){
   if(rvStarting){setTimeout(()=>rvEnsure(cb),400);return}
   rvStarting=true;rvPin=rvKey(16);rvBad=0;rvLocked=false;
   rvPeer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
-  rvPeer.on('open',id=>{rvId=id;rvStarting=false;cb&&cb()});
+  rvPeer.on('open',id=>{rvId=id;rvStarting=false;rvLog('✅ 중계 서버 연결됨 · 뷰어 대기 중');cb&&cb()});
   rvPeer.on('connection',conn=>{
+    rvLog('👀 뷰어가 접속을 시도합니다…');
+    conn.on('open',()=>rvLog('🔗 뷰어와 연결됨 · 확인 중'));
     conn.on('data',d=>{
       if(rvLocked){try{conn.send('locked')}catch(e){}setTimeout(()=>conn.close(),600);return}
       const pin=(d&&d.pin!=null)?String(d.pin):'';
@@ -2662,15 +2666,18 @@ function rvEnsure(cb){
       if(!stream){try{conn.send('nocam')}catch(e){}return}
       if(rvViewers.size>=RV_MAX_VIEWERS&&!rvViewers.has(conn.peer)){try{conn.send('busy')}catch(e){}setTimeout(()=>conn.close(),600);return}
       try{
-        const call=rvPeer.call(conn.peer,stream);
+        const call=rvPeer.call(conn.peer,stream);rvLog('📤 영상 보내는 중');
+        call.on('stream',()=>{});
         rvViewers.set(conn.peer,call);rvCountUI();
         const bye=()=>{rvViewers.delete(conn.peer);rvCountUI()};
         call.on('close',bye);call.on('error',bye);conn.on('close',bye);
+        const pc=call.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;if(st==='connected'||st==='completed')rvLog('🟢 원격 시청 연결 완료');else if(st==='failed')rvLog('❌ 직접 연결 실패 (방화벽/네트워크)')});
       }catch(e){}
     });
   });
   rvPeer.on('disconnected',()=>{setTimeout(()=>{try{rvPeer&&!rvPeer.destroyed&&rvPeer.reconnect()}catch(e){}},2000)});
-  rvPeer.on('error',e=>{rvStarting=false;if(e&&e.type==='network')$('rvResult').textContent='인터넷 연결을 확인하세요.'});
+  rvPeer.on('error',e=>{rvStarting=false;rvLog('⚠️ 오류: '+(e&&e.type||e))});
+  rvPeer.on('disconnected',()=>rvLog('⚠️ 중계 서버 연결 끊김 · 다시 연결 중'));
 }
 function rvRestream(){   // 카메라·해상도를 바꾸면 시청자에게 새 영상으로 다시 연결
   if(!rvPeer||!stream)return;
