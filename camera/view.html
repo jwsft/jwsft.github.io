@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: #000; color: #e8eef5; font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; overflow: hidden; }
   #v { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #msg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  #msg { white-space: pre-line; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
          background: rgba(0,0,0,.7); padding: 16px 22px; border-radius: 12px; font-size: 16px; font-weight: 700;
          text-align: center; line-height: 1.6; max-width: 86vw; }
   #msg:empty { display: none; }
@@ -61,7 +61,7 @@
       const pc = c.peerConnection;
       if (pc) diag('② 카메라 PC와 연결 시도 중 (' + pc.iceConnectionState + ')');
       if (pc && pc.iceConnectionState === 'failed') { clearInterval(watch); msg('카메라 PC와 직접 연결이 안 됩니다. (방화벽/네트워크 문제)'); }
-      if (++tries === 15 && !c.open) msg('카메라 PC가 응답하지 않습니다. 카메라 플레이어 창이 켜져 있고 [원격 보기] 링크가 최신인지 확인하세요.');
+      if (++tries === 15 && !c.open) { msg('카메라 PC가 응답하지 않습니다. 다시 시도합니다…\n(카메라 플레이어 창이 켜져 있고 [원격 보기] 링크가 최신인지 확인하세요)'); clearInterval(watch); waitCam = true; try { c.close(); } catch (e) {} setTimeout(() => { if (c === conn && !gotStream) { pending = false; scheduleRetry(true); } }, 500); }
     }, 1000);
     c.on('data', d => {
       if (c !== conn) return;

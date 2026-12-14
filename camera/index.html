@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v8 - 정우소프트웨어</title>
+<title>카메라 플레이어 v9 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +57,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v8</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v9</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -2637,6 +2637,16 @@ document.addEventListener('keydown',e=>{
 if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>listCams().catch(()=>{}));
 window.addEventListener('resize',updInfo);
 // 저장된 권한이 있으면 바로 시작
+// ================= 창이 가려져도 늦춰지지 않는 타이머 (Worker) =================
+// Chrome은 가려진/최소화된 창의 setInterval을 크게 늦춤 → IP 카메라 그리기와 원격 서버 신호가 끊김.
+// Worker의 타이머 메시지는 늦춰지지 않으므로 그걸로 구동.
+const ticks={};let tickW=null;
+try{tickW=new Worker(URL.createObjectURL(new Blob(["const t={};onmessage=e=>{const[id,ms]=e.data;clearInterval(t[id]);delete t[id];if(ms)t[id]=setInterval(()=>postMessage(id),ms)}"],{type:'text/javascript'})));
+  tickW.onmessage=e=>{const f=ticks[e.data];if(f)f()}}catch(e){tickW=null}
+const fbT={};
+function every(id,ms,fn){ticks[id]=fn;if(tickW)tickW.postMessage([id,ms]);else{clearInterval(fbT[id]);fbT[id]=setInterval(fn,ms)}}
+function stopEvery(id){delete ticks[id];if(tickW)tickW.postMessage([id,0]);else{clearInterval(fbT[id]);delete fbT[id]}}
+
 // ================= IP 카메라 =================
 const IP_KINDS={
   ipwebcam:{port:'8080',path:'video',type:'mjpeg',pathLbl:'경로',help:'안드로이드 휴대폰에 "IP Webcam" 앱을 설치하고 [서버 시작]을 누르면 화면 아래에 나오는 IP 주소를 넣으세요. 휴대폰과 PC가 같은 와이파이에 있어야 합니다.'},
@@ -2717,7 +2727,7 @@ $('ipGo').onclick=()=>{
 let ipRun=null;   // {cv,ctx,src,timer,hls,viewOnly}
 function ipStop(){
   if(!ipRun)return;
-  clearInterval(ipRun.timer);clearTimeout(ipRun.snap);
+  stopEvery('ipdraw');stopEvery('ipsnap');
   if(ipRun.hls){try{ipRun.hls.destroy()}catch(e){}}
   if(ipRun.src){try{ipRun.src.removeAttribute('src');if(ipRun.src.load)ipRun.src.load()}catch(e){}if(ipRun.src.parentNode)ipRun.src.remove()}
   ipRun=null;v.style.display='';
@@ -2771,11 +2781,14 @@ async function startIp(c){
     try{ctx.drawImage(src,0,0);ctx.getImageData(0,0,1,1)}catch(e){viewOnly=true;ipRun.viewOnly=true}
   }
   if(type==='jpeg'){   // 정지 사진을 계속 새로 받기 (약 5장/초)
-    const next=()=>{if(!ipRun||ipRun.src!==src)return;const im=new Image();if(!viewOnly)im.crossOrigin='anonymous';
-      im.onload=()=>{if(!ipRun||ipRun.src!==src)return;ipRun.frame=im;if(viewOnly)src.src=im.src;ipRun.snap=setTimeout(next,200)};
-      im.onerror=()=>{if(ipRun)ipRun.snap=setTimeout(next,1500)};
-      im.src=url+(url.includes('?')?'&':'?')+'_t='+Date.now()};
-    ipRun.snap=setTimeout(next,200);
+    let busy=false;
+    every('ipsnap',200,()=>{
+      if(!ipRun||ipRun.src!==src||busy)return;busy=true;
+      const im=new Image();if(!viewOnly)im.crossOrigin='anonymous';
+      im.onload=()=>{busy=false;if(!ipRun||ipRun.src!==src)return;ipRun.frame=im;if(viewOnly)src.src=im.src};
+      im.onerror=()=>{setTimeout(()=>busy=false,1000)};
+      im.src=url+(url.includes('?')?'&':'?')+'_t='+Date.now();
+    });
   }
   $('msg').classList.add('hide');
   if(viewOnly){
@@ -2787,7 +2800,7 @@ async function startIp(c){
     return;
   }
   const fps=type==='jpeg'?5:15;
-  ipRun.timer=setInterval(()=>{const f=ipRun&&(ipRun.frame||ipRun.src);if(!f)return;try{size();ctx.drawImage(f,0,0,cv.width,cv.height)}catch(e){}},1000/fps);
+  every('ipdraw',Math.round(1000/fps),()=>{const f=ipRun&&(ipRun.frame||ipRun.src);if(!f)return;try{size();ctx.drawImage(f,0,0,cv.width,cv.height)}catch(e){}});
   stream=cv.captureStream(fps);
   v.srcObject=stream;await v.play().catch(()=>{});
   if(typeof rvRestream==='function')rvRestream();
@@ -2855,6 +2868,12 @@ function rvEnsure(cb){
   rvStarting=true;rvPin=rvKey(16);rvBad=0;rvLocked=false;
   rvPeer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
   rvPeer.on('open',id=>{rvId=id;rvStarting=false;rvLog('✅ 중계 서버 연결됨 · 뷰어 대기 중');cb&&cb()});
+  // 창이 가려져도 중계 서버에 '살아 있음' 신호를 보내고, 끊기면 다시 연결
+  every('rvhb',5000,()=>{
+    if(!rvPeer||rvPeer.destroyed)return;
+    if(rvPeer.disconnected){try{rvPeer.reconnect()}catch(e){}return}
+    try{rvPeer.socket&&rvPeer.socket.send({type:'HEARTBEAT'})}catch(e){}
+  });
   rvPeer.on('connection',conn=>{
     rvLog('👀 뷰어가 접속을 시도합니다…');
     conn.on('open',()=>rvLog('🔗 뷰어와 연결됨 · 확인 중'));
@@ -2880,6 +2899,7 @@ function rvEnsure(cb){
   rvPeer.on('disconnected',()=>{setTimeout(()=>{try{rvPeer&&!rvPeer.destroyed&&rvPeer.reconnect()}catch(e){}},2000)});
   rvPeer.on('error',e=>{rvStarting=false;rvLog('⚠️ 오류: '+(e&&e.type||e))});
   rvPeer.on('disconnected',()=>rvLog('⚠️ 중계 서버 연결 끊김 · 다시 연결 중'));
+  rvPeer.on('open',()=>{if(rvId)rvLog('✅ 중계 서버 연결됨 · 뷰어 대기 중')});
 }
 function rvRestream(){   // 카메라·해상도를 바꾸면 시청자에게 새 영상으로 다시 연결
   if(!rvPeer||!stream)return;
@@ -2914,7 +2934,7 @@ async function rvShow(){
       :'보안 키가 링크에 들어 있습니다. 링크를 아는 사람은 영상을 볼 수 있으니 본인만 보관하세요. (동시 시청 최대 '+RV_MAX_VIEWERS+'명)';
   });
 }
-function rvStop(){if(rvPeer){try{rvPeer.destroy()}catch(e){}}rvPeer=null;rvId='';rvPin='';rvStarting=false;rvViewers.clear();rvCountUI()}
+function rvStop(){stopEvery('rvhb');if(rvPeer){try{rvPeer.destroy()}catch(e){}}rvPeer=null;rvId='';rvPin='';rvStarting=false;rvViewers.clear();rvCountUI()}
 $('rvBtn').onclick=rvShow;
 $('rvClose').onclick=()=>$('rvBox').classList.remove('open');
 $('rvNew').onclick=()=>{rvStop();rvShow()};
