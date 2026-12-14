@@ -36,6 +36,8 @@
   .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
   .wm { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  #floatShare { position: fixed; right: 12px; bottom: 44px; z-index: 68; display: none; background: #37474f; color: #fff;
+                border: 1px solid #54657a; font-size: 13px; font-weight: 700; padding: 9px 13px; border-radius: 10px; cursor: pointer; }
   #verBadge { position: fixed; top: 10px; right: 12px; z-index: 65; display: none; font-size: 14px; font-weight: 800;
               color: #ffd54a; background: rgba(0,0,0,.6); padding: 5px 11px; border-radius: 9px; }
   body.mobile #verBadge { display: block; }
@@ -166,6 +168,7 @@
 <!-- 회사 홈페이지 버튼 (PC: 시작·감시·경보 화면 모두 우상단) -->
 <a class="home-link" href="https://jwsft.github.io/" target="_blank" rel="noopener">정우소프트웨어</a>
 <div id="verBadge"></div>
+<button id="floatShare">🖥 모니터 추가</button>
 <div id="cmdBadge"></div>
 
 <!-- 텔레그램 설정 창 -->
@@ -247,7 +250,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 22;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 23;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -332,6 +335,15 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       await audioCtx.resume();
     } catch (e) {}
+
+    // PC + 명령 수신 설정됨: 시작할 때 모니터 공유를 자동으로 요청 (첫 모니터는 이 클릭으로 바로 뜸)
+    if (IS_PC && tg.token && tg.chat && tg.cmd && shareStreams.length === 0) {
+      try { await addScreen(); } catch (e) {}
+      if (window.screen && screen.isExtended) {
+        $('homeMsg').textContent = '다른 모니터도 공유하려면 화면 오른쪽 아래 [🖥 모니터 추가]를 누르세요.';
+      }
+    }
+    if (IS_PC) $('floatShare').style.display = 'block';   // 감시 중에도 모니터 추가 가능
 
     try {
       await openCamera();
@@ -824,24 +836,27 @@
   document.querySelectorAll('.home-link').forEach(a => a.textContent = '정우소프트웨어 · v' + APP_VERSION);
 
   // ---- 모니터 공유 추가 (사용자 클릭 필요) ----
-  $('btnShare').addEventListener('click', async () => {
+  async function addScreen() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      $('homeMsg').textContent = '이 브라우저는 화면 공유를 지원하지 않습니다.'; return;
+      $('homeMsg').textContent = '이 브라우저는 화면 공유를 지원하지 않습니다.'; return false;
     }
-    try {
-      const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false });
-      shareStreams.push(ds);
-      ds.getVideoTracks()[0].addEventListener('ended', () => {
-        const i = shareStreams.indexOf(ds); if (i >= 0) shareStreams.splice(i, 1);
-        updateShareMsg();
-      });
+    const ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false });
+    shareStreams.push(ds);
+    ds.getVideoTracks()[0].addEventListener('ended', () => {
+      const i = shareStreams.indexOf(ds); if (i >= 0) shareStreams.splice(i, 1);
       updateShareMsg();
-    } catch (e) { /* 사용자가 취소 */ }
-  });
+    });
+    updateShareMsg();
+    return true;
+  }
+  $('btnShare').addEventListener('click', () => addScreen().catch(() => {}));
+  $('floatShare').addEventListener('click', () => addScreen().catch(() => {}));
   function updateShareMsg() {
-    $('homeMsg').textContent = shareStreams.length
-      ? '공유된 화면 ' + shareStreams.length + '개 — 텔레그램에서 /screen 으로 받을 수 있습니다.'
+    const txt = shareStreams.length
+      ? '공유된 화면 ' + shareStreams.length + '개 — 텔레그램 /screen 으로 받을 수 있습니다.'
       : '';
+    $('homeMsg').textContent = txt;
+    $('floatShare').textContent = '🖥 모니터 추가 (공유 ' + shareStreams.length + '개)';
   }
 
   async function frameBlob(streamOrVideo) {
@@ -1059,6 +1074,7 @@
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     $('meterBar').style.width = '0';
+    $('floatShare').style.display = 'none';
     show('home');
   }
 })();
