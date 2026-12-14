@@ -63,6 +63,22 @@
   #rotate .ico { font-size: 56px; transform: rotate(90deg); }
   @media (orientation: portrait) { body.mobile #rotate { display: flex; } }   /* PC에서는 안내 안 함 */
 
+  /* 텔레그램 설정 창 */
+  .btn-tg { background: #229ed9; font-size: 16px; padding: 12px 16px; }
+  .tg-state { font-size: 13px; text-align: center; color: #8a97a6; }
+  .tg-state.on { color: #4fc3f7; }
+  #tgModal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 10px; }
+  #tgModal.open { display: flex; }
+  .tg-box { background: #151c25; border-radius: 14px; padding: 14px 16px; width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .tg-box h2 { font-size: 18px; }
+  .tg-box .help { font-size: 12.5px; color: #8a97a6; line-height: 1.6; }
+  .tg-box input[type=text], .tg-box input[type=password] { width: 100%; font-size: 15px; padding: 9px 10px; border-radius: 8px; border: 1px solid #2b3a4c; background: #0b0f14; color: #e8eef5; }
+  .tg-box .fl { font-size: 13px; color: #b8c4d1; }
+  .tg-box .row2 { display: flex; gap: 8px; }
+  .tg-box .row2 .btn { font-size: 15px; padding: 10px 12px; }
+  .btn-gray { background: #37474f; }
+  #tgResult { font-size: 13px; min-height: 18px; color: #ffd54a; }
+
   /* 작은 폰 높이 대응 */
   @media (max-height: 380px) {
     .side { width: 260px; gap: 7px; }
@@ -94,6 +110,8 @@
       </div>
     </div>
     <button class="btn btn-start" id="btnStart">침입탐지 시작</button>
+    <button class="btn btn-tg" id="btnTg">✈ 텔레그램 설정</button>
+    <div class="tg-state" id="tgState"></div>
     <p class="msg" id="homeMsg"></p>
   </div>
 </section>
@@ -125,10 +143,35 @@
     <div class="alarm-time" id="alarmTime"></div>
     <div class="alarm-time" id="sirenMsg"></div>
     <div class="alarm-time" id="recMsg"></div>
+    <div class="alarm-time" id="tgMsg"></div>
     <div class="snap-row" id="snaps"></div>
     <button class="btn btn-stop" id="btnStop2">침입탐지 종료</button>
   </div>
 </section>
+
+<!-- 텔레그램 설정 창 -->
+<div id="tgModal">
+  <div class="tg-box">
+    <h2>✈ 텔레그램 자동 전송 설정</h2>
+    <div class="help">
+      1) 텔레그램에서 <b>@BotFather</b>에게 <b>/newbot</b>을 보내 봇을 만들고, 받은 <b>토큰</b>을 아래에 붙여 넣으세요.<br>
+      2) 만든 봇과 대화방을 열어 아무 말이나 한 번 보낸 뒤 <b>[채팅 ID 자동 찾기]</b>를 누르세요.<br>
+      설정은 이 기기의 이 브라우저에만 저장되며, PC와 휴대폰에서 각각 한 번씩 설정해야 합니다.
+    </div>
+    <div class="fl">봇 토큰</div>
+    <input type="password" id="tgToken" placeholder="123456789:AA..." autocomplete="off">
+    <div class="fl">채팅 ID</div>
+    <input type="text" id="tgChat" placeholder="예: 123456789" autocomplete="off">
+    <label class="fl"><input type="checkbox" id="tgOn" checked> 침입 감지 시 텔레그램으로 사진·영상 자동 전송</label>
+    <div class="row2">
+      <button class="btn btn-gray" id="tgFind">채팅 ID 자동 찾기</button>
+      <button class="btn btn-gray" id="tgTest">테스트 전송</button>
+      <button class="btn btn-tg" id="tgSave">저장</button>
+      <button class="btn btn-gray" id="tgClose">닫기</button>
+    </div>
+    <div id="tgResult"></div>
+  </div>
+</div>
 
 <div id="rotate"><div class="ico">📱</div>휴대폰을 가로로 돌려 주세요</div>
 
@@ -324,6 +367,7 @@
     }, 1000);
     if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500, 200, 500]);
     takeSnap();
+    tgAlert();          // 텔레그램: 감지 알림 + 첫 사진
     snapTimer = setInterval(takeSnap, 2000);  // 2초마다 사진 기록
   }
 
@@ -562,7 +606,119 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000);
     recCount++;
+    tgSendVideo(blob, a.download, began);   // 텔레그램: 30초 영상 전송
   }
+
+  // ---------- 텔레그램 ----------
+  const TG_KEY = 'cctv_tg_v1';
+  let tg = { token: '', chat: '', on: true };
+  try { Object.assign(tg, JSON.parse(localStorage.getItem(TG_KEY) || '{}')); } catch (e) {}
+  const tgReady = () => tg.on && tg.token && tg.chat;
+  let tgSent = 0, tgFail = 0;
+  let tgQueue = Promise.resolve();   // 순서대로 하나씩 전송
+
+  function tgShowState() {
+    const st = $('tgState');
+    if (tg.token && tg.chat) {
+      st.textContent = tg.on ? '텔레그램 자동 전송: 켜짐' : '텔레그램 자동 전송: 꺼짐';
+      st.classList.toggle('on', !!tg.on);
+    } else {
+      st.textContent = '텔레그램 미설정';
+      st.classList.remove('on');
+    }
+  }
+  function tgShowProgress(extra) {
+    if (!tgReady()) { $('tgMsg').textContent = ''; return; }
+    $('tgMsg').textContent = '✈ 텔레그램 전송 ' + tgSent + '건' + (tgFail ? ' · 실패 ' + tgFail : '') + (extra ? ' · ' + extra : '');
+  }
+
+  async function tgCall(method, form, token) {
+    const res = await fetch('https://api.telegram.org/bot' + (token || tg.token) + '/' + method, { method: 'POST', body: form });
+    const j = await res.json().catch(() => ({ ok: false, description: 'HTTP ' + res.status }));
+    if (!j.ok) throw new Error(j.description || '전송 실패');
+    return j.result;
+  }
+
+  // 실패하면 5초 뒤 한 번 더 시도
+  function tgEnqueue(label, makeForm, method) {
+    if (!tgReady()) return;
+    tgQueue = tgQueue.then(async () => {
+      tgShowProgress(label + ' 보내는 중');
+      for (let i = 0; i < 2; i++) {
+        try { await tgCall(method, makeForm()); tgSent++; tgShowProgress(); return; }
+        catch (e) { if (i === 0) await new Promise(r => setTimeout(r, 5000)); else { tgFail++; tgShowProgress(); } }
+      }
+    });
+  }
+
+  function tgAlert() {
+    if (!tgReady()) return;
+    tgSent = 0; tgFail = 0; tgShowProgress();
+    const when = new Date().toLocaleString('ko-KR');
+    const dev = IS_MOBILE ? '휴대폰' : 'PC';
+    snapCanvas.toBlob(b => {
+      tgEnqueue('사진', () => {
+        const f = new FormData();
+        f.append('chat_id', tg.chat);
+        f.append('caption', '🚨 침입 감지! (' + dev + ')\n' + when);
+        if (b) f.append('photo', b, 'intrusion.jpg');
+        return f;
+      }, b ? 'sendPhoto' : 'sendMessage');
+    }, 'image/jpeg', 0.85);
+  }
+
+  function tgSendVideo(blob, name, began) {
+    if (!tgReady()) return;
+    const isMp4 = /mp4/.test(blob.type);
+    tgEnqueue('영상', () => {
+      const f = new FormData();
+      f.append('chat_id', tg.chat);
+      f.append('caption', '📹 녹화 ' + began.toLocaleString('ko-KR'));
+      if (isMp4) { f.append('video', blob, name); f.append('supports_streaming', 'true'); }
+      else f.append('document', blob, name);   // webm은 파일로 전송
+      return f;
+    }, isMp4 ? 'sendVideo' : 'sendDocument');
+  }
+
+  // 설정 창
+  function tgOpen() {
+    $('tgToken').value = tg.token; $('tgChat').value = tg.chat; $('tgOn').checked = !!tg.on;
+    $('tgResult').textContent = '';
+    $('tgModal').classList.add('open');
+  }
+  $('btnTg').addEventListener('click', tgOpen);
+  $('tgClose').addEventListener('click', () => $('tgModal').classList.remove('open'));
+  $('tgSave').addEventListener('click', () => {
+    tg = { token: $('tgToken').value.trim(), chat: $('tgChat').value.trim(), on: $('tgOn').checked };
+    try { localStorage.setItem(TG_KEY, JSON.stringify(tg)); } catch (e) {}
+    tgShowState();
+    $('tgModal').classList.remove('open');
+  });
+  $('tgFind').addEventListener('click', async () => {
+    const token = $('tgToken').value.trim();
+    if (!token) { $('tgResult').textContent = '봇 토큰을 먼저 넣으세요.'; return; }
+    $('tgResult').textContent = '찾는 중…';
+    try {
+      const ups = await tgCall('getUpdates', new FormData(), token);
+      const m = ups.reverse().map(u => u.message || u.channel_post || u.my_chat_member).find(x => x && x.chat);
+      if (!m) { $('tgResult').textContent = '봇에게 보낸 메시지가 없습니다. 봇 대화방에서 아무 말이나 보낸 뒤 다시 누르세요.'; return; }
+      $('tgChat').value = m.chat.id;
+      $('tgResult').textContent = '찾았습니다: ' + (m.chat.first_name || m.chat.title || '') + ' (' + m.chat.id + ') — [저장]을 누르세요.';
+    } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
+  });
+  $('tgTest').addEventListener('click', async () => {
+    const token = $('tgToken').value.trim(), chat = $('tgChat').value.trim();
+    if (!token || !chat) { $('tgResult').textContent = '토큰과 채팅 ID를 모두 넣으세요.'; return; }
+    $('tgResult').textContent = '보내는 중…';
+    try {
+      const f = new FormData();
+      f.append('chat_id', chat);
+      f.append('text', '✅ CCTV 침입탐지 테스트 메시지 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ')\n' + new Date().toLocaleString('ko-KR'));
+      await tgCall('sendMessage', f, token);
+      $('tgResult').textContent = '성공! 텔레그램을 확인하세요. [저장]을 눌러야 적용됩니다.';
+    } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
+  });
+  tgShowState();
 
   function stopRecording() {
     clearInterval(recSegTimer); recSegTimer = null;
@@ -592,6 +748,7 @@
     clearInterval(sirenTimer); sirenTimer = null;
     clearInterval(watchdog); watchdog = null;
     showNotice('');
+    if (typeof tgShowProgress === 'function') $('tgMsg').textContent = '';
     stopSiren();
     if (navigator.vibrate) navigator.vibrate(0);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
