@@ -36,6 +36,9 @@
   .meter { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: #4caf50; transition: width 0.15s; }
   .wm { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); padding: 4px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  #cmdBadge { position: fixed; left: 10px; bottom: 10px; z-index: 70; display: none; font-size: 12px; font-weight: 700;
+              padding: 5px 10px; border-radius: 8px; background: rgba(0,0,0,.7); color: #9aa6bb; max-width: 70vw; }
+  #cmdBadge.ok { color: #4fc3f7; } #cmdBadge.err { color: #ff8a80; background: rgba(60,0,0,.8); }
   .home-link { position: fixed; top: 12px; right: 14px; z-index: 60; display: none; background: #1f2a37; color: #fff; text-decoration: none;
                font-size: 15px; font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 1px solid #3a4a5e; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
   .home-link:hover { background: #2b3a4c; }
@@ -159,6 +162,7 @@
 
 <!-- 회사 홈페이지 버튼 (PC: 시작·감시·경보 화면 모두 우상단) -->
 <a class="home-link" href="https://jwsft.github.io/" target="_blank" rel="noopener">정우소프트웨어</a>
+<div id="cmdBadge"></div>
 
 <!-- 텔레그램 설정 창 -->
 <div id="tgModal">
@@ -802,7 +806,7 @@
   // 브라우저 제약: PC에서 임의 명령 실행(/CMD)·모니터 지정 캡처는 불가.
   // 화면 캡처는 미리 "모니터 공유 추가"로 공유해 둔 화면만 가능.
   let detectEnabled = true;
-  let pollOn = false, pollBusy = false, pollOffset = 0;
+  let pollOn = false, pollBusy = false, pollOffset = 0, cmdCount = 0;
   let goTimer = null, goInterval = 30;
   let pendingConfirm = null;           // 'restart' | 'bye'
   const shareStreams = [];             // 공유된 모니터 스트림들
@@ -953,9 +957,17 @@
     // 알 수 없는 명령은 조용히 무시
   }
 
+  function cmdState(txt, cls) {
+    const el = document.getElementById('cmdBadge');
+    if (!txt) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.className = cls || '';
+    el.textContent = '✈ ' + txt;
+  }
   // ---- getUpdates 롱폴링 (PC에서 명령 켠 경우만) ----
   async function pollLoop() {
     if (pollBusy) return; pollBusy = true;
+    cmdState('명령 대기 시작…', 'ok');
     while (pollOn && tg.cmd && tg.token && tg.chat) {
       try {
         const f = new FormData();
@@ -964,21 +976,33 @@
         f.append('allowed_updates', '["message"]');
         const res = await fetch('https://api.telegram.org/bot' + tg.token + '/getUpdates', { method: 'POST', body: f });
         const j = await res.json();
-        if (j.ok) for (const u of j.result) {
+        if (!j.ok) {
+          // 409: 같은 봇을 다른 탭/기기가 동시에 받고 있음
+          if (j.error_code === 409) cmdState('다른 기기/탭이 같은 봇의 명령을 받고 있습니다. 한 곳만 켜세요.', 'err');
+          else if (j.error_code === 401) cmdState('봇 토큰이 올바르지 않습니다.', 'err');
+          else cmdState('오류: ' + (j.description || j.error_code), 'err');
+          await new Promise(r => setTimeout(r, 5000));
+          continue;
+        }
+        cmdState('명령 대기 중' + (cmdCount ? ' · 처리 ' + cmdCount + '건' : ''), 'ok');
+        for (const u of j.result) {
           pollOffset = u.update_id + 1;
           const m = u.message;
           if (!m || !m.text || !m.chat) continue;
           if (String(m.chat.id) !== String(tg.chat)) continue;   // 내 채팅만
+          cmdCount++;
+          cmdState('명령 처리 ' + cmdCount + '건: ' + m.text.slice(0, 20), 'ok');
           handleCommand(m.text).catch(() => {});
         }
-      } catch (e) { await new Promise(r => setTimeout(r, 3000)); }
+      } catch (e) { cmdState('연결 재시도 중…', 'err'); await new Promise(r => setTimeout(r, 3000)); }
     }
     pollBusy = false;
+    cmdState('');
   }
 
   function pollRefresh() {
     if (tg.cmd && tg.token && tg.chat) { pollOn = true; pollLoop(); }
-    else pollOn = false;
+    else { pollOn = false; cmdState(''); }
   }
 
   tgShowState();
