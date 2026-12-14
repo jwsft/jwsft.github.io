@@ -289,7 +289,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 29;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 30;   // 소스 수정 때마다 1씩 증가
   // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
   let armSeconds = 10, sirenSeconds = 5;
   try {
@@ -407,7 +407,16 @@
       (async () => {
         const dev = IS_MOBILE ? '휴대폰' : 'PC';
         // 1) 개시 안내
-        try { await sendText('🟢 침입탐지를 시작했습니다 (' + dev + ') · 앱 버전 v' + APP_VERSION + '\n' + new Date().toLocaleString('ko-KR')); } catch (e) {}
+        try {
+          await sendText(
+            '🟢 침입탐지를 시작했습니다 (' + dev + ') · 앱 버전 v' + APP_VERSION + '\n' +
+            new Date().toLocaleString('ko-KR') + '\n\n' +
+            "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n" +
+            '본 앱의 사용 및 그 결과로 발생하는 어떠한 손해에 대해서도 정우소프트웨어는 책임지지 않습니다. ' +
+            '촬영·녹화 및 개인정보·초상권 등 관련 법규의 준수 책임은 사용자에게 있습니다.\n' +
+            '홈페이지: https://jwsft.github.io/'
+          );
+        } catch (e) {}
         // 2) 원격 보기 주소 (피어 준비될 때까지 최대 8초 대기)
         if (typeof Peer !== 'undefined') {
           await new Promise(res => {
