@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://api.telegram.org https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; media-src 'self' blob: mediastream: http: https:; worker-src 'self' blob:; connect-src 'self' https://api.telegram.org https://0.peerjs.com wss://0.peerjs.com http: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b0f14">
 <title>CCTV 침입탐지</title>
@@ -104,6 +104,11 @@
   .consent-inner .row2 .btn { font-size: 17px; padding: 14px; }
   #tgModal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 10px; }
   #tgModal.open { display: flex; }
+  #ipModal { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 10px; }
+  #ipModal.open { display: flex; }
+  .tg-box select.ipin { width: 100%; font-size: 15px; padding: 9px 10px; border-radius: 8px; border: 1px solid #2b3a4c; background: #0b0f14; color: #e8eef5; }
+  .ipfinal { font-size: 12.5px; word-break: break-all; background: #0b0f14; border: 1px solid #2b3a4c; border-radius: 8px; padding: 7px 9px; color: #b8c4d1; }
+  #camSel { font-size: 14px; padding: 6px; border-radius: 8px; max-width: 64%; }
   #alertBox { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.72); }
   #alertBox.show { display: flex; }
   #alertBox .ab { background: #151c25; border: 2px solid #ff5252; border-radius: 16px; padding: 24px 22px; width: 100%; max-width: 520px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
@@ -160,8 +165,9 @@
     <div class="setting">
       <div class="row">
         <span>카메라</span>
-        <span id="camInfo" style="font-weight:700;color:#e8eef5">전면 카메라</span>
+        <select id="camSel"></select>
       </div>
+      <button class="btn btn-gray" id="btnIp" style="font-size:14px;padding:8px 10px;margin-top:8px">🌐 IP 카메라 추가 / 편집</button>
     </div>
     <div class="setting">
       <div class="row">
@@ -255,6 +261,41 @@
   </div>
 </div>
 
+<!-- IP 카메라 설정 창 -->
+<div id="ipModal">
+  <div class="tg-box">
+    <h2>🌐 IP 카메라</h2>
+    <div class="fl">저장된 IP 카메라</div>
+    <select id="ipSaved" class="ipin"></select>
+    <div class="fl">이름</div>
+    <input type="text" id="ipName" placeholder="예: 거실, 현관" autocomplete="off">
+    <div class="fl">카메라 종류</div>
+    <select id="ipKind" class="ipin">
+      <option value="ipwebcam">IP Webcam 앱 (안드로이드 휴대폰을 카메라로)</option>
+      <option value="go2rtc">RTSP 카메라 (go2rtc 변환 경유)</option>
+      <option value="mjpeg">MJPEG 스트림 (경로 직접 입력)</option>
+      <option value="jpeg">JPEG 스냅샷 (주기적으로 새로 받기)</option>
+      <option value="hls">HLS 스트림 (.m3u8)</option>
+      <option value="url">전체 주소 직접 입력</option>
+    </select>
+    <div class="row2" id="ipHostRow">
+      <div style="flex:3"><div class="fl">IP 주소</div><input type="text" id="ipAddr" placeholder="예: 192.168.0.50" autocomplete="off" inputmode="url"></div>
+      <div style="flex:1"><div class="fl">포트</div><input type="text" id="ipPort" placeholder="8080" autocomplete="off" inputmode="numeric"></div>
+    </div>
+    <div id="ipPathRow"><div class="fl" id="ipPathLbl">경로</div><input type="text" id="ipPath" autocomplete="off"></div>
+    <div id="ipUrlRow"><div class="fl">전체 주소</div><input type="text" id="ipUrl" placeholder="http://192.168.0.50:8080/video" autocomplete="off" inputmode="url"></div>
+    <div class="ipfinal" id="ipFinal"></div>
+    <div class="help" id="ipHelp" style="white-space:pre-line"></div>
+    <div class="row2">
+      <button class="btn btn-gray" id="ipTest">연결 확인</button>
+      <button class="btn btn-tg" id="ipGo">저장</button>
+      <button class="btn btn-gray" id="ipDel">삭제</button>
+      <button class="btn btn-gray" id="ipClose">닫기</button>
+    </div>
+    <div id="ipResult" style="font-size:13px;color:#ffd54a;min-height:16px;white-space:pre-line"></div>
+  </div>
+</div>
+
 <!-- 텔레그램 설정 창 -->
 <div id="tgModal">
   <div class="tg-box">
@@ -339,7 +380,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 47;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 48;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -368,7 +409,6 @@
     : (/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent) ||
        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));   // iPadOS
   document.body.classList.add(IS_MOBILE ? 'mobile' : 'pc');
-  $('camInfo').textContent = IS_MOBILE ? '📱 전면 카메라' : '💻 PC 기본 카메라';
   $('btnStart').closest('.screen').querySelector('.sub').innerHTML = IS_MOBILE
     ? 'PC 카메라(웹캠) 또는 스마트폰 카메라가 출입문을 향하게 둔 뒤, 시작 버튼을 누르세요.<br>휴대폰은 가로로 고정해 주세요.<br>10초 후 감시가 시작됩니다.'
     : 'PC 카메라(웹캠) 또는 스마트폰 카메라가 출입문을 향하게 둔 뒤, 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.';
@@ -469,6 +509,7 @@
         n === 'NotFoundError' || n === 'OverconstrainedError' ? '연결된 카메라를 찾지 못했습니다.\n웹캠이 꽂혀 있는지 확인하세요.' :
         n === 'NotReadableError' || n === 'AbortError' ? '다른 프로그램(줌, 카카오톡, 카메라 앱, 다른 브라우저 탭 등)이 카메라를 쓰고 있을 수 있습니다.\n그 프로그램을 닫은 뒤 다시 시도하세요.' :
         'HTTPS 주소에서 열었는지, 카메라 권한을 허용했는지 확인하세요.';
+      if (n === 'IpError') { showAlert('IP 카메라를 열 수 없습니다', e.message, e.url || ''); return; }
       showAlert('카메라를 열 수 없습니다', why, (e && (e.message || e.name)) || '');
       return;
     }
@@ -687,12 +728,223 @@
   window.addEventListener('focus', () => { if (state !== 'idle') recover('포커스 복귀'); });
   window.addEventListener('pageshow', () => { if (state !== 'idle') recover('페이지 복귀'); });
 
+  // ================= IP 카메라 (카메라 플레이어와 저장 목록 공유) =================
+  // 창이 가려져도 늦춰지지 않는 타이머 (Worker)
+  const ticks = {}; let tickW = null; const fbT = {};
+  try {
+    tickW = new Worker(URL.createObjectURL(new Blob(["const t={};onmessage=e=>{const[id,ms]=e.data;clearInterval(t[id]);delete t[id];if(ms)t[id]=setInterval(()=>postMessage(id),ms)}"], { type: 'text/javascript' })));
+    tickW.onmessage = e => { const f = ticks[e.data]; if (f) f(); };
+  } catch (e) { tickW = null; }
+  function every(id, ms, fn) { ticks[id] = fn; if (tickW) tickW.postMessage([id, ms]); else { clearInterval(fbT[id]); fbT[id] = setInterval(fn, ms); } }
+  function stopEvery(id) { delete ticks[id]; if (tickW) tickW.postMessage([id, 0]); else { clearInterval(fbT[id]); delete fbT[id]; } }
+
+  const IP_KEY = 'jwcam.ipcams', CAM_KEY = 'cctv_cam_v1';
+  const IP_KINDS = {
+    ipwebcam: { port: '8080', path: 'video', type: 'mjpeg', pathLbl: '경로', help: '안드로이드 휴대폰에 "IP Webcam" 앱을 설치하고 [서버 시작]을 누르면 화면 아래에 나오는 IP 주소를 넣으세요. 휴대폰과 CCTV 기기가 같은 와이파이에 있어야 합니다.' },
+    go2rtc: { port: '1984', path: '', type: 'mjpeg', pathLbl: '스트림 이름 (go2rtc 설정의 이름)', help: '시중 IP 카메라는 대부분 RTSP(rtsp://) 방식이라 브라우저가 직접 열 수 없습니다. PC에 go2rtc를 실행해 RTSP 카메라를 등록하고, 그 PC의 IP와 스트림 이름을 넣으세요. (침입 감지에 가장 확실한 방법)' },
+    mjpeg: { port: '80', path: 'video.mjpg', type: 'mjpeg', pathLbl: '경로 (카메라 설명서의 MJPEG 주소)', help: '카메라 제조사 설명서에서 MJPEG(HTTP) 주소를 찾아 경로를 넣으세요.' },
+    jpeg: { port: '80', path: 'snapshot.jpg', type: 'jpeg', pathLbl: '경로 (정지 사진 주소)', help: '정지 사진(JPEG) 주소를 1초에 5번 새로 받아 영상처럼 씁니다.' },
+    hls: { port: '80', path: 'stream.m3u8', type: 'hls', pathLbl: '경로 (.m3u8)', help: 'HLS(.m3u8) 주소를 넣으세요.' },
+    url: { type: 'auto', help: 'http:// 로 시작하는 전체 주소를 넣으세요. .m3u8은 HLS, .mp4/.webm은 동영상, 나머지는 MJPEG/JPEG로 처리합니다.' }
+  };
+  const MIXED_HELP = '⚠️ CCTV는 https 주소라서 http 카메라는 Chrome이 막습니다. 주소창 왼쪽 아이콘 → 사이트 설정 → "안전하지 않은 콘텐츠"를 [허용]하고, "로컬 네트워크 기기 접근"을 물으면 [허용]하세요.';
+  let ipCams = [];
+  try { ipCams = JSON.parse(localStorage.getItem(IP_KEY) || '[]'); } catch (e) { ipCams = []; }
+  const ipSave = () => { try { localStorage.setItem(IP_KEY, JSON.stringify(ipCams)); } catch (e) {} };
+  let camChoice = '';
+  try { camChoice = localStorage.getItem(CAM_KEY) || ''; } catch (e) {}
+  const saveChoice = () => { try { localStorage.setItem(CAM_KEY, camChoice); } catch (e) {} };
+  const curIpCam = () => camChoice.startsWith('ip:') ? ipCams.find(c => 'ip:' + c.id === camChoice) || null : null;
+
+  function ipBuildUrl(c) {
+    if (c.kind === 'url') return (c.url || '').trim();
+    const k = IP_KINDS[c.kind] || IP_KINDS.mjpeg;
+    const host = (c.addr || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!host) return '';
+    const port = (c.port || '').trim() || k.port;
+    let path = (c.path || '').trim().replace(/^\//, '');
+    if (c.kind === 'go2rtc') path = 'api/stream.mjpeg?src=' + encodeURIComponent(path || 'camera1');
+    return 'http://' + host + (port && port !== '80' ? ':' + port : '') + '/' + path;
+  }
+  function ipType(c, url) {
+    const t = (IP_KINDS[c.kind] || IP_KINDS.url).type; if (t !== 'auto') return t;
+    if (/\.m3u8(\?|$)/i.test(url)) return 'hls'; if (/\.(mp4|webm)(\?|$)/i.test(url)) return 'video';
+    if (/\.(jpe?g|png)(\?|$)|snapshot|snap\.cgi|picture/i.test(url)) return 'jpeg'; return 'mjpeg';
+  }
+
+  // ---- 카메라 선택 목록
+  function fillCamSel() {
+    const sel = $('camSel');
+    const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o.outerHTML; };
+    sel.innerHTML = opt('', IS_MOBILE ? '📱 전면 카메라' : '💻 PC 기본 카메라')
+      + ipCams.map(c => opt('ip:' + c.id, '🌐 ' + (c.name || ipBuildUrl(c)))).join('')
+      + opt('__ip__', '＋ IP 카메라 추가…');
+    if (camChoice && !curIpCam()) { camChoice = ''; saveChoice(); }
+    sel.value = camChoice;
+  }
+  $('camSel').addEventListener('change', () => {
+    const v = $('camSel').value;
+    if (v === '__ip__') { $('camSel').value = camChoice; ipOpenForm(''); return; }
+    camChoice = v; saveChoice();
+  });
+  $('btnIp').addEventListener('click', () => ipOpenForm(curIpCam() ? curIpCam().id : ''));
+
+  // ---- IP 카메라 입력 창
+  let ipEditId = '';
+  function ipFormRead() { return { id: ipEditId || ('c' + Date.now().toString(36)), name: $('ipName').value.trim(), kind: $('ipKind').value, addr: $('ipAddr').value.trim(), port: $('ipPort').value.trim(), path: $('ipPath').value.trim(), url: $('ipUrl').value.trim() }; }
+  function ipFormFill(c) {
+    ipEditId = c ? c.id : '';
+    $('ipName').value = c ? c.name || '' : ''; $('ipKind').value = c ? c.kind : 'ipwebcam';
+    $('ipAddr').value = c ? c.addr || '' : ''; $('ipPort').value = c ? c.port || '' : '';
+    $('ipPath').value = c ? (c.path ?? '') : IP_KINDS.ipwebcam.path; $('ipUrl').value = c ? c.url || '' : '';
+    $('ipDel').style.display = c ? '' : 'none'; ipFormUpd();
+  }
+  function ipFormUpd() {
+    const kind = $('ipKind').value, k = IP_KINDS[kind], isUrl = kind === 'url';
+    $('ipHostRow').style.display = isUrl ? 'none' : ''; $('ipPathRow').style.display = isUrl ? 'none' : ''; $('ipUrlRow').style.display = isUrl ? '' : 'none';
+    $('ipPort').placeholder = k.port || ''; $('ipPathLbl').textContent = k.pathLbl || '경로';
+    const url = ipBuildUrl(ipFormRead());
+    $('ipFinal').textContent = url ? '주소: ' + url : 'IP 주소를 입력하세요';
+    let h = k.help;
+    if (/^rtsp:/i.test($('ipUrl').value.trim()) || /^rtsp:/i.test($('ipAddr').value.trim())) h = '⚠️ 브라우저는 RTSP(rtsp://)를 직접 열 수 없습니다. 종류를 "RTSP 카메라 (go2rtc 변환 경유)"로 바꾸세요.';
+    if (location.protocol === 'https:' && /^http:/i.test(url)) h += '\n' + MIXED_HELP;
+    $('ipHelp').textContent = h;
+  }
+  function ipFillSaved(sel) {
+    $('ipSaved').innerHTML = '<option value="">＋ 새 IP 카메라</option>' + ipCams.map(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name || ipBuildUrl(c); return o.outerHTML; }).join('');
+    $('ipSaved').value = sel || '';
+  }
+  function ipOpenForm(id) { ipFillSaved(id); ipFormFill(ipCams.find(c => c.id === id)); $('ipResult').textContent = ''; $('ipModal').classList.add('open'); }
+  $('ipSaved').addEventListener('change', () => ipFormFill(ipCams.find(c => c.id === $('ipSaved').value)));
+  $('ipKind').addEventListener('change', () => { const k = IP_KINDS[$('ipKind').value]; if (k.path !== undefined) $('ipPath').value = k.path; $('ipPort').value = ''; ipFormUpd(); });
+  ['ipAddr', 'ipPort', 'ipPath', 'ipUrl', 'ipName'].forEach(id => $(id).addEventListener('input', ipFormUpd));
+  $('ipClose').addEventListener('click', () => $('ipModal').classList.remove('open'));
+  $('ipDel').addEventListener('click', () => {
+    if (!ipEditId) return;
+    ipCams = ipCams.filter(c => c.id !== ipEditId); ipSave();
+    if (camChoice === 'ip:' + ipEditId) { camChoice = ''; saveChoice(); }
+    fillCamSel(); ipFillSaved(''); ipFormFill(null); $('ipResult').textContent = '삭제했습니다.';
+  });
+  $('ipTest').addEventListener('click', async () => {
+    const c = ipFormRead(), url = ipBuildUrl(c), bad = ipCheckUrl(url);
+    if (bad) { $('ipResult').textContent = bad; return; }
+    $('ipResult').textContent = '연결 확인 중…';
+    try { const r = await ipMakeSrc(ipType(c, url), url, true); ipKill(r); $('ipResult').textContent = '✅ 연결 성공 · 침입 감지에 쓸 수 있습니다. [저장]을 누르세요.'; }
+    catch (e) { $('ipResult').textContent = '❌ ' + (await ipWhy(c, url, e)); }
+  });
+  function ipCheckUrl(url) {
+    if (!url) return 'IP 주소(또는 전체 주소)를 입력하세요.';
+    if (/^rtsp:/i.test(url)) return 'RTSP 주소는 브라우저에서 직접 열 수 없습니다. go2rtc를 이용하세요.';
+    if (!/^https?:\/\//i.test(url)) return '주소는 http:// 또는 https:// 로 시작해야 합니다.';
+    if (/^https?:\/\/[^/]*@/i.test(url)) return '주소 안에 아이디:비밀번호@ 를 넣으면 브라우저가 막습니다. 카메라 인증을 끄거나 go2rtc를 이용하세요.';
+    return '';
+  }
+  $('ipGo').addEventListener('click', () => {
+    const c = ipFormRead(), url = ipBuildUrl(c), bad = ipCheckUrl(url);
+    if (bad) { $('ipResult').textContent = bad; return; }
+    if (!c.name) c.name = c.addr || url.replace(/^https?:\/\//, '').split('/')[0];
+    const i = ipCams.findIndex(x => x.id === c.id); if (i >= 0) ipCams[i] = c; else ipCams.push(c);
+    ipSave(); camChoice = 'ip:' + c.id; saveChoice(); fillCamSel();
+    $('ipModal').classList.remove('open');
+  });
+
+  // ---- 재생 엔진: IP 영상을 캔버스에 그려 일반 카메라와 같은 스트림으로 (감지·녹화·원격 보기 그대로 동작)
+  let ipRun = null;
+  function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('라이브러리를 불러오지 못했습니다')); document.head.appendChild(s); }); }
+  function ipKill(el) { if (!el) return; if (el._hls) { try { el._hls.destroy(); } catch (e) {} } try { el.removeAttribute('src'); if (el.load) el.load(); } catch (e) {} }
+  function ipMakeSrc(type, url, cors) {
+    return new Promise((ok, no) => {
+      let el, done = false;
+      const fin = e => { if (done) return; done = true; clearInterval(chk); clearTimeout(to); if (e) { ipKill(el); no(e); } else ok(el); };
+      if (type === 'hls' || type === 'video') {
+        el = document.createElement('video'); el.muted = true; el.playsInline = true; el.autoplay = true; if (cors) el.crossOrigin = 'anonymous';
+        el.onerror = () => fin(new Error('load'));
+        if (type === 'hls' && !el.canPlayType('application/vnd.apple.mpegurl')) {
+          (window.Hls ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js')).then(() => {
+            if (!window.Hls || !Hls.isSupported()) return fin(new Error('이 브라우저는 HLS를 재생할 수 없습니다'));
+            const h = new Hls(); el._hls = h; h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) fin(new Error('load')); });
+            h.loadSource(url); h.attachMedia(el); el.play().catch(() => {});
+          }).catch(fin);
+        } else { el.src = url; el.play().catch(() => {}); }
+      } else {
+        el = new Image(); if (cors) el.crossOrigin = 'anonymous';
+        el.onerror = () => fin(new Error('load'));
+        el.src = type === 'jpeg' ? url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now() : url;
+      }
+      const chk = setInterval(() => { if ((el.naturalWidth || el.videoWidth) > 0) fin(); }, 150);
+      const to = setTimeout(() => fin(new Error('timeout')), 12000);
+    });
+  }
+  // 왜 안 되는지 사용자에게 알려 줄 문장
+  async function ipWhy(c, url, e) {
+    if (e && e.message && e.message !== 'load' && e.message !== 'timeout') return e.message;
+    if (e && e.message === 'load') {
+      try { const r = await ipMakeSrc(ipType(c, url), url, false); ipKill(r);
+        return '영상은 보이지만 카메라가 외부 접근(CORS)을 막아 침입 감지를 할 수 없습니다. "RTSP 카메라 (go2rtc 변환 경유)"로 연결하세요. (go2rtc는 CORS를 허용합니다)';
+      } catch (e2) {}
+    }
+    let m = '카메라에 연결할 수 없습니다. (' + url + ')\n· IP 주소·포트가 맞는지\n· 카메라(또는 휴대폰 앱)가 켜져 있고 같은 와이파이인지 확인하세요.';
+    if (location.protocol === 'https:' && /^http:/i.test(url)) m += '\n' + MIXED_HELP;
+    return m;
+  }
+  function ipStop() {
+    stopEvery('ipdraw'); stopEvery('ipsnap');
+    if (ipRun) { ipKill(ipRun.src); ipRun = null; }
+  }
+  async function ipOpen(c) {
+    ipStop();
+    const url = ipBuildUrl(c), type = ipType(c, url);
+    let src;
+    try { src = await ipMakeSrc(type, url, true); }
+    catch (e) { const err = new Error(await ipWhy(c, url, e)); err.name = 'IpError'; err.url = url; throw err; }
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    const run = ipRun = { src, cv, ctx, type, url, frame: null, lastOk: Date.now(), broken: false };
+    const size = () => { const w = src.naturalWidth || src.videoWidth, h = src.naturalHeight || src.videoHeight; if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } };
+    size();
+    try { ctx.drawImage(src, 0, 0); ctx.getImageData(0, 0, 1, 1); }
+    catch (e) { ipStop(); const err = new Error('카메라가 외부 접근(CORS)을 막아 침입 감지를 할 수 없습니다. "RTSP 카메라 (go2rtc 변환 경유)"로 연결하세요.'); err.name = 'IpError'; err.url = url; throw err; }
+    if (type === 'jpeg') {
+      let busy = false;
+      every('ipsnap', 200, () => {
+        if (ipRun !== run || busy) return; busy = true;
+        const im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = () => { busy = false; if (ipRun !== run) return; run.frame = im; run.lastOk = Date.now(); };
+        im.onerror = () => { setTimeout(() => busy = false, 1000); };
+        im.src = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        if (Date.now() - run.lastOk > 10000) run.broken = true;   // 10초간 사진이 안 오면 끊긴 것으로 보고 다시 연결
+      });
+    } else if (src.tagName === 'IMG') {
+      src.addEventListener('error', () => { run.broken = true; });
+    } else {
+      src.addEventListener('error', () => { run.broken = true; });
+      src.addEventListener('ended', () => { run.broken = true; });
+    }
+    const fps = type === 'jpeg' ? 5 : 15;
+    every('ipdraw', Math.round(1000 / fps), () => {
+      if (ipRun !== run) return;
+      const f = run.frame || run.src;
+      try { size(); ctx.drawImage(f, 0, 0, cv.width, cv.height); } catch (e) {}
+      if (src.tagName === 'VIDEO' && src.paused) src.play().catch(() => {});
+    });
+    return cv.captureStream(fps);
+  }
+  fillCamSel();
+
   // ---------- 카메라 열기 / 자동 복구 ----------
   let recovering = false, graceUntil = 0, watchdog = null;
   let lastTime = -1, stallCount = 0;
 
   async function openCamera() {
     if (stream) stream.getTracks().forEach(t => t.stop());
+    ipStop();
+    const ipc = curIpCam();
+    if (ipc) {   // 🌐 IP 카메라
+      stream = await ipOpen(ipc);
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+      lastTime = -1; stallCount = 0;
+      return;
+    }
     stream = await navigator.mediaDevices.getUserMedia({
       video: cameraConstraints(),
       audio: false
@@ -708,6 +960,7 @@
 
   function cameraBroken() {
     if (!stream) return true;
+    if (ipRun && ipRun.broken) return true;   // IP 카메라 끊김
     const t = stream.getVideoTracks()[0];
     return !t || t.readyState === 'ended' || t.muted || video.paused;
   }
@@ -1394,6 +1647,7 @@
     stopSiren();
     if (navigator.vibrate) navigator.vibrate(0);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    ipStop();
     video.srcObject = null;
     document.querySelector('#monitor .cam-wrap').insertBefore(video, $('recLabel'));
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
