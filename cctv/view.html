@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: #000; color: #e8eef5; font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; overflow: hidden; }
   #v { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #msg { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  #msg { white-space: pre-line; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
          background: rgba(0,0,0,.7); padding: 16px 22px; border-radius: 12px; font-size: 16px; font-weight: 700;
          text-align: center; line-height: 1.6; max-width: 86vw; }
   #msg:empty { display: none; }
@@ -18,74 +18,250 @@
          padding: 8px 12px; background: linear-gradient(rgba(0,0,0,.6), transparent); font-size: 13px; font-weight: 700; }
   #bar a { color: #4fc3f7; text-decoration: none; }
   .dot { color: #ff3b3b; }
+  #help { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #help.open { display: flex; }
+  #help .box { background: #151c25; border: 1px solid #2b3a4c; border-radius: 16px; padding: 20px; width: 100%; max-width: 460px; max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+  #help h2 { font-size: 19px; line-height: 1.35; }
+  #help .why { font-size: 14px; color: #b8c4d1; line-height: 1.6; }
+  #help ol { padding-left: 22px; font-size: 15px; line-height: 1.65; display: flex; flex-direction: column; gap: 6px; }
+  #help .auto { font-size: 13px; color: #4fc3f7; }
+  #help .auto:empty { display: none; }
+  #help .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #help button { flex: 1 1 120px; min-height: 44px; font: inherit; font-size: 15px; font-weight: 700; border-radius: 10px; border: 1px solid #2b3a4c; background: #22303f; color: #e8eef5; cursor: pointer; }
+  #help button.pri { background: #1f7aec; border-color: #1f7aec; color: #fff; }
+  #help .res { font-size: 13px; color: #ffd54a; min-height: 16px; }
 </style>
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
-<div id="bar"><span id="live"></span><a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></div>
-<div id="msg">연결 중…</div>
+<div id="bar"><span id="live"></span><span style="color:#8a97a6;font-weight:500">CCTV 원격 보기 v47 · <a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></span></div>
+<div id="msg">중계 서버 연결 중…</div>
+<div id="diag" style="position:fixed;left:0;right:0;bottom:8px;z-index:3;text-align:center;font-size:12px;color:#8a97a6"></div>
+<button id="logBtn" style="position:fixed;right:8px;bottom:6px;z-index:4;font-size:12px;background:#222;color:#ccc;border:1px solid #444;border-radius:6px;padding:4px 8px">기록 복사</button>
+<pre id="logTxt" style="display:none"></pre>
 
 <script src="peerjs.min.js"></script>
 <script>
+// 연결 기록 (문제 진단용)
+window.VLOG = [];
+function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VLOG.push(p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' ' + t); if (VLOG.length > 80) VLOG.shift(); }
 (() => {
+  const ty = c => ((c.match(/ typ (\w+)/) || [])[1] || '?') + (/\.local /.test(c) ? '(mDNS)' : '');
+  const AI = RTCPeerConnection.prototype.addIceCandidate;
+  RTCPeerConnection.prototype.addIceCandidate = function (c) { try { const t = c && (c.candidate || ''); if (t) vlog('  ← CCTV 주소 받음: ' + ty(t)); } catch (e) {} return AI.apply(this, arguments); };
+  const SR = RTCPeerConnection.prototype.setRemoteDescription;
+  RTCPeerConnection.prototype.setRemoteDescription = function (d) { try { vlog('  ← CCTV 응답 받음: ' + (d && d.type)); } catch (e) {} return SR.apply(this, arguments); };
+  const O = window.RTCPeerConnection;
+  window.RTCPeerConnection = function (...a) { const pc = new O(...a); const k = {};
+    pc.addEventListener('icecandidate', e => { if (!e.candidate) { vlog('내 주소 수집 끝: ' + (Object.entries(k).map(([x, n]) => x + ' ' + n).join(', ') || '❌ 0개')); if (!Object.keys(k).length) window.NO_CAND = true; return; } const t = ty(e.candidate.candidate || ''); k[t] = (k[t] || 0) + 1; });
+    pc.addEventListener('iceconnectionstatechange', () => vlog('연결 상태: ' + pc.iceConnectionState));
+    pc.addEventListener('signalingstatechange', () => vlog('신호: ' + pc.signalingState));
+    return pc; };
+  window.RTCPeerConnection.prototype = O.prototype;
+  Object.setPrototypeOf(window.RTCPeerConnection, O);
+  document.getElementById('logBtn').onclick = async () => {
+    const t = 'CCTV 원격 보기(뷰어) 기록\n' + navigator.userAgent + '\n' + VLOG.join('\n');
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+    document.getElementById('logBtn').textContent = '복사됨';
+  };
+})();
+</script>
+<div id="help" role="dialog" aria-modal="true">
+  <div class="box">
+    <h2 id="hTitle"></h2>
+    <div class="why" id="hWhy"></div>
+    <ol id="hSteps"></ol>
+    <div class="auto" id="hAuto"></div>
+    <div class="btns">
+      <button class="pri" id="hRetry">다시 시도</button>
+      <button id="hLink">이 주소 복사</button>
+      <button id="hLog">기록 복사</button>
+      <button id="hClose">닫기</button>
+    </div>
+    <div class="res" id="hRes"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
   const hostId = q.get('id'), pin = q.get('k') || '';
-  const msg = t => { document.getElementById('msg').textContent = t; };
-  const live = t => { document.getElementById('live').innerHTML = t; };
-  let gotStream = false, conn = null, retry = 0, giveUp = false;   // giveUp: 비번 오류·잠김·인원 초과면 재시도 안 함
+  const UA = navigator.userAgent;
+  const isOpera = /OPR\//.test(UA), isMobile = /Android|iPhone|iPad/i.test(UA);
+  const inApp = /FBAN|FBAV|FB_IAB|KAKAOTALK|Instagram|Line\/|NAVER\(inapp|DaumApps/i.test(UA);
+  const msg = t => { $('msg').textContent = t; if (t) vlog('[' + t.split('\n')[0] + ']'); };
+  const live = t => { $('live').innerHTML = t; };
+  const diag = t => { $('diag').textContent = t; vlog(t); };
+  let waitCam = false, pending = false, gotStream = false, conn = null, retry = 0, giveUp = false;
+  let shown = '', camOffSince = 0;
 
+  // ---------- 안내 팝업: 원인별로 무엇을 하면 되는지 ----------
+  const HELP = {
+    webrtc: () => ({
+      t: '이 브라우저가 영상 연결을 막고 있습니다',
+      w: isOpera ? 'Opera의 VPN 또는 개인정보 보호 설정이 실시간 영상 연결(WebRTC)을 차단하고 있습니다.'
+                 : '브라우저의 VPN·개인정보 보호 기능이나 확장 프로그램이 실시간 영상 연결(WebRTC)을 차단하고 있습니다.',
+      s: isOpera ? ['가장 간단한 방법: <b>[이 주소 복사]</b>를 누르고 <b>Chrome·Edge·Firefox</b>에 붙여 넣어 여세요.',
+                    'Opera를 계속 쓰려면 주소창 왼쪽의 <b>VPN을 끄세요</b>.',
+                    '설정 → 개인정보 보호 및 보안 → <b>WebRTC</b>에서 "기본 공용 및 사설 인터페이스"를 고르고 [다시 시도]를 누르세요.']
+                 : ['<b>[이 주소 복사]</b>를 누르고 <b>Chrome·Edge·Firefox</b> 등 다른 브라우저에서 여세요.',
+                    'VPN을 쓰고 있다면 끄고 [다시 시도]를 누르세요.',
+                    '광고 차단·개인정보 보호 확장 프로그램의 "WebRTC 차단"을 끄세요.'],
+      a: '' }),
+    inapp: () => ({
+      t: '앱 안의 브라우저에서는 볼 수 없습니다',
+      w: '카카오톡·페이스북 등 앱 안에서 열린 창은 실시간 영상 연결을 지원하지 않습니다.',
+      s: ['화면 위(또는 아래)의 <b>⋮ / 공유</b> 메뉴에서 <b>"다른 브라우저로 열기"</b>(Chrome·Safari)를 누르세요.',
+          '또는 <b>[이 주소 복사]</b>를 누르고 Chrome·Safari 주소창에 붙여 넣으세요.'],
+      a: '' }),
+    hostOff: () => ({
+      t: 'CCTV를 찾을 수 없습니다',
+      w: 'CCTV가 꺼져 있거나, 이 링크가 예전 링크입니다.',
+      s: ['CCTV 기기(PC·휴대폰)에서 <b>CCTV 화면이 켜져 있고 감시 중인지</b> 확인하세요. (감시를 다시 시작하거나 새로 고치면 링크가 바뀝니다)',
+          'CCTV에서 감시를 시작할 때 나온 <b>새 QR·링크</b>(또는 텔레그램으로 받은 최신 링크)로 다시 여세요.',
+          'CCTV 기기가 <b>절전 모드·화면 꺼짐</b> 상태이거나 <b>인터넷이 끊겼는지</b> 확인하세요.'],
+      a: '⟳ 자동으로 계속 다시 시도하고 있습니다. 연결되면 이 창은 저절로 닫힙니다.' }),
+    noAnswer: () => ({
+      t: 'CCTV가 응답하지 않습니다',
+      w: 'CCTV는 찾았지만 영상 연결이 이루어지지 않고 있습니다.',
+      s: ['CCTV 화면에서 감시를 <b>다시 시작</b>한 뒤, 새로 나온 QR·링크로 다시 여세요.',
+          '이 브라우저에서 VPN을 쓰고 있다면 끄세요. 안 되면 <b>[이 주소 복사]</b>로 다른 브라우저에서 열어 보세요.',
+          '스마트폰이라면 <b>와이파이 ↔ 모바일 데이터</b>를 바꿔 보세요.'],
+      a: '⟳ 자동으로 계속 다시 시도하고 있습니다. 연결되면 이 창은 저절로 닫힙니다.' }),
+    iceFail: () => ({
+      t: '네트워크가 영상 연결을 막고 있습니다',
+      w: '회사·학교·공용 와이파이나 방화벽, VPN이 직접 연결을 막는 경우입니다.',
+      s: [isMobile ? '와이파이를 끄고 <b>모바일 데이터(LTE/5G)</b>로 열어 보세요. (또는 그 반대)' : '다른 네트워크(휴대폰 핫스팟 등)로 바꿔 열어 보세요.',
+          'VPN을 쓰고 있다면 <b>끄세요</b> (CCTV 기기와 보는 쪽 모두).',
+          'CCTV 기기와 <b>같은 와이파이</b>에서는 보통 잘 됩니다. 같은 와이파이에서 먼저 확인해 보세요.'],
+      a: '⟳ 자동으로 계속 다시 시도하고 있습니다.' }),
+    server: e => ({
+      t: '중계 서버에 연결할 수 없습니다',
+      w: '이 기기의 인터넷 연결이 불안정하거나, 중계 서버가 잠시 응답하지 않습니다.' + (e ? ' (' + e + ')' : ''),
+      s: ['이 기기의 <b>인터넷(와이파이·데이터)</b>이 연결되어 있는지 확인하세요.', '1~2분 뒤 <b>[다시 시도]</b>를 누르세요.'],
+      a: '' }),
+    camOff: () => ({
+      t: 'CCTV가 감시 중이 아닙니다',
+      w: 'CCTV와는 연결됐지만, 아직 감시(카메라)가 시작되지 않았습니다.',
+      s: ['CCTV 기기에서 <b>감시를 시작</b>하세요.', '감시 시작 대기 시간이 설정되어 있다면 잠시 기다리세요.'],
+      a: '⟳ 감시가 시작되면 자동으로 연결됩니다.' }),
+    lost: () => ({
+      t: '영상 연결이 끊어졌습니다',
+      w: 'CCTV 기기나 이 기기의 네트워크가 잠시 끊겼습니다.',
+      s: ['CCTV가 아직 감시 중인지 확인하세요. (감시를 멈추면 원격 보기도 끊깁니다)', '이 기기의 인터넷 연결을 확인하세요.'],
+      a: '⟳ 자동으로 다시 연결하고 있습니다.' }),
+    badpin: () => ({ t: '링크가 올바르지 않습니다', w: '링크의 보안 키가 맞지 않습니다. 링크 일부가 잘렸을 수 있습니다.',
+      s: ['CCTV에서 받은 <b>QR 코드를 다시 찍거나</b>, 텔레그램 링크를 <b>그대로 눌러</b> 여세요.'], a: '' }),
+    locked: () => ({ t: '이 링크는 잠겼습니다', w: '잘못된 접속 시도가 여러 번 있어서 보안을 위해 잠갔습니다.',
+      s: ['CCTV에서 <b>감시를 다시 시작</b>하면 새 QR·링크가 만들어집니다.'], a: '' }),
+    busy: () => ({ t: '보는 사람이 너무 많습니다', w: '동시에 볼 수 있는 인원을 넘었습니다.',
+      s: ['다른 사람이 보기를 끝낸 뒤 <b>[다시 시도]</b>를 누르세요.'], a: '' }),
+    badLink: () => ({ t: '잘못된 링크입니다', w: '링크에 CCTV 정보가 없습니다.',
+      s: ['CCTV의 원격 보기 QR·링크(또는 텔레그램으로 받은 링크)로 다시 여세요.'], a: '' }),
+    noLib: () => ({ t: '페이지를 불러오지 못했습니다', w: '인터넷이 불안정해 필요한 파일을 받지 못했습니다.',
+      s: ['인터넷 연결을 확인하고 <b>[다시 시도]</b>를 누르세요.'], a: '' })
+  };
+  function help(kind, extra) {
+    if (shown === kind || gotStream) return;
+    const h = HELP[kind](extra);
+    shown = kind;
+    $('hTitle').textContent = '⚠️ ' + h.t; $('hWhy').textContent = h.w;
+    $('hSteps').innerHTML = h.s.map(x => '<li>' + x + '</li>').join('');
+    $('hAuto').textContent = h.a; $('hRes').textContent = '';
+    $('help').classList.add('open');
+    vlog('[안내 팝업] ' + h.t);
+  }
+  function hideHelp() { $('help').classList.remove('open'); shown = ''; }
+  $('hClose').onclick = () => $('help').classList.remove('open');
+  $('hRetry').onclick = () => location.reload();
+  const copy = async (t, ok) => {
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+    $('hRes').textContent = ok;
+  };
+  $('hLink').onclick = () => copy(location.href, '주소를 복사했습니다. 다른 브라우저 주소창에 붙여 넣으세요.');
+  $('hLog').onclick = () => copy('CCTV 원격 보기(뷰어) 기록\n' + UA + '\n' + VLOG.join('\n'), '기록을 복사했습니다.');
 
-  if (typeof Peer === 'undefined') { msg('스트리밍 라이브러리를 불러오지 못했습니다. 새로고침해 주세요.'); return; }
-  if (!hostId) { msg('잘못된 링크입니다. CCTV에서 받은 링크로 다시 열어 주세요.'); return; }
+  // ---------- 시작 전 점검 ----------
+  if (inApp) { msg('다른 브라우저에서 열어 주세요'); help('inapp'); return; }
+  if (typeof Peer === 'undefined') { msg('페이지를 불러오지 못했습니다'); help('noLib'); return; }
+  if (!hostId) { msg('잘못된 링크입니다'); help('badLink'); return; }
+  if (typeof RTCPeerConnection === 'undefined') { msg('이 브라우저는 영상 연결을 지원하지 않습니다'); help('webrtc'); return; }
 
   const peer = new Peer({ config: { iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' }
   ] } });
-
-  peer.on('open', () => connect());
+  msg('중계 서버 연결 중…');
+  const serverTimer = setTimeout(() => { if (!peer.open) help('server', '응답 없음'); }, 15000);
+  peer.on('open', () => { clearTimeout(serverTimer); if (shown === 'server') hideHelp(); diag('① 중계 서버 연결됨'); connect(); });
 
   function connect() {
-    msg('연결 중…');
-    conn = peer.connect(hostId, { reliable: true });
-    conn.on('open', () => conn.send({ pin }));
-    conn.on('data', d => {
-      if (d === 'badpin') { giveUp = true; msg('비밀번호가 틀렸습니다. CCTV에서 받은 링크를 그대로 열어 주세요.'); }
-      else if (d === 'nocam') msg('CCTV가 아직 감시 중이 아닙니다. 잠시 후 자동으로 다시 시도합니다.');
-      else if (d === 'busy') { giveUp = true; msg('이미 다른 사람이 보고 있어 접속할 수 없습니다. (동시 시청 인원 초과)'); }
-      else if (d === 'locked') { giveUp = true; msg('비밀번호 오입력이 많아 이 링크는 잠겼습니다. CCTV에서 새 링크를 받으세요.'); }
+    const old = conn;
+    const c = conn = peer.connect(hostId, { reliable: true });
+    if (old) { try { old.close(); } catch (e) {} }
+    msg('CCTV 찾는 중…');
+    c.on('open', () => { diag('② CCTV와 연결됨 · 확인 중'); c.send({ pin }); });
+    let tries = 0;
+    const watch = setInterval(() => {
+      if (c !== conn || gotStream) { clearInterval(watch); return; }
+      const pc = c.peerConnection;
+      if (pc) diag('② CCTV와 연결 시도 중 (' + pc.iceConnectionState + ')');
+      if (window.NO_CAND) { clearInterval(watch); giveUp = true; msg('이 브라우저가 영상 연결을 막고 있습니다'); help('webrtc'); return; }
+      if (pc && pc.iceConnectionState === 'failed') { clearInterval(watch); msg('네트워크가 영상 연결을 막고 있습니다'); help('iceFail'); retryNow(c); return; }
+      if (++tries === 15 && !c.open) { clearInterval(watch); msg('CCTV가 응답하지 않습니다 · 다시 시도 중…'); help('noAnswer'); retryNow(c); }
+    }, 1000);
+    c.on('data', d => {
+      if (c !== conn) return;
+      if (d === 'badpin') { giveUp = true; msg('링크가 올바르지 않습니다'); help('badpin'); }
+      else if (d === 'nocam') {
+        msg('CCTV가 아직 감시 중이 아닙니다 · 시작되면 자동 연결');
+        if (!camOffSince) camOffSince = Date.now();
+        if (Date.now() - camOffSince > 8000) help('camOff');
+        waitCam = true; try { c.close(); } catch (e) {}
+      }
+      else if (d === 'busy') { giveUp = true; msg('보는 사람이 너무 많습니다'); help('busy'); }
+      else if (d === 'locked') { giveUp = true; msg('이 링크는 잠겼습니다'); help('locked'); }
     });
-    conn.on('close', () => { if (!gotStream) scheduleRetry(); });
-    conn.on('error', () => scheduleRetry());
+    c.on('close', () => { if (c === conn && !gotStream) { scheduleRetry(waitCam); waitCam = false; } });
+    c.on('error', () => { if (c === conn) scheduleRetry(); });
   }
+  function retryNow(c) { waitCam = true; try { c.close(); } catch (e) {} setTimeout(() => { if (c === conn && !gotStream) { pending = false; scheduleRetry(true); } }, 500); }
 
-  function scheduleRetry() {
-    if (gotStream || giveUp) return;
-    retry++;
-    if (retry > 20) { msg('연결이 안 됩니다. CCTV가 켜져 있는지, 링크가 맞는지 확인하세요.'); return; }
-    setTimeout(connect, 3000);
+  function scheduleRetry(wait) {
+    if (gotStream || giveUp || pending) return;
+    if (!wait) retry++;
+    if (retry > 20) { msg('연결이 안 됩니다'); help('hostOff'); retry = 0; }   // 안내하고 계속 재시도
+    pending = true;
+    setTimeout(() => { pending = false; if (!gotStream && !giveUp) connect(); }, 3000);
   }
 
   peer.on('call', call => {
     call.answer();   // 영상은 받기만 함
+    diag('③ 영상 받는 중…');
     call.on('stream', s => {
-      document.getElementById('v').srcObject = s;
-      gotStream = true;
-      msg('');
+      $('v').srcObject = s;
+      gotStream = true; camOffSince = 0; retry = 0;
+      msg(''); diag(''); hideHelp();
       live('<span class="dot">●</span> LIVE');
     });
-    call.on('close', () => { gotStream = false; live(''); scheduleRetry(); });
+    call.on('close', () => {
+      gotStream = false; live(''); msg('다시 연결 중…'); retry = 0; scheduleRetry();
+      setTimeout(() => { if (!gotStream && !shown) help('lost'); }, 20000);
+    });
   });
 
+  let unavail = 0;
   peer.on('error', e => {
-    if (e.type === 'peer-unavailable') { msg('CCTV가 켜져 있지 않습니다. 잠시 후 다시 시도합니다.'); scheduleRetry(); }
+    vlog('오류: ' + e.type);
+    if (e.type === 'peer-unavailable') { msg('CCTV를 찾을 수 없습니다 · 다시 시도 중…'); if (++unavail >= 2) help('hostOff'); scheduleRetry(true); }
+    else if (e.type === 'browser-incompatible' || e.type === 'webrtc') { msg('이 브라우저는 영상 연결을 지원하지 않습니다'); help('webrtc'); }
+    else if (['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id'].includes(e.type)) { msg('중계 서버에 연결할 수 없습니다'); help('server', e.type); }
     else msg('연결 오류: ' + e.type);
   });
+  peer.on('disconnected', () => { vlog('중계 서버 끊김 → 다시 연결'); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000); });
 
-  // 화면 터치하면 소리 켜기 (기본은 음소거라 자동재생됨)
-  document.getElementById('v').addEventListener('click', e => {
-    const v = e.target; v.muted = !v.muted;
-  });
+  // 화면 누르면 소리 켜기/끄기 (기본은 음소거라 자동 재생됨)
+  $('v').addEventListener('click', e => { const v = e.target; v.muted = !v.muted; });
 })();
 </script>
 </body>
