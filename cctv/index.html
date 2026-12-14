@@ -43,6 +43,10 @@
   #rvBox.open { display: flex; }
   .rv-inner { background: #151c25; border-radius: 14px; padding: 16px; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
   .rv-inner h2 { font-size: 18px; }
+  .rv-inner { max-height: 96vh; overflow-y: auto; }
+  .rv-qr { display: none; align-self: center; background: #fff; padding: 8px; border-radius: 10px; }
+  .rv-qr img { display: block; width: min(42vh, 240px); height: auto; image-rendering: pixelated; }
+  .rv-qr.show { display: block; }
   .rv-inner .help { font-size: 13px; color: #8a97a6; line-height: 1.6; }
   .rv-inner .link { font-size: 13px; word-break: break-all; background: #0b0f14; border: 1px solid #2b3a4c; border-radius: 8px; padding: 10px; color: #4fc3f7; }
   .rv-inner .pin { font-size: 15px; font-weight: 800; color: #ffd54a; }
@@ -224,7 +228,8 @@
 <div id="rvBox">
   <div class="rv-inner">
     <h2>📡 원격 실시간 보기</h2>
-    <div class="help">아래 링크를 열면 밖에서도 이 카메라 화면을 실시간으로 볼 수 있습니다. CCTV가 켜져 있는 동안만 보입니다. 링크를 아는 사람은 볼 수 있으니 주의하세요.</div>
+    <div class="help">스마트폰 카메라로 QR 코드를 찍거나 아래 링크를 열면 밖에서도 이 카메라 화면을 실시간으로 볼 수 있습니다. CCTV가 켜져 있는 동안만 보입니다. 접속한 뒤에는 [닫기]를 눌러 QR 코드를 숨기세요.</div>
+    <div class="rv-qr" id="rvQr"></div>
     <div class="link" id="rvLink">링크 생성 중…</div>
     <div class="pin" id="rvPinTxt"></div>
     <div class="row2">
@@ -333,10 +338,11 @@
 </script>
 
 <script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 40;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 41;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -503,6 +509,11 @@
       })();
     }
     show('monitor');
+    // 텔레그램 미설정: 원격 보기 주소와 QR 코드를 화면에 띄워 스마트폰으로 찍어 접속하게 함
+    if (!(tg.token && tg.chat)) {
+      $('floatView').style.display = 'block';   // 닫은 뒤 다시 열 수 있는 버튼
+      rvShowBox();
+    }
     $('recLabel').style.display = 'none';
     $('countdown').style.display = 'block';
     $('monStatus').textContent = '[침입탐지 준비중]';
@@ -578,6 +589,7 @@
   // ---------- 경보 ----------
   function triggerAlarm() {
     state = 'alarm';
+    $('rvBox').classList.remove('open');   // 경보 시 QR/주소 창은 닫음 (침입자에게 노출 방지)
     $('alarmTime').textContent = '감지 시각: ' + new Date().toLocaleString('ko-KR');
     $('alarmCam').appendChild(video);  // 같은 카메라 영상을 경보 화면으로 이동
     video.play().catch(() => {});      // 파이어폭스는 요소를 옮기면 멈출 수 있어 다시 재생
@@ -1263,14 +1275,33 @@
     rvPeer.on('error', () => { rvStarting = false; });
   }
 
+  // 스마트폰 카메라로 찍으면 바로 원격 보기가 열리는 QR 코드
+  function rvDrawQr(text) {
+    if (typeof qrcode === 'undefined') return;
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const img = document.createElement('img');
+      img.src = qr.createDataURL(6, 2);
+      img.alt = '원격 보기 QR 코드';
+      $('rvQr').textContent = '';
+      $('rvQr').appendChild(img);
+      $('rvQr').classList.add('show');
+    } catch (e) {}
+  }
+
   function rvShowBox() {
     $('rvResult').textContent = '';
     $('rvLink').textContent = '링크 생성 중…';
     $('rvPinTxt').textContent = '';
+    $('rvQr').classList.remove('show'); $('rvQr').textContent = '';
+    $('rvSend').style.display = (tg.token && tg.chat) ? '' : 'none';   // 텔레그램 미설정이면 보내기 버튼 숨김
     $('rvBox').classList.add('open');
     rvEnsure(err => {
       if (err) { $('rvLink').textContent = err; return; }
       $('rvLink').textContent = rvLink();
+      rvDrawQr(rvLink());
       $('rvPinTxt').textContent = rvLocked
         ? '⚠️ 비밀번호 오입력이 많아 이 링크는 잠겼습니다. 감시를 다시 시작하면 새 링크가 만들어집니다.'
         : '보안 키가 링크에 들어 있습니다. 링크를 아는 사람은 영상을 볼 수 있으니 본인만 보관하세요. (동시 시청 최대 ' + RV_MAX_VIEWERS + '명)';
