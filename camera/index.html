@@ -2524,6 +2524,7 @@ function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=
 async function start(){
   if(cam.value==='__ip__'){ipOpen('');return}
   if(cam.value.startsWith('ip:')){const c=ipCams.find(x=>'ip:'+x.id===cam.value);if(c){await listCams().catch(()=>{});cam.value='ip:'+c.id;return startIp(c)}cam.value=''}
+  $('mirror').checked=store.get('mirror')!=='0';applyView();   // PC 카메라는 저장된 반전 설정
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     showMsg('이 브라우저는 카메라를 지원하지 않습니다. 최신 Chrome / Edge / Firefox를 사용해 주세요.');return}
   stopStream();
@@ -2621,7 +2622,7 @@ function fullscreen(){const s=$('stage');document.fullscreenElement?document.exi
 $('startBtn').onclick=start;
 cam.onchange=()=>{if(cam.value!=='__ip__')store.set('cam',cam.value);start()};
 res.onchange=()=>{store.set('res',res.value);if(stream)start()};
-$('mirror').onchange=()=>{store.set('mirror',$('mirror').checked?'1':'0');applyView()};
+$('mirror').onchange=()=>{if(!cam.value.startsWith('ip:'))store.set('mirror',$('mirror').checked?'1':'0');applyView()};
 $('fill').onchange=()=>{store.set('fill',$('fill').checked?'1':'0');applyView()};
 $('playBtn').onclick=()=>{if(!stream)return start();if(v.paused){v.play();$('playBtn').textContent='일시정지';status.textContent='재생 중'}else{v.pause();$('playBtn').textContent='재생';status.textContent='일시정지'}};
 $('stopBtn').onclick=()=>{if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}finishRec()}stopStream();if(typeof rvRestream==='function')rvRestream();status.textContent='꺼짐';info.textContent='-';showMsg('카메라가 꺼져 있습니다.');$('startBtn').textContent='카메라 켜기'};
@@ -2746,6 +2747,7 @@ function ipMakeSrc(type,url,cors){
 }
 async function startIp(c){
   stopStream();
+  $('mirror').checked=false;applyView();   // IP 카메라는 거울 모드 끔 (글자가 뒤집히지 않게)
   const url=ipBuildUrl(c),type=ipType(c,url);
   status.textContent='IP 카메라 연결 중… '+(c.name||'');
   showMsg('IP 카메라에 연결하는 중입니다…\n'+url);
