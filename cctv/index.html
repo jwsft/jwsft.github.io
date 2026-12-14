@@ -222,6 +222,10 @@
   <div class="consent-inner">
     <h2>⚖ 사용 전 안내 및 동의</h2>
     <div class="consent-body" id="consentText"></div>
+    <div id="consentMobile" style="display:none">
+      <h3 style="font-size:16px;color:#ffd54a;margin:14px 0 6px">📱 스마트폰에서 사용할 때 주의사항</h3>
+      <div class="consent-body" id="consentMobileText"></div>
+    </div>
     <div class="row2">
       <button class="btn btn-start" id="consentYes">동의하고 시작</button>
       <button class="btn btn-gray" id="consentNo">동의 안 함</button>
@@ -309,12 +313,19 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 33;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 34;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
     "촬영·녹화 및 개인정보·초상권 등 관련 법규의 준수 책임은 전적으로 사용자에게 있습니다.\n\n" +
     "홈페이지: https://jwsft.github.io/";
+  const MOBILE_NOTE =
+    "• 가로 화면·전체화면으로 실행됩니다.\n" +
+    "• 화면을 켜 둔 채 사용하세요. 화면이 꺼지거나 전화·알림·다른 앱으로 넘어가면 감시가 멈춥니다. (돌아오면 자동으로 다시 연결됩니다.)\n" +
+    "• 충전기를 꽂아 두세요.\n" +
+    "• 방해 금지 모드를 켜서 전화·알림이 화면을 덮지 않게 하세요.\n" +
+    "• 사이렌이 잘 울리도록 음량을 미리 올려 두세요.\n" +
+    "• 페이스북·카카오톡 등 앱 안에서 열면 '크롬으로 열기'로 열어야 카메라가 켜집니다.";
   // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
   let armSeconds = 10, sirenSeconds = 5;
   try {
@@ -380,6 +391,8 @@
   // ---------- 시작 ----------
   $('btnStart').addEventListener('click', () => {
     $('consentText').textContent = LEGAL_TEXT;
+    if (IS_MOBILE) { $('consentMobileText').textContent = MOBILE_NOTE; $('consentMobile').style.display = 'block'; }
+    else $('consentMobile').style.display = 'none';
     $('consentBox').classList.add('open');
   });
   $('consentNo').addEventListener('click', () => $('consentBox').classList.remove('open'));   // 동의 안 함: 처음으로
