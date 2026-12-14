@@ -25,13 +25,40 @@
 <div id="bar"><span id="live"></span><a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></div>
 <div id="msg">중계 서버 연결 중…</div>
 <div id="diag" style="position:fixed;left:0;right:0;bottom:8px;z-index:3;text-align:center;font-size:12px;color:#8a97a6"></div>
+<button id="logBtn" style="position:fixed;right:8px;bottom:6px;z-index:4;font-size:12px;background:#222;color:#ccc;border:1px solid #444;border-radius:6px;padding:4px 8px">기록 복사</button>
+<pre id="logTxt" style="display:none"></pre>
 
 <script src="peerjs.min.js"></script>
+<script>
+// 연결 기록 (문제 진단용)
+window.VLOG = [];
+function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VLOG.push(p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' ' + t); if (VLOG.length > 80) VLOG.shift(); }
+(() => {
+  const ty = c => ((c.match(/ typ (\w+)/) || [])[1] || '?') + (/\.local /.test(c) ? '(mDNS)' : '');
+  const AI = RTCPeerConnection.prototype.addIceCandidate;
+  RTCPeerConnection.prototype.addIceCandidate = function (c) { try { const t = c && (c.candidate || ''); if (t) vlog('  ← 카메라 PC 주소 받음: ' + ty(t)); } catch (e) {} return AI.apply(this, arguments); };
+  const SR = RTCPeerConnection.prototype.setRemoteDescription;
+  RTCPeerConnection.prototype.setRemoteDescription = function (d) { try { vlog('  ← 카메라 PC 응답 받음: ' + (d && d.type)); } catch (e) {} return SR.apply(this, arguments); };
+  const O = window.RTCPeerConnection;
+  window.RTCPeerConnection = function (...a) { const pc = new O(...a); const k = {};
+    pc.addEventListener('icecandidate', e => { if (!e.candidate) { vlog('내 주소 수집 끝: ' + (Object.entries(k).map(([x, n]) => x + ' ' + n).join(', ') || '❌ 0개')); return; } const t = ty(e.candidate.candidate || ''); k[t] = (k[t] || 0) + 1; });
+    pc.addEventListener('iceconnectionstatechange', () => vlog('연결 상태: ' + pc.iceConnectionState));
+    pc.addEventListener('signalingstatechange', () => vlog('신호: ' + pc.signalingState));
+    return pc; };
+  window.RTCPeerConnection.prototype = O.prototype;
+  Object.setPrototypeOf(window.RTCPeerConnection, O);
+  document.getElementById('logBtn').onclick = async () => {
+    const t = '카메라 원격 보기(뷰어) 기록\n' + navigator.userAgent + '\n' + VLOG.join('\n');
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+    document.getElementById('logBtn').textContent = '복사됨';
+  };
+})();
+</script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
   const hostId = q.get('id'), pin = q.get('k') || '';
-  const msg = t => { document.getElementById('msg').textContent = t; };
+  const msg = t => { document.getElementById('msg').textContent = t; if (t) vlog('[' + t.split('\n')[0] + ']'); };
   const live = t => { document.getElementById('live').innerHTML = t; };
   let waitCam = false, pending = false, gotStream = false, conn = null, retry = 0, giveUp = false;   // giveUp: 비번 오류·잠김·인원 초과면 재시도 안 함
 
@@ -44,7 +71,7 @@
     { urls: 'stun:stun1.l.google.com:19302' }
   ] } });
 
-  const diag = t => { document.getElementById('diag').textContent = t; };
+  const diag = t => { document.getElementById('diag').textContent = t; vlog(t); };
   peer.on('open', () => { diag('① 중계 서버 연결됨'); connect(); });
 
   function connect() {

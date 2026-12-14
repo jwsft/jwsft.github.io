@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v10 - 정우소프트웨어</title>
+<title>카메라 플레이어 v11 - 정우소프트웨어</title>
 <style>
 :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +57,7 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v10</span></h1>
+  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v11</span></h1>
   <span class="hint">정우(情友)소프트웨어</span>
   <span class="st" id="status">대기 중</span>
 </header>
@@ -2871,6 +2871,8 @@ function rvWatchPc(pc,tag){   // 연결의 ICE 진행 상황을 기록
   pc.addEventListener('iceconnectionstatechange',()=>rvTrace(tag+' 연결 상태: '+pc.iceConnectionState));
   pc.addEventListener('signalingstatechange',()=>rvTrace(tag+' 신호: '+pc.signalingState));
 }
+// 뷰어에게서 받은 주소(후보) 기록
+try{const AI=RTCPeerConnection.prototype.addIceCandidate;if(!AI._w){const W=function(c){try{const t=c&&(c.candidate||'');if(t)rvTrace('  ← 뷰어 주소 받음: '+((t.match(/ typ (\w+)/)||[])[1]||'?')+(/\.local /.test(t)?'(mDNS)':''))}catch(e){}return AI.apply(this,arguments)};W._w=1;RTCPeerConnection.prototype.addIceCandidate=W}}catch(e){}
 function rvLog(t){rvTrace(t);const el=$('rvDiag');if(el)el.textContent=t;$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):('원격 보기: '+t)}
 function rvLink(){return VIEW_URL+'?id='+rvId+'&k='+rvPin}
 function rvCountUI(){$('rvCount').textContent=rvViewers.size?('👁 원격 시청 중: '+rvViewers.size+'명'):''}
