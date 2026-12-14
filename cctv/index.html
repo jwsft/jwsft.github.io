@@ -277,7 +277,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 24;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 25;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -363,15 +363,11 @@
       await audioCtx.resume();
     } catch (e) {}
 
-    // PC + 명령 수신 설정됨: 시작할 때 모니터 공유를 자동으로 요청 (첫 모니터는 이 클릭으로 바로 뜸)
+    // 텔레그램이 설정돼 있으면: PC는 첫 모니터 공유 자동(이 클릭으로 바로 뜸).
+    // (모니터를 여러 대 공유하려면 시작 전에 홈 화면에서 [🖥 모니터 공유 추가]를 눌러 두면 됩니다.)
     if (IS_PC && tg.token && tg.chat && tg.cmd && shareStreams.length === 0) {
       try { await addScreen(); } catch (e) {}
-      if (window.screen && screen.isExtended) {
-        $('homeMsg').textContent = '다른 모니터도 공유하려면 화면 오른쪽 아래 [🖥 모니터 추가]를 누르세요.';
-      }
     }
-    if (IS_PC) $('floatShare').style.display = 'block';   // 감시 중에도 모니터 추가 가능
-    if (typeof Peer !== 'undefined') $('floatView').style.display = 'block';   // 원격 보기 (PC·휴대폰)
 
     try {
       await openCamera();
@@ -383,6 +379,19 @@
 
     requestWakeLock();
     startWatchdog();
+
+    // 텔레그램 설정돼 있으면 원격 보기 링크를 자동 생성해 텔레그램으로 전송 (설정 없으면 skip)
+    if (tg.token && tg.chat && typeof Peer !== 'undefined') {
+      rvEnsure(async err => {
+        if (err || !rvId) return;
+        try {
+          const f = new FormData();
+          f.append('chat_id', tg.chat);
+          f.append('text', '📡 CCTV 원격 보기 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ')\n' + rvLink());
+          await tgCall('sendMessage', f);
+        } catch (e) {}
+      });
+    }
     show('monitor');
     $('recLabel').style.display = 'none';
     $('countdown').style.display = 'block';
