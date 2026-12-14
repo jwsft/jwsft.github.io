@@ -134,6 +134,18 @@
         <span id="camInfo" style="font-weight:700;color:#e8eef5">전면 카메라</span>
       </div>
     </div>
+    <div class="setting">
+      <div class="row">
+        <span>감시 시작 지연</span>
+        <select id="armSec" style="font-size:14px;padding:6px;border-radius:8px;"><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option><option value="180">180초</option><option value="300">300초</option></select>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="row">
+        <span>사이렌 지연</span>
+        <select id="sirenSec" style="font-size:14px;padding:6px;border-radius:8px;"><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option value="30">30초</option><option value="60">60초</option><option value="90">90초</option><option value="120">120초</option><option value="180">180초</option><option value="300">300초</option></select>
+      </div>
+    </div>
     <button class="btn btn-start" id="btnStart">침입탐지 시작</button>
     <button class="btn btn-tg" id="btnTg">✈ 텔레그램 설정</button>
     <button class="btn btn-gray" id="btnShare" style="display:none">🖥 모니터 공유 추가 (텔레그램 전송용)</button>
@@ -277,7 +289,15 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 26;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 27;   // 소스 수정 때마다 1씩 증가
+  // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
+  let armSeconds = 10, sirenSeconds = 5;
+  try {
+    const d = JSON.parse(localStorage.getItem('cctv_delay_v1') || '{}');
+    if (d.arm) armSeconds = d.arm;
+    if (d.siren) sirenSeconds = d.siren;
+  } catch (e) {}
+  function saveDelays() { try { localStorage.setItem('cctv_delay_v1', JSON.stringify({ arm: armSeconds, siren: sirenSeconds })); } catch (e) {} }
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -406,10 +426,10 @@
     show('monitor');
     $('recLabel').style.display = 'none';
     $('countdown').style.display = 'block';
-    $('monMsg').textContent = '10초 후 감시를 시작합니다. 자리를 비워 주세요.';
+    $('monMsg').textContent = armSeconds + '초 후 감시를 시작합니다. 자리를 비워 주세요.';
     state = 'arming';
 
-    let remain = 10;
+    let remain = armSeconds;
     $('countdown').textContent = remain;
     const t = setInterval(() => {
       remain--;
@@ -483,8 +503,8 @@
     $('snaps').innerHTML = '';
     show('alarm');
     startRecording();   // 감지 순간부터 녹화
-    // 사이렌은 감지 5초 후부터 울림
-    let left = 5;
+    // 사이렌은 감지 N초 후부터 울림
+    let left = sirenSeconds;
     $('sirenMsg').textContent = '사이렌 ' + left + '초 후 발령';
     sirenTimer = setInterval(() => {
       left--;
@@ -881,6 +901,10 @@
   const IS_PC = !IS_MOBILE;
   if (IS_PC) $('btnShare').style.display = 'block';
   $('verBadge').textContent = 'v' + APP_VERSION;
+  $('armSec').value = String(armSeconds);
+  $('sirenSec').value = String(sirenSeconds);
+  $('armSec').addEventListener('change', e => { armSeconds = parseInt(e.target.value, 10) || 10; saveDelays(); });
+  $('sirenSec').addEventListener('change', e => { sirenSeconds = parseInt(e.target.value, 10) || 5; saveDelays(); });
   document.querySelectorAll('.home-link').forEach(a => a.textContent = '정우소프트웨어 · v' + APP_VERSION);
 
   // ---- 모니터 공유 추가 (사용자 클릭 필요) ----
