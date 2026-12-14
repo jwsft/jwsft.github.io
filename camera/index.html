@@ -3,63 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v12 - 정우소프트웨어</title>
+<title>카메라 플레이어 v13 - 정우소프트웨어</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--ink:#e8ecf2;--dim:#8a94a3;--acc:#2f81f7;--rec:#e5484d}
+/* ===== 카메라 플레이어 v13 디자인: 그래파이트 + 화이트, 카메라 앱 스타일 ===== */
+:root{--bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#20242c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--acc:#5aa9ff;--rec:#ff4b4b;--ok:#3ddc97;--r:16px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:17px;margin:0;font-weight:700}
-header .st{color:var(--dim);font-size:13px;margin-left:auto}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:0}
-#stage{position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000}
-video.mirror{transform:scaleX(-1)}
-video.fill{object-fit:cover}
-#ipView{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000}
-#ipView.mirror{transform:scaleX(-1)}#ipView.fill{object-fit:cover}
-#msg div:first-child{white-space:pre-line}
-#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:var(--dim)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 헤더 */
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;height:56px;flex:none}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#2a2f38,#15181d);border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+.logo i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);box-shadow:inset 0 0 0 2.5px #15181d,inset 0 0 0 6px var(--acc)}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#ver{font-size:11px;font-weight:600;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:1px 8px}
+.brand{font-size:12px;color:var(--dim);white-space:nowrap}
+.st{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:5px 12px;max-width:52%;overflow:hidden}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
+.st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 본문 */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:0 14px 14px;min-height:0}
+#stage{position:relative;background:#000;border-radius:var(--r);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+video,#ipView{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000}
+video.mirror,#ipView.mirror{transform:scaleX(-1)}
+video.fill,#ipView.fill{object-fit:cover}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:var(--dim);background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}
+#msg div:first-child{white-space:pre-line;font-size:15px;color:#c9ced8}
 #msg.hide{display:none}
-#osd{position:absolute;top:12px;left:12px;display:flex;gap:8px;font-size:13px}
-#osd span{background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}
-#recBadge{display:none;color:#fff;background:var(--rec)!important}
-#recBadge.on{display:inline}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
-aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
-select,button{font:inherit;color:var(--ink);background:#20262f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
-button{cursor:pointer;position:relative;z-index:1}
-button:hover{border-color:var(--acc)}
-button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-button.rec.on{background:var(--rec);border-color:var(--rec);color:#fff}
+#startBtn{width:auto;padding:12px 28px;border-radius:30px;font-weight:700}
+#osd{position:absolute;top:12px;left:12px;display:flex;gap:8px;font-size:12px;font-weight:600;z-index:2}
+#osd span{background:rgba(10,11,14,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line2);padding:4px 10px;border-radius:20px}
+#recBadge{display:none;color:#fff;background:rgba(255,75,75,.9)!important;border-color:transparent!important}
+#recBadge.on{display:inline;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.55}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+/* 오른쪽 패널 */
+aside{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding-bottom:4px;scrollbar-width:thin}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.02em}
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+select,button,input{font:inherit;color:var(--ink)}
+select{width:100%;min-height:42px;background:var(--s2);border:1px solid var(--line2);border-radius:11px;padding:8px 34px 8px 12px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+button{width:100%;min-height:42px;background:var(--s2);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:14px;transition:background .15s,border-color .15s,transform .1s;position:relative;z-index:1}
+button:hover{background:var(--s3);border-color:rgba(255,255,255,.2)}
+button:active{transform:scale(.98)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+button.pri:hover{background:#fff}
+.ghost{background:transparent}
 .row{display:flex;gap:8px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
-#shots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#shots a{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-#shots img{display:block;width:100%}
+/* 촬영 도크 */
+.dock{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:4px;padding:14px 10px 12px}
+.dock button{width:auto;min-height:0;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:500;color:var(--dim);flex:1}
+.dock button:hover{background:none;color:var(--ink)}
+.dock button::before{content:"";display:block;border-radius:50%;transition:transform .12s,background .15s}
+.dock button:active::before{transform:scale(.92)}
+.ic::before{width:44px;height:44px;background:var(--s3) center/20px 20px no-repeat;border:1px solid var(--line2)}
+#stopBtn::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef0f4' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v8'/%3E%3Cpath d='M6.3 7.3a8 8 0 1 0 11.4 0'/%3E%3C/svg%3E")}
+#playBtn::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eef0f4'%3E%3Crect x='6' y='5' width='4' height='14' rx='1.2'/%3E%3Crect x='14' y='5' width='4' height='14' rx='1.2'/%3E%3C/svg%3E")}
+#playBtn.paused::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eef0f4'%3E%3Cpath d='M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z'/%3E%3C/svg%3E")}
+#fsBtn::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef0f4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+#shotBtn{flex:1.3}
+#shotBtn::before{width:58px;height:58px;background:#fff;box-shadow:0 0 0 3px var(--s1),0 0 0 6px rgba(255,255,255,.9);margin-top:6px}
+#shotBtn:hover::before{background:#e9ecf1}
+#recBtn::before{width:48px;height:48px;border:3px solid rgba(255,255,255,.88);background:radial-gradient(circle,var(--rec) 0 47%,transparent 49%)}
+#recBtn.on{color:var(--rec)}
+#recBtn.on::before{border-color:var(--rec);background:radial-gradient(circle,var(--rec) 0 30%,transparent 32%);border-radius:50%;animation:recp 1.4s infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px rgba(255,75,75,.18)}}
+/* 스위치 */
+.chk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink);margin:0;padding:6px 0;cursor:pointer}
+.chk input{order:2;-webkit-appearance:none;appearance:none;width:42px;height:24px;border-radius:20px;background:var(--s3);border:1px solid var(--line2);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.chk input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#c9ced8;transition:transform .2s,background .2s}
+.chk input:checked{background:var(--acc);border-color:var(--acc)}
+.chk input:checked::after{transform:translateX(18px);background:#fff}
+.sw{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:4px}
+/* 사진 */
+#shots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#shots:empty::before{content:"아직 찍은 사진이 없습니다";grid-column:1/-1;font-size:12.5px;color:var(--dim);padding:6px 0}
+#shots a{display:block;border-radius:9px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3}
+#shots img{display:block;width:100%;height:100%;object-fit:cover}
 .hint{font-size:12px;color:var(--dim)}
-kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.keys{font-size:11.5px;color:var(--dim);text-align:center;padding:2px 0 6px}
+kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding:0 5px;font:600 11px/1.6 inherit}
+@media (hover:none){.keys{display:none}}
+/* 팝업 창 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:520px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.mbox h2{margin:0;font-size:18px}
+.mbox{background:var(--s1);border:1px solid var(--line2);border-radius:20px;padding:20px;width:100%;max-width:520px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.mbox h2{margin:0 0 2px;font-size:18px;letter-spacing:-.02em}
 .mbox .row{flex-wrap:wrap}.mbox .row button{flex:1 1 110px}
-.mbox input[type=text],.mbox input[type=password]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f14;color:var(--ink)}
-#rvQr{align-self:center;background:#fff;padding:8px;border-radius:10px;display:none}
+.mbox input[type=text],.mbox input[type=password]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink)}
+#rvQr{align-self:center;background:#fff;padding:10px;border-radius:14px;display:none}
 #rvQr.show{display:block}#rvQr img{display:block;width:min(40vh,240px);image-rendering:pixelated}
-.lnk{font-size:12.5px;word-break:break-all;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px;user-select:all}
-.res{font-size:13px;color:#ffd54a;min-height:18px}
-@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(240px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lnk{font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 11px;user-select:all;color:#c9ced8}
+.res{font-size:13px;color:#ffd166;min-height:18px}
+/* 휴대폰 세로: 화면 위, 조작부 아래로 스크롤 */
+@media (max-width:760px) and (orientation:portrait){
+  body{height:auto;min-height:100dvh}
+  header{height:50px;padding:8px 14px}.brand{display:none}.st{max-width:58%}
+  main{grid-template-columns:1fr;padding:0 10px 14px;gap:10px}
+  #stage{aspect-ratio:3/4;max-height:62dvh}
+  aside{overflow:visible}
+  .dock{position:sticky;bottom:8px;z-index:5;background:rgba(17,19,24,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  #shots{grid-template-columns:repeat(4,1fr)}
+}
+/* 휴대폰 가로: PC처럼 오른쪽에 버튼 (화면 높이가 낮을 때) */
+@media (orientation:landscape) and (max-height:560px){
+  header{display:none}
+  main{grid-template-columns:minmax(0,1fr) minmax(240px,34vw);padding:8px;gap:8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  aside{gap:8px}
+  .card{padding:10px;gap:8px;border-radius:14px}
+  .dock{padding:10px 6px 8px;position:sticky;top:0;z-index:5}
+  .ic::before{width:38px;height:38px;background-size:18px 18px}
+  #shotBtn::before{width:48px;height:48px;margin-top:4px}
+  #recBtn::before{width:40px;height:40px}
+  .dock button{font-size:10.5px;gap:5px}
+  #mobSt{display:flex}
+}
+#mobSt{display:none;font-size:11.5px;color:var(--dim);justify-content:space-between;gap:8px;padding:0 4px}
 </style>
 </head>
 <body>
 <header>
-  <h1>카메라 플레이어 <span id="ver" style="font-size:13px;font-weight:500;color:var(--dim)">v12</span></h1>
-  <span class="hint">정우(情友)소프트웨어</span>
-  <span class="st" id="status">대기 중</span>
+  <div class="logo"><i></i></div>
+  <h1>카메라 플레이어 <span id="ver">v13</span></h1>
+  <span class="brand">정우(情友)소프트웨어</span>
+  <div class="st"><span id="status">대기 중</span></div>
 </header>
 <main>
   <div id="stage">
@@ -67,53 +137,55 @@ kbd{background:#20262f;border:1px solid var(--line);border-radius:4px;padding:0 
     <div id="osd"><span id="info">-</span><span id="recBadge">● REC 00:00</span></div>
     <div id="msg">
       <div>PC에 연결된 기본 카메라를 재생합니다.</div>
-      <button class="pri" id="startBtn" style="width:auto;padding:10px 22px">카메라 켜기</button>
+      <button class="pri" id="startBtn">카메라 켜기</button>
       <div class="hint">브라우저가 카메라 권한을 물으면 "허용"을 눌러 주세요.</div>
     </div>
     <div id="flash"></div>
   </div>
   <aside>
-    <div>
-      <label for="cam">카메라</label>
-      <select id="cam"><option value="">시스템 기본 카메라</option></select>
-      <button id="ipBtn" style="margin-top:8px">🌐 IP 카메라 추가 / 편집</button>
+    <div class="card dock">
+      <button class="ic" id="stopBtn">끄기</button>
+      <button class="ic" id="playBtn">일시정지</button>
+      <button id="shotBtn">사진 찍기</button>
+      <button class="rec" id="recBtn">녹화 시작</button>
+      <button class="ic" id="fsBtn">전체 화면</button>
     </div>
-    <div>
-      <label for="res">해상도</label>
-      <select id="res">
-        <option value="auto">자동 (기본)</option>
-        <option value="640x480">640 × 480</option>
-        <option value="1280x720">1280 × 720 (HD)</option>
-        <option value="1920x1080">1920 × 1080 (FHD)</option>
-        <option value="3840x2160">3840 × 2160 (4K)</option>
-      </select>
+    <div id="mobSt"><span>카메라 플레이어 <b id="verM"></b></span><span id="statusM"></span></div>
+    <div class="card">
+      <h3>카메라</h3>
+      <select id="cam" aria-label="카메라"><option value="">시스템 기본 카메라</option></select>
+      <button class="ghost" id="ipBtn">🌐 IP 카메라 추가 / 편집</button>
+      <div>
+        <label for="res">해상도</label>
+        <select id="res">
+          <option value="auto">자동 (기본)</option>
+          <option value="640x480">640 × 480</option>
+          <option value="1280x720">1280 × 720 (HD)</option>
+          <option value="1920x1080">1920 × 1080 (FHD)</option>
+          <option value="3840x2160">3840 × 2160 (4K)</option>
+        </select>
+      </div>
+      <div class="sw">
+        <label class="chk"><input type="checkbox" id="mirror" checked> 좌우 반전 (거울 모드)</label>
+        <label class="chk"><input type="checkbox" id="fill"> 화면 꽉 채우기</label>
+        <label class="chk"><input type="checkbox" id="audio"> 녹화 시 마이크 소리 포함</label>
+      </div>
     </div>
-    <div>
-      <label class="chk"><input type="checkbox" id="mirror" checked> 좌우 반전 (거울 모드)</label>
-      <label class="chk"><input type="checkbox" id="fill"> 화면 꽉 채우기</label>
-      <label class="chk"><input type="checkbox" id="audio"> 녹화 시 마이크 소리 포함</label>
-    </div>
-    <div class="row">
-      <button id="playBtn">일시정지</button>
-      <button id="stopBtn">끄기</button>
-    </div>
-    <button class="pri" id="shotBtn">사진 찍기</button>
-    <button class="rec" id="recBtn">녹화 시작</button>
-    <button id="fsBtn">전체 화면</button>
-    <div class="box">
-      <label>원격 보기 (스마트폰·다른 PC)</label>
+    <div class="card box">
+      <h3>원격 보기 · 스마트폰 / 다른 PC</h3>
       <button class="pri" id="rvBtn">📡 원격 보기 링크 / QR</button>
-      <button id="tgBtn" style="margin-top:8px">✈ 텔레그램 설정</button>
-      <div class="hint" id="tgState" style="margin-top:6px"></div>
+      <button class="ghost" id="tgBtn">✈ 텔레그램 설정</button>
+      <div class="hint" id="tgState"></div>
       <div class="hint" id="rvCount"></div>
     </div>
-    <div>
-      <label>찍은 사진 (클릭하면 저장)</label>
+    <div class="card">
+      <h3>찍은 사진 · 누르면 저장</h3>
       <div id="shots"></div>
     </div>
-    <div class="hint">단축키: <kbd>Space</kbd> 사진 · <kbd>R</kbd> 녹화 · <kbd>F</kbd> 전체 화면 · <kbd>M</kbd> 반전</div>
+    <div class="keys"><kbd>Space</kbd> 사진 · <kbd>R</kbd> 녹화 · <kbd>F</kbd> 전체 화면 · <kbd>M</kbd> 반전</div>
   </aside>
 </main>
+
 <div class="modal" id="rvBox">
   <div class="mbox">
     <h2>📡 원격 실시간 보기</h2>
@@ -2545,7 +2617,7 @@ async function start(){
     const t=stream.getVideoTracks()[0],s=t.getSettings();
     if(!cam.value&&s.deviceId){/* 기본 카메라 유지 */}
     status.textContent='재생 중 · '+(t.label||'카메라');
-    $('playBtn').textContent='일시정지';
+    $('playBtn').textContent='일시정지';$('playBtn').classList.remove('paused');
     v.onloadedmetadata=updInfo;setTimeout(updInfo,300);
     t.onended=()=>{status.textContent='카메라 연결이 끊어졌습니다';showMsg('카메라 연결이 끊어졌습니다.')};
   }catch(e){
@@ -2628,7 +2700,7 @@ cam.onchange=()=>{if(cam.value!=='__ip__')store.set('cam',cam.value);start()};
 res.onchange=()=>{store.set('res',res.value);if(stream)start()};
 $('mirror').onchange=()=>{if(!cam.value.startsWith('ip:'))store.set('mirror',$('mirror').checked?'1':'0');applyView()};
 $('fill').onchange=()=>{store.set('fill',$('fill').checked?'1':'0');applyView()};
-$('playBtn').onclick=()=>{if(!stream)return start();if(v.paused){v.play();$('playBtn').textContent='일시정지';status.textContent='재생 중'}else{v.pause();$('playBtn').textContent='재생';status.textContent='일시정지'}};
+$('playBtn').onclick=()=>{if(!stream)return start();if(v.paused){v.play();$('playBtn').textContent='일시정지';$('playBtn').classList.remove('paused');status.textContent='재생 중'}else{v.pause();$('playBtn').textContent='재생';$('playBtn').classList.add('paused');status.textContent='일시정지'}};
 $('stopBtn').onclick=()=>{if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}finishRec()}stopStream();if(typeof rvRestream==='function')rvRestream();status.textContent='꺼짐';info.textContent='-';showMsg('카메라가 꺼져 있습니다.');$('startBtn').textContent='카메라 켜기'};
 $('shotBtn').onclick=snapshot;$('recBtn').onclick=toggleRec;$('fsBtn').onclick=fullscreen;
 v.ondblclick=fullscreen;
@@ -2808,7 +2880,7 @@ async function startIp(c){
   stream=cv.captureStream(fps);
   v.srcObject=stream;await v.play().catch(()=>{});
   if(typeof rvRestream==='function')rvRestream();
-  status.textContent='재생 중 · 🌐 '+(c.name||'IP 카메라');$('playBtn').textContent='일시정지';
+  status.textContent='재생 중 · 🌐 '+(c.name||'IP 카메라');$('playBtn').textContent='일시정지';$('playBtn').classList.remove('paused');
   setTimeout(()=>{info.textContent=v.videoWidth?(v.videoWidth+'×'+v.videoHeight+' · IP '+fps+'fps'):'-'},500);
 }
 
@@ -2973,6 +3045,9 @@ $('rvSend').onclick=async()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('rvBox').classList.remove('open');$('tgModal').classList.remove('open');$('ipModal').classList.remove('open')}});
 tgShowState();
 
+// 휴대폰 가로 화면용 상태 표시 (헤더가 숨겨질 때)
+$('verM').textContent=$('ver').textContent;
+new MutationObserver(()=>{$('statusM').textContent=status.textContent}).observe(status,{childList:true,characterData:true,subtree:true});$('statusM').textContent=status.textContent;
 // 시작 시 자동 실행
 if((store.get('cam')||'').startsWith('ip:')){listCams().catch(()=>{}).then(()=>{cam.value=store.get('cam');if(cam.value)start()})}
 else if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')start();else listCams().catch(()=>{})}).catch(()=>listCams().catch(()=>{}))}
