@@ -243,6 +243,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const APP_VERSION = 20;   // 소스 수정 때마다 1씩 증가
 
   // ---------- 기기 판별: 모바일 / PC ----------
   const IS_MOBILE = (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean')
@@ -254,6 +255,8 @@
   $('btnStart').closest('.screen').querySelector('.sub').innerHTML = IS_MOBILE
     ? '휴대폰을 가로로 고정한 뒤 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.'
     : 'PC 카메라가 방을 향하게 둔 뒤 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.';
+  $('btnStart').closest('.screen').querySelector('.sub').innerHTML +=
+    '<br><span style="color:#5a6676">앱 버전 v' + APP_VERSION + '</span>';
 
   function cameraConstraints() {
     return IS_MOBILE
@@ -796,7 +799,7 @@
     try {
       const f = new FormData();
       f.append('chat_id', chat);
-      f.append('text', '✅ CCTV 침입탐지 테스트 메시지 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ')\n' + new Date().toLocaleString('ko-KR'));
+      f.append('text', '✅ CCTV 침입탐지 테스트 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ') · 앱 버전 v' + APP_VERSION + '\n' + new Date().toLocaleString('ko-KR'));
       await tgCall('sendMessage', f, token);
       $('tgResult').textContent = '성공! 텔레그램을 확인하세요. [저장]을 눌러야 적용됩니다.';
     } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
@@ -901,7 +904,7 @@
 
   function statusText() {
     const map = { idle: '대기', arming: '감시 준비(카운트다운)', watching: '감시 중', alarm: '🚨 침입 경보 중' };
-    return ['📊 상태: ' + (map[state] || state),
+    return ['📊 상태: ' + (map[state] || state) + ' · 앱 버전 v' + APP_VERSION,
       '침입탐지: ' + (detectEnabled ? '켜짐' : '꺼짐'),
       '반복 전송(/go): ' + (goTimer ? goInterval + '초마다 켜짐' : '꺼짐'),
       '공유된 화면: ' + shareStreams.length + '개',
