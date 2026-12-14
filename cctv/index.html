@@ -286,6 +286,7 @@
 
   // ---------- 전체화면 + 세로 고정 ----------
   async function goFullscreenPortrait() {
+    if (!IS_MOBILE) return;   // PC는 전체화면 없이 일반 탭으로 실행
     const el = document.documentElement;
     try {
       if (!document.fullscreenElement) {
