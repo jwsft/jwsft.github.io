@@ -157,6 +157,7 @@
     <button class="btn btn-tg" id="btnTg">✈ 텔레그램 설정</button>
     <button class="btn btn-gray" id="btnShare" style="display:none">🖥 모니터 공유 추가 (텔레그램 전송용)</button>
     <div class="tg-state" id="tgState"></div>
+    <a class="btn btn-gray" id="btnGuide" href="guide.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📖 사용법 안내</a>
     <p class="msg" id="homeMsg"></p>
   </div>
 </section>
@@ -308,7 +309,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 32;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 33;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
