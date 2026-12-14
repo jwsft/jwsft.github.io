@@ -313,7 +313,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 35;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 36;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -936,7 +936,8 @@
       f.append('chat_id', chat);
       f.append('text', '✅ CCTV 침입탐지 테스트 (' + (IS_MOBILE ? '휴대폰' : 'PC') + ') · 앱 버전 v' + APP_VERSION + '\n' + new Date().toLocaleString('ko-KR'));
       await tgCall('sendMessage', f, token);
-      $('tgResult').textContent = '성공! 텔레그램을 확인하세요. [저장]을 눌러야 적용됩니다.';
+      $('tgOn').checked = true; $('tgCmd').checked = true;   // 테스트 성공 시 두 옵션 자동 켜기
+      $('tgResult').textContent = '성공! 텔레그램을 확인하세요. 두 옵션을 켰습니다. [저장]을 눌러야 적용됩니다.';
     } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
   });
 
