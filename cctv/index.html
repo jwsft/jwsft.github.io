@@ -181,19 +181,15 @@
     } catch (e) {}
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: $('facing').value }, width: { ideal: 1280 }, height: { ideal: 960 } },
-        audio: false
-      });
+      await openCamera();
     } catch (e) {
       $('homeMsg').textContent = '카메라를 열 수 없습니다: ' + (e.message || e.name) +
         ' (HTTPS 주소에서 열었는지, 카메라 권한을 허용했는지 확인하세요)';
       return;
     }
-    video.srcObject = stream;
-    await video.play().catch(() => {});
 
     requestWakeLock();
+    startWatchdog();
     show('monitor');
     $('recLabel').style.display = 'none';
     $('countdown').style.display = 'block';
@@ -231,6 +227,8 @@
   // ---------- 움직임 감지 (프레임 차분) ----------
   function detect() {
     if (state !== 'watching' || video.readyState < 2) return;
+    if (recovering) return;
+    if (Date.now() < graceUntil) { bg = null; hitCount = 0; return; }   // 재연결 직후엔 기준 화면만 다시 잡음
     wctx.drawImage(video, 0, 0, W, H);
     const d = wctx.getImageData(0, 0, W, H).data;
     const n = W * H;
@@ -354,8 +352,85 @@
     try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state !== 'idle') requestWakeLock();
+    if (document.visibilityState === 'visible' && state !== 'idle') recover('화면 복귀');
   });
+  window.addEventListener('focus', () => { if (state !== 'idle') recover('포커스 복귀'); });
+  window.addEventListener('pageshow', () => { if (state !== 'idle') recover('페이지 복귀'); });
+
+  // ---------- 카메라 열기 / 자동 복구 ----------
+  let recovering = false, graceUntil = 0, watchdog = null;
+  let lastTime = -1, stallCount = 0;
+
+  async function openCamera() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: $('facing').value }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    });
+    const track = stream.getVideoTracks()[0];
+    // 다른 앱/화면이 카메라를 가져가면 ended 또는 mute 발생 → 복구
+    track.addEventListener('ended', () => recover('카메라 끊김'));
+    track.addEventListener('mute', () => setTimeout(() => { if (track.muted) recover('카메라 일시정지'); }, 1500));
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    lastTime = -1; stallCount = 0;
+  }
+
+  function cameraBroken() {
+    if (!stream) return true;
+    const t = stream.getVideoTracks()[0];
+    return !t || t.readyState === 'ended' || t.muted || video.paused;
+  }
+
+  async function recover(reason) {
+    if (state === 'idle' || recovering) return;
+    if (document.visibilityState !== 'visible') return;   // 화면에 다시 보일 때 복구
+    recovering = true;
+    try {
+      requestWakeLock();
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      if (cameraBroken()) {
+        showNotice('카메라 재연결 중… (' + reason + ')');
+        try { await openCamera(); }
+        catch (e) {
+          showNotice('카메라 재연결 실패, 다시 시도합니다');
+          recovering = false;
+          setTimeout(() => recover('재시도'), 2000);
+          return;
+        }
+      } else if (video.paused) {
+        await video.play().catch(() => {});
+      }
+      graceUntil = Date.now() + 2500;   // 노출 안정화 시간 동안 오경보 방지
+      showNotice('');
+    } finally {
+      recovering = false;
+    }
+  }
+
+  // 1.5초마다 영상이 멈췄는지 검사
+  function startWatchdog() {
+    clearInterval(watchdog);
+    watchdog = setInterval(() => {
+      if (state === 'idle' || document.visibilityState !== 'visible') return;
+      if (cameraBroken()) { recover('영상 정지'); return; }
+      const t = video.currentTime;
+      if (t === lastTime) { if (++stallCount >= 2) { stallCount = 0; recover('영상 멈춤'); } }
+      else { stallCount = 0; lastTime = t; }
+    }, 1500);
+  }
+
+  function showNotice(txt) {
+    let n = $('notice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'notice';
+      n.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:50;background:rgba(0,0,0,.8);color:#ffd54a;padding:8px 16px;border-radius:10px;font-size:14px;font-weight:700;display:none';
+      document.body.appendChild(n);
+    }
+    n.textContent = txt;
+    n.style.display = txt ? 'block' : 'none';
+  }
 
   // ---------- 종료 ----------
   function stopAll() {
@@ -363,6 +438,8 @@
     timers.forEach(clearInterval); timers = [];
     clearInterval(snapTimer); snapTimer = null;
     clearInterval(sirenTimer); sirenTimer = null;
+    clearInterval(watchdog); watchdog = null;
+    showNotice('');
     stopSiren();
     if (navigator.vibrate) navigator.vibrate(0);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
