@@ -101,6 +101,13 @@
   .consent-inner .row2 .btn { font-size: 17px; padding: 14px; }
   #tgModal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 10px; }
   #tgModal.open { display: flex; }
+  #alertBox { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.72); }
+  #alertBox.show { display: flex; }
+  #alertBox .ab { background: #151c25; border: 2px solid #ff5252; border-radius: 16px; padding: 24px 22px; width: 100%; max-width: 520px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  #alertBox .ab-title { font-size: 24px; font-weight: 800; color: #ff8a80; margin-bottom: 14px; }
+  #alertBox .ab-text { font-size: 18px; line-height: 1.6; color: #e8eef5; white-space: pre-line; word-break: keep-all; }
+  #alertBox .ab-detail { font-size: 13px; color: #8a96a6; margin-top: 12px; word-break: break-all; }
+  #alertBox .ab-ok { margin-top: 20px; width: 100%; padding: 14px; font-size: 20px; font-weight: 800; border: 0; border-radius: 12px; background: #2979ff; color: #fff; cursor: pointer; }
   .tg-box { background: #151c25; border-radius: 14px; padding: 14px 16px; width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
   .tg-box h2 { font-size: 18px; }
   .tg-box .help { font-size: 12.5px; color: #8a97a6; line-height: 1.6; }
@@ -127,6 +134,14 @@
 </style>
 </head>
 <body>
+<div id="alertBox" role="alertdialog" aria-modal="true" aria-labelledby="abTitle">
+  <div class="ab">
+    <div class="ab-title" id="abTitle"></div>
+    <div class="ab-text" id="abText"></div>
+    <div class="ab-detail" id="abDetail"></div>
+    <button class="ab-ok" id="abOk">확인</button>
+  </div>
+</div>
 
 <!-- 1. 시작 화면 -->
 <section id="home" class="screen active">
@@ -320,7 +335,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 38;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 39;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
@@ -443,8 +458,13 @@
     try {
       await openCamera();
     } catch (e) {
-      $('homeMsg').textContent = '카메라를 열 수 없습니다: ' + (e.message || e.name) +
-        ' (HTTPS 주소에서 열었는지, 카메라 권한을 허용했는지 확인하세요)';
+      const n = e && e.name;
+      const why =
+        n === 'NotAllowedError' || n === 'SecurityError' ? '카메라 사용 권한이 거부되었습니다.\n주소창 왼쪽의 자물쇠(사이트 설정)에서 카메라를 [허용]으로 바꾼 뒤 다시 시도하세요.' :
+        n === 'NotFoundError' || n === 'OverconstrainedError' ? '연결된 카메라를 찾지 못했습니다.\n웹캠이 꽂혀 있는지 확인하세요.' :
+        n === 'NotReadableError' || n === 'AbortError' ? '다른 프로그램(줌, 카카오톡, 카메라 앱, 다른 브라우저 탭 등)이 카메라를 쓰고 있을 수 있습니다.\n그 프로그램을 닫은 뒤 다시 시도하세요.' :
+        'HTTPS 주소에서 열었는지, 카메라 권한을 허용했는지 확인하세요.';
+      showAlert('카메라를 열 수 없습니다', why, (e && (e.message || e.name)) || '');
       return;
     }
 
@@ -936,6 +956,14 @@
       $('tgResult').textContent = '찾았습니다: ' + (m.chat.first_name || m.chat.title || '') + ' (' + m.chat.id + ') — [저장]을 누르세요.';
     } catch (e) { $('tgResult').textContent = '실패: ' + e.message; }
   });
+  function showAlert(title, text, detail) {
+    $('abTitle').textContent = title;
+    $('abText').textContent = text;
+    $('abDetail').textContent = detail ? '(' + detail + ')' : '';
+    $('alertBox').classList.add('show');
+    $('abOk').focus();
+  }
+  $('abOk').addEventListener('click', () => $('alertBox').classList.remove('show'));
   $('tgTokenEye').addEventListener('click', () => {
     const inp = $('tgToken'), show = inp.type === 'password';
     inp.type = show ? 'text' : 'password';
