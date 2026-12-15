@@ -89,7 +89,18 @@
   #rotate { position: fixed; inset: 0; z-index: 99; background: #0b0f14; display: none;
             flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 700; text-align: center; }
   #rotate .ico { font-size: 56px; transform: rotate(90deg); }
-  @media (orientation: portrait) { body.mobile #rotate { display: flex; } }   /* PC에서는 안내 안 함 */
+  /* 세로 화면도 지원하므로 회전 안내는 띄우지 않음 */
+
+  /* 모바일 세로 화면: 위=카메라/내용, 아래=조작 패널 (별도 배치) */
+  @media (orientation: portrait) {
+    body.mobile .screen { flex-direction: column; justify-content: flex-start; gap: 10px; overflow-y: auto; }
+    body.mobile .main { width: 100%; }
+    body.mobile .side { width: 100%; justify-content: flex-start; overflow-y: visible; }
+    body.mobile #home .main { flex: 0 0 auto; padding: 4px 0 2px; }
+    body.mobile #monitor .main, body.mobile #alarm .main { flex: 1 1 auto; min-height: 46vh; }
+    body.mobile #alarm .side { flex: 0 0 auto; }
+    body.mobile .snap-row img { height: 48px; }
+  }
 
   /* 텔레그램 설정 창 */
   .btn-tg { background: #229ed9; font-size: 16px; padding: 12px 16px; }
@@ -380,20 +391,20 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 48;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 49;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
     "촬영·녹화 및 개인정보·초상권 등 관련 법규의 준수 책임은 전적으로 사용자에게 있습니다.\n\n" +
     "홈페이지: https://jwsft.github.io/";
   const MOBILE_NOTE =
-    "• 가로 화면으로 실행됩니다.\n" +
+    "• 가로·세로 화면 모두 사용할 수 있습니다.\n" +
     "• 화면을 켜 둔 채 사용하세요. 화면이 꺼지거나 전화·알림·다른 앱으로 넘어가면 감시가 멈춥니다. (돌아오면 자동으로 다시 연결됩니다.)\n" +
     "• 충전기를 꽂아 두세요.\n" +
     "• 방해 금지 모드를 켜서 전화·알림이 화면을 덮지 않게 하세요.\n" +
     "• 사이렌이 잘 울리도록 음량을 미리 올려 두세요.\n" +
     "• 페이스북·카카오톡 등 앱 안에서 열면 '크롬으로 열기'로 열어야 카메라가 켜집니다.";
-  const FS_NOTE = "📱 이 앱은 가로·전체 화면으로 실행됩니다. 전체 화면을 끝내려면 화면 상단에서 아래로 드래그한 뒤 '뒤로' 버튼을 누르세요.";
+  const FS_NOTE = "📱 이 앱은 전체 화면으로 실행되며 가로·세로 모두 쓸 수 있습니다. 전체 화면을 끝내려면 화면 상단에서 아래로 드래그한 뒤 '뒤로' 버튼을 누르세요.";
   // 지연 시간 (기본 시작 10초 / 사이렌 5초), 리스트 박스로 변경·저장
   let armSeconds = 10, sirenSeconds = 5;
   try {
@@ -410,7 +421,7 @@
        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));   // iPadOS
   document.body.classList.add(IS_MOBILE ? 'mobile' : 'pc');
   $('btnStart').closest('.screen').querySelector('.sub').innerHTML = IS_MOBILE
-    ? 'PC 카메라(웹캠) 또는 스마트폰 카메라가 출입문을 향하게 둔 뒤, 시작 버튼을 누르세요.<br>휴대폰은 가로로 고정해 주세요.<br>10초 후 감시가 시작됩니다.'
+    ? 'PC 카메라(웹캠) 또는 스마트폰 카메라가 출입문을 향하게 둔 뒤, 시작 버튼을 누르세요.<br>가로·세로 모두 쓸 수 있습니다.<br>10초 후 감시가 시작됩니다.'
     : 'PC 카메라(웹캠) 또는 스마트폰 카메라가 출입문을 향하게 둔 뒤, 시작 버튼을 누르세요.<br>10초 후 감시가 시작됩니다.';
   $('btnStart').closest('.screen').querySelector('.sub').innerHTML +=
     '<br><span style="color:#5a6676">앱 버전 v' + APP_VERSION + '</span>';
@@ -478,9 +489,7 @@
         else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
       }
     } catch (e) {}
-    try {
-      if (IS_MOBILE && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
-    } catch (e) {}
+    // 가로·세로 모두 사용 가능하도록 방향은 고정하지 않음
   }
   // 첫 터치 때도 전체화면 시도
   document.addEventListener('click', goFullscreenPortrait, { once: true });
