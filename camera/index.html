@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v15 - 정우소프트웨어</title>
+<title>카메라 플레이어 v16 - 정우소프트웨어</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* ===== 카메라 플레이어 v13 디자인: 그래파이트 + 화이트, 카메라 앱 스타일 ===== */
@@ -127,7 +127,7 @@ kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding
 <body>
 <header>
   <div class="logo"><i></i></div>
-  <h1>카메라 플레이어 <span id="ver">v15</span></h1>
+  <h1>카메라 플레이어 <span id="ver">v16</span></h1>
   <span class="brand">정우(情友)소프트웨어</span>
   <div class="st"><span id="status">대기 중</span></div>
 </header>
@@ -2828,7 +2828,7 @@ function ipStop(){
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('라이브러리를 불러오지 못했습니다'));document.head.appendChild(s)})}
 function ipMakeSrc(type,url,cors){
   return new Promise((ok,no)=>{
-    let el,done=false;const fin=(e)=>{if(done)return;done=true;clearInterval(chk);clearTimeout(to);e?no(e):ok(el)};
+    let el,done=false;const fin=(e)=>{if(done)return;done=true;clearInterval(chk);clearTimeout(to);if(e){try{if(el._hls)el._hls.destroy();el.removeAttribute('src');if(el.load)el.load();else el.src=''}catch(x){}no(e)}else ok(el)};
     if(type==='hls'||type==='video'){
       el=document.createElement('video');el.muted=true;el.playsInline=true;el.autoplay=true;if(cors)el.crossOrigin='anonymous';
       el.onerror=()=>fin(new Error('load'));
@@ -2859,7 +2859,17 @@ async function startIp(c){
   try{src=await ipMakeSrc(type,url,true)}   // 1차: CORS 허용 모드 (사진·녹화·원격 보기 모두 가능)
   catch(e){
     if(e.message!=='load'&&e.message!=='timeout'){status.textContent='오류';info.textContent='-';showMsg(e.message);return}
-    try{if(e.message==='timeout')throw e;src=await ipMakeSrc(type,url,false);viewOnly=true}   // 2차: 보기 전용 (응답 없음이면 생략)
+    try{   // 2차: 보기 전용. 한 곳만 받는 카메라(DroidCam 등)가 앞 연결을 놓을 때까지 잠깐 쉬었다가 최대 3번
+      if(e.message==='timeout')throw e;
+      let last;
+      for(let i=0;i<3&&!src;i++){
+        await new Promise(r=>setTimeout(r,i?2000:1200));
+        status.textContent='IP 카메라 다시 연결 중… ('+(i+2)+'/4)';
+        try{src=await ipMakeSrc(type,url,false)}catch(x){last=x;if(x.message==='timeout')break}
+      }
+      if(!src)throw last||e;
+      viewOnly=true;
+    }
     catch(e2){
       status.textContent='오류';info.textContent='-';
       let m='IP 카메라에 연결할 수 없습니다.\n'+url+'\n\n· IP 주소와 포트가 맞는지\n· 카메라(또는 휴대폰 앱)가 켜져 있고 같은 와이파이인지\n· PC 브라우저 주소창에 위 주소를 넣으면 영상이 보이는지 확인하세요.';
