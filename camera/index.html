@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>카메라 플레이어 v13 - 정우소프트웨어</title>
+<title>카메라 플레이어 v14 - 정우소프트웨어</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* ===== 카메라 플레이어 v13 디자인: 그래파이트 + 화이트, 카메라 앱 스타일 ===== */
@@ -127,7 +127,7 @@ kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding
 <body>
 <header>
   <div class="logo"><i></i></div>
-  <h1>카메라 플레이어 <span id="ver">v13</span></h1>
+  <h1>카메라 플레이어 <span id="ver">v14</span></h1>
   <span class="brand">정우(情友)소프트웨어</span>
   <div class="st"><span id="status">대기 중</span></div>
 </header>
@@ -154,7 +154,7 @@ kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding
     <div class="card">
       <h3>카메라</h3>
       <select id="cam" aria-label="카메라"><option value="">시스템 기본 카메라</option></select>
-      <button class="ghost" id="ipBtn">🌐 IP 카메라 추가 / 편집</button>
+      <button class="ghost" id="ipBtn">🌐 IP · 원격 카메라 추가 / 편집</button>
       <div>
         <label for="res">해상도</label>
         <select id="res">
@@ -209,13 +209,14 @@ kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding
 </div>
 <div class="modal" id="ipModal">
   <div class="mbox">
-    <h2>🌐 IP 카메라</h2>
+    <h2>🌐 IP · 원격 카메라</h2>
     <label for="ipSaved">저장된 IP 카메라</label>
     <select id="ipSaved"></select>
     <label for="ipName">이름</label>
     <input type="text" id="ipName" placeholder="예: 거실, 현관" autocomplete="off">
     <label for="ipKind">카메라 종류</label>
     <select id="ipKind">
+      <option value="peer">🖥 원격 C++ 카메라 (gsHomeManager 등 Windows 앱)</option>
       <option value="ipwebcam">IP Webcam 앱 (안드로이드 휴대폰을 카메라로)</option>
       <option value="go2rtc">RTSP 카메라 (go2rtc 변환 경유)</option>
       <option value="mjpeg">MJPEG 스트림 (경로 직접 입력)</option>
@@ -228,6 +229,8 @@ kbd{background:var(--s2);border:1px solid var(--line2);border-radius:5px;padding
       <div style="flex:1"><label for="ipPort">포트</label><input type="text" id="ipPort" placeholder="8080" autocomplete="off" inputmode="numeric"></div>
     </div>
     <div id="ipPathRow"><label for="ipPath" id="ipPathLbl">경로</label><input type="text" id="ipPath" autocomplete="off"></div>
+    <div id="ipPeerRow"><label for="ipRid">앱 ID (C++ 앱에 표시된 ID)</label><input type="text" id="ipRid" placeholder="예: gshm-ab12cd34ef56" autocomplete="off" spellcheck="false">
+      <label for="ipRk" style="margin-top:8px">보안 키</label><input type="password" id="ipRk" placeholder="C++ 앱에 표시된 16자리 키" autocomplete="off" spellcheck="false"></div>
     <div id="ipUrlRow"><label for="ipUrl">전체 주소</label><input type="text" id="ipUrl" placeholder="http://192.168.0.50:8080/video" autocomplete="off" inputmode="url"></div>
     <div class="lnk" id="ipFinal"></div>
     <div class="hint" id="ipHelp"></div>
@@ -2591,7 +2594,7 @@ async function listCams(){
   const cur=(cam.value&&cam.value!=='__ip__')?cam.value:(store.get('cam')||'');
   const opt=(val,txt)=>{const o=document.createElement('option');o.value=val;o.textContent=txt;return o.outerHTML};
   cam.innerHTML='<optgroup label="PC 카메라">'+opt('','시스템 기본 카메라')+devs.map((d,i)=>opt(d.deviceId,d.label||('카메라 '+(i+1)))).join('')+'</optgroup>'
-    +'<optgroup label="인터넷 IP 카메라">'+ipCams.map(c=>opt('ip:'+c.id,'🌐 '+(c.name||ipBuildUrl(c)))).join('')+opt('__ip__','＋ IP 카메라 추가…')+'</optgroup>';
+    +'<optgroup label="IP · 원격 카메라">'+ipCams.map(c=>opt('ip:'+c.id,(c.kind==='peer'?'🖥 ':'🌐 ')+(c.name||ipBuildUrl(c)))).join('')+opt('__ip__','＋ IP · 원격 카메라 추가…')+'</optgroup>';
   if([...cam.options].some(o=>o.value===cur))cam.value=cur;
 }
 
@@ -2730,12 +2733,14 @@ const IP_KINDS={
   mjpeg:{port:'80',path:'video.mjpg',type:'mjpeg',pathLbl:'경로 (카메라 설명서의 MJPEG 주소)',help:'카메라 제조사 설명서에서 MJPEG(HTTP) 주소를 찾아 경로를 넣으세요.'},
   jpeg:{port:'80',path:'snapshot.jpg',type:'jpeg',pathLbl:'경로 (정지 사진 주소)',help:'정지 사진(JPEG) 주소를 1초에 몇 번씩 새로 받아 영상처럼 보여 줍니다.'},
   hls:{port:'80',path:'stream.m3u8',type:'hls',pathLbl:'경로 (.m3u8)',help:'HLS(.m3u8) 주소를 넣으세요.'},
+  peer:{type:'peer',help:'Windows C++ 앱(gsHomeManager 등)이 인터넷으로 보내는 웹캠 영상을 받습니다. 앱의 [원격 송신]을 켜고, 앱에 표시된 ID와 보안 키를 넣으세요. 앱의 [주소 복사]로 받은 링크를 열면 자동으로 등록됩니다.'},
   url:{type:'auto',help:'http:// 로 시작하는 전체 주소를 넣으세요. .m3u8은 HLS, .mp4/.webm은 동영상, 나머지는 MJPEG/JPEG로 처리합니다.'}
 };
 let ipCams=[];
 try{ipCams=JSON.parse(store.get('ipcams')||'[]')}catch(e){ipCams=[]}
 const ipSave=()=>store.set('ipcams',JSON.stringify(ipCams));
 function ipBuildUrl(c){
+  if(c.kind==='peer')return c.rid?('peer:'+c.rid):'';
   if(c.kind==='url')return (c.url||'').trim();
   const k=IP_KINDS[c.kind];let host=(c.addr||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
   if(!host)return '';
@@ -2745,7 +2750,7 @@ function ipBuildUrl(c){
   return 'http://'+host+(port&&port!=='80'?':'+port:'')+'/'+path;
 }
 function ipType(c,url){
-  const t=IP_KINDS[c.kind].type;if(t!=='auto')return t;
+  const t=(IP_KINDS[c.kind]||IP_KINDS.url).type;if(t!=='auto')return t;
   if(/\.m3u8(\?|$)/i.test(url))return 'hls';if(/\.(mp4|webm)(\?|$)/i.test(url))return 'video';
   if(/\.(jpe?g|png)(\?|$)|snapshot|snap\.cgi|picture/i.test(url))return 'jpeg';return 'mjpeg';
 }
@@ -2753,23 +2758,23 @@ let ipEditId='';
 function ipFormFill(c){
   ipEditId=c?c.id:'';
   $('ipName').value=c?c.name:'';$('ipKind').value=c?c.kind:'ipwebcam';
-  $('ipAddr').value=c?c.addr||'':'';$('ipPort').value=c?c.port||'':'';$('ipPath').value=c?(c.path??''):'';$('ipUrl').value=c?c.url||'':'';
+  $('ipAddr').value=c?c.addr||'':'';$('ipPort').value=c?c.port||'':'';$('ipPath').value=c?(c.path??''):'';$('ipUrl').value=c?c.url||'':'';$('ipRid').value=c?c.rid||'':'';$('ipRk').value=c?c.rk||'':'';
   if(!c)$('ipPath').value=IP_KINDS.ipwebcam.path;
   $('ipDel').style.display=c?'':'none';ipFormUpd();
 }
-function ipFormRead(){return{id:ipEditId||('c'+Date.now().toString(36)),name:$('ipName').value.trim(),kind:$('ipKind').value,addr:$('ipAddr').value.trim(),port:$('ipPort').value.trim(),path:$('ipPath').value.trim(),url:$('ipUrl').value.trim()}}
+function ipFormRead(){return{id:ipEditId||('c'+Date.now().toString(36)),name:$('ipName').value.trim(),kind:$('ipKind').value,addr:$('ipAddr').value.trim(),port:$('ipPort').value.trim(),path:$('ipPath').value.trim(),url:$('ipUrl').value.trim(),rid:$('ipRid').value.trim(),rk:$('ipRk').value.trim()}}
 function ipFormUpd(){
-  const k=IP_KINDS[$('ipKind').value],isUrl=$('ipKind').value==='url';
-  $('ipHostRow').style.display=isUrl?'none':'';$('ipPathRow').style.display=isUrl?'none':'';$('ipUrlRow').style.display=isUrl?'':'none';
+  const k=IP_KINDS[$('ipKind').value],isUrl=$('ipKind').value==='url',isPeer=$('ipKind').value==='peer';
+  $('ipHostRow').style.display=(isUrl||isPeer)?'none':'';$('ipPathRow').style.display=(isUrl||isPeer)?'none':'';$('ipUrlRow').style.display=isUrl?'':'none';$('ipPeerRow').style.display=isPeer?'':'none';
   $('ipPort').placeholder=k.port||'';$('ipPathLbl').textContent=k.pathLbl||'경로';
-  const url=ipBuildUrl(ipFormRead());$('ipFinal').textContent=url?('주소: '+url):'IP 주소를 입력하세요';
+  const url=ipBuildUrl(ipFormRead());$('ipFinal').textContent=isPeer?($('ipRid').value.trim()?'앱 ID: '+$('ipRid').value.trim():'앱 ID와 보안 키를 입력하세요'):(url?('주소: '+url):'IP 주소를 입력하세요');
   let h=k.help;
   if(/^rtsp:/i.test($('ipUrl').value.trim())||/^rtsp:/i.test($('ipAddr').value.trim()))h='⚠️ 브라우저는 RTSP(rtsp://)를 직접 열 수 없습니다. 종류를 "RTSP 카메라 (go2rtc 변환 경유)"로 바꾸고 go2rtc를 이용하세요.';
   if(location.protocol==='https:'&&/^http:/i.test(url))h+='\n⚠️ 지금 홈페이지(https)에서 열려 있어 http 카메라가 막힐 수 있습니다. 안 되면 camera-player.html 파일을 PC에서 직접 열어 쓰세요.';
   $('ipHelp').textContent=h;$('ipHelp').style.whiteSpace='pre-line';
 }
 function ipFillSaved(sel){
-  $('ipSaved').innerHTML='<option value="">＋ 새 IP 카메라</option>'+ipCams.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name||ipBuildUrl(c);return o.outerHTML}).join('');
+  $('ipSaved').innerHTML='<option value="">＋ 새 카메라</option>'+ipCams.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name||ipBuildUrl(c);return o.outerHTML}).join('');
   $('ipSaved').value=sel||'';
 }
 function ipOpen(id){
@@ -2779,7 +2784,7 @@ function ipOpen(id){
 $('ipBtn').onclick=()=>ipOpen(cam.value.startsWith('ip:')?cam.value.slice(3):'');
 $('ipSaved').onchange=()=>ipFormFill(ipCams.find(c=>c.id===$('ipSaved').value));
 $('ipKind').onchange=()=>{const k=IP_KINDS[$('ipKind').value];if(k.path!==undefined)$('ipPath').value=k.path;$('ipPort').value='';ipFormUpd()};
-['ipAddr','ipPort','ipPath','ipUrl','ipName'].forEach(id=>$(id).addEventListener('input',ipFormUpd));
+['ipAddr','ipPort','ipPath','ipUrl','ipName','ipRid','ipRk'].forEach(id=>$(id).addEventListener('input',ipFormUpd));
 $('ipClose').onclick=()=>{$('ipModal').classList.remove('open');if(cam.value==='__ip__')cam.value=store.get('cam')||''};
 $('ipDel').onclick=()=>{
   if(!ipEditId)return;ipCams=ipCams.filter(c=>c.id!==ipEditId);ipSave();
@@ -2788,6 +2793,14 @@ $('ipDel').onclick=()=>{
 };
 $('ipGo').onclick=()=>{
   const c=ipFormRead(),url=ipBuildUrl(c);
+  if(c.kind==='peer'){
+    if(!c.rid||!c.rk){$('ipResult').textContent='앱 ID와 보안 키를 모두 입력하세요.';return}
+    if(!c.name)c.name='원격 C++ ('+c.rid+')';
+    const i=ipCams.findIndex(x=>x.id===c.id);if(i>=0)ipCams[i]=c;else ipCams.push(c);ipSave();
+    $('ipModal').classList.remove('open');
+    store.set('cam','ip:'+c.id);listCams().then(()=>{cam.value='ip:'+c.id;start()}).catch(()=>{cam.value='ip:'+c.id;start()});
+    return;
+  }
   if(!url){$('ipResult').textContent='IP 주소(또는 전체 주소)를 입력하세요.';return}
   if(/^rtsp:/i.test(url)){$('ipResult').textContent='RTSP 주소는 브라우저에서 직접 열 수 없습니다. go2rtc를 이용하세요.';return}
   if(!/^https?:\/\//i.test(url)){$('ipResult').textContent='주소는 http:// 또는 https:// 로 시작해야 합니다.';return}
@@ -2803,6 +2816,7 @@ $('ipGo').onclick=()=>{
 let ipRun=null;   // {cv,ctx,src,timer,hls,viewOnly}
 function ipStop(){
   if(!ipRun)return;
+  if(ipRun.peerCam){ipRun.stopRetry=true;try{ipRun.conn&&ipRun.conn.close()}catch(e){}try{ipRun.px&&ipRun.px.destroy()}catch(e){}if(ipRun.frame&&ipRun.frame.close)ipRun.frame.close()}
   stopEvery('ipdraw');stopEvery('ipsnap');
   if(ipRun.hls){try{ipRun.hls.destroy()}catch(e){}}
   if(ipRun.src){try{ipRun.src.removeAttribute('src');if(ipRun.src.load)ipRun.src.load()}catch(e){}if(ipRun.src.parentNode)ipRun.src.remove()}
@@ -2832,6 +2846,7 @@ function ipMakeSrc(type,url,cors){
   });
 }
 async function startIp(c){
+  if(c.kind==='peer')return startPeerCam(c);
   stopStream();
   $('mirror').checked=false;applyView();   // IP 카메라는 거울 모드 끔 (글자가 뒤집히지 않게)
   const url=ipBuildUrl(c),type=ipType(c,url);
@@ -2882,6 +2897,83 @@ async function startIp(c){
   if(typeof rvRestream==='function')rvRestream();
   status.textContent='재생 중 · 🌐 '+(c.name||'IP 카메라');$('playBtn').textContent='일시정지';$('playBtn').classList.remove('paused');
   setTimeout(()=>{info.textContent=v.videoWidth?(v.videoWidth+'×'+v.videoHeight+' · IP '+fps+'fps'):'-'},500);
+}
+
+// ================= 🖥 원격 C++ 카메라 (gsHomeManager 등 Windows 앱이 보내는 영상 받기) =================
+// 규약: PeerJS 중계 서버(0.peerjs.com)로 상대 ID에 DataChannel(serialization:raw) 연결
+//  → {"pin":키} 전송 → 앱이 {"type":"hello",...} 응답 → 이후 바이너리 메시지 하나 = JPEG 한 장
+//  오류: badpin / locked / busy / nocam
+function startPeerCam(c){
+  stopStream();
+  $('mirror').checked=false;applyView();
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  cv.width=640;cv.height=480;ctx.fillStyle='#000';ctx.fillRect(0,0,640,480);
+  const run=ipRun={cv,ctx,src:null,frame:null,peerCam:true,px:null,conn:null,stopRetry:false,hello:null,lastFrame:0,decoding:false,pending:false,frames:0};
+  const say=(t,big)=>{status.textContent=t;if(big)showMsg(t)};
+  say('🖥 원격 C++ 카메라 연결 중… '+(c.name||c.rid),true);
+  if(typeof Peer==='undefined'){say('원격 연결 라이브러리를 불러오지 못했습니다',true);return}
+  // 캔버스 → 일반 카메라와 같은 영상 스트림 (사진·녹화·원격 보기 그대로 동작)
+  every('ipdraw',66,()=>{
+    if(ipRun!==run)return;
+    const f=run.frame;if(f){try{ctx.drawImage(f,0,0,cv.width,cv.height)}catch(e){}}
+    if(run.hello&&run.lastFrame&&Date.now()-run.lastFrame>10000&&!run.stall){run.stall=true;status.textContent='⚠️ 영상이 멈췄습니다 (C++ 앱 확인) · 다시 연결 중';reconnect()}
+  });
+  stream=cv.captureStream(15);v.srcObject=stream;v.play().catch(()=>{});
+  if(typeof rvRestream==='function')rvRestream();
+
+  const P=run.px=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+  function retry(ms){if(ipRun!==run||run.stopRetry||run.pending)return;run.pending=true;setTimeout(()=>{run.pending=false;go()},ms||3000)}
+  function reconnect(){try{run.conn&&run.conn.close()}catch(e){}retry(1000)}
+  function go(){
+    if(ipRun!==run||run.stopRetry)return;
+    if(P.disconnected&&!P.destroyed){try{P.reconnect()}catch(e){}retry(2000);return}
+    const conn=run.conn=P.connect(c.rid,{serialization:'raw',reliable:true});
+    let opened=false;
+    const to=setTimeout(()=>{if(!opened&&conn===run.conn){say('C++ 앱이 응답하지 않습니다 · 다시 시도 중… (앱이 켜져 있고 [원격 송신]이 켜져 있는지 확인)',!run.hello);try{conn.close()}catch(e){}retry()}},15000);
+    conn.on('open',()=>{opened=true;clearTimeout(to);conn.send(JSON.stringify({pin:c.rk}));status.textContent='🖥 연결됨 · 확인 중…'});
+    conn.on('data',d=>{
+      if(conn!==run.conn)return;
+      if(typeof d==='string'){
+        let j;try{j=JSON.parse(d)}catch(e){return}
+        if(j.type==='hello'){run.hello=j;run.stall=false;say('재생 중 · 🖥 '+(j.name||c.name||'원격 C++ 카메라'));if(run.frames)$('msg').classList.add('hide');else showMsg('🖥 연결됨 · 영상 기다리는 중…')}
+        else if(j.type==='badpin'){run.stopRetry=true;say('보안 키가 틀렸습니다. C++ 앱에 표시된 주소(또는 키)를 다시 확인하세요.',true)}
+        else if(j.type==='locked'){run.stopRetry=true;say('키가 여러 번 틀려 잠겼습니다. C++ 앱에서 [키 새로 만들기] 후 새 주소로 연결하세요.',true)}
+        else if(j.type==='busy'){run.stopRetry=true;say('C++ 앱에 이미 보는 사람이 많습니다 (동시 시청 인원 초과).',true)}
+        else if(j.type==='nocam'){say('C++ 앱의 카메라가 꺼져 있습니다. 켜지면 자동으로 연결됩니다.',true);try{conn.close()}catch(e){}}
+        return;
+      }
+      // 바이너리 = JPEG 한 장. 디코딩이 밀리면 이번 장은 버림(지연 방지)
+      if(run.decoding)return;run.decoding=true;
+      createImageBitmap(new Blob([d],{type:'image/jpeg'})).then(bm=>{
+        run.decoding=false;
+        if(ipRun!==run){bm.close&&bm.close();return}
+        if(run.frame&&run.frame.close)run.frame.close();
+        run.frame=bm;run.lastFrame=Date.now();run.stall=false;
+        if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}
+        const w=bm.width,h=bm.height;if(!run.frames++)$('msg').classList.add('hide');if(run.frames%10===1)info.textContent=w+'×'+h+' · 🖥 '+((run.hello&&run.hello.fps)||'')+'fps'
+      }).catch(()=>{run.decoding=false});
+    });
+    conn.on('close',()=>{clearTimeout(to);if(conn!==run.conn||ipRun!==run||run.stopRetry)return;if(run.hello)status.textContent='🖥 연결이 끊겼습니다 · 다시 연결 중…';run.hello=null;retry()});
+    conn.on('error',()=>{});
+  }
+  P.on('open',go);
+  P.on('error',e=>{
+    if(ipRun!==run)return;
+    if(e.type==='peer-unavailable'){say('C++ 앱을 찾을 수 없습니다 · 다시 시도 중… (앱의 [원격 송신]이 켜져 있는지, ID가 맞는지 확인)',!run.frames);retry(4000)}
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){say('중계 서버 연결 오류 · 다시 시도 중… (인터넷 확인)',!run.frames);retry(5000)}
+    else if(e.type==='browser-incompatible'){run.stopRetry=true;say('이 브라우저는 원격 연결(WebRTC)을 지원하지 않습니다. Chrome·Edge·Firefox를 쓰세요.',true)}
+  });
+  P.on('disconnected',()=>{if(ipRun===run&&!run.stopRetry)setTimeout(()=>{try{!P.destroyed&&P.reconnect()}catch(e){}},2000)});
+}
+// 주소에 ?rid=ID&rk=키 가 있으면 바로 그 C++ 앱에 연결 (C++ 앱의 [주소 복사]로 받은 링크)
+function peerFromUrl(){
+  const q=new URLSearchParams(location.search),rid=(q.get('rid')||'').trim(),rk=(q.get('rk')||'').trim();
+  if(!rid||!rk)return false;
+  let c=ipCams.find(x=>x.kind==='peer'&&x.rid===rid);
+  if(c)c.rk=rk;else{c={id:'p'+Date.now().toString(36),name:'원격 C++ ('+rid+')',kind:'peer',rid,rk};ipCams.push(c)}
+  ipSave();store.set('cam','ip:'+c.id);
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}   // 주소창에서 키 지우기
+  return true;
 }
 
 // ================= 텔레그램 (CCTV와 같은 설정 공유) =================
@@ -3049,6 +3141,7 @@ tgShowState();
 $('verM').textContent=$('ver').textContent;
 new MutationObserver(()=>{$('statusM').textContent=status.textContent}).observe(status,{childList:true,characterData:true,subtree:true});$('statusM').textContent=status.textContent;
 // 시작 시 자동 실행
+peerFromUrl();
 if((store.get('cam')||'').startsWith('ip:')){listCams().catch(()=>{}).then(()=>{cam.value=store.get('cam');if(cam.value)start()})}
 else if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')start();else listCams().catch(()=>{})}).catch(()=>listCams().catch(()=>{}))}
 else listCams().catch(()=>{});
