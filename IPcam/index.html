@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v4 - 정우소프트웨어</title>
+<title>IP cam v5 - 정우소프트웨어</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#20242c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--ok:#3ddc97;--warn:#ffd166;--r:16px}
@@ -49,7 +49,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </head>
 <body>
 <header>
-  <h1>📡 IP cam <span id="ver">v4</span></h1>
+  <h1>📡 IP cam <span id="ver">v5</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -83,7 +83,7 @@ body.pc main{display:none}body.pc #pc{display:block}
     <div id="qr"></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">주소 복사</button><button id="shareBtn">공유하기</button></div>
-    <div class="hint">· 보는 쪽(PC·다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있고, 한 번에 1명만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 송출됩니다. 다른 앱으로 가거나 화면이 꺼지면 멈춥니다.</div>
+    <div class="hint">· 보는 쪽(PC·다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요. gsHomeDowoomi 의 IP cam 등록에 이 주소를 넣어도 됩니다.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있고, 한 번에 1명만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 송출됩니다. 다른 앱으로 가거나 화면이 꺼지면 멈춥니다.</div>
     <div class="row"><button id="flipBtn">카메라 전환</button><button id="telEdit">주소 변경</button></div>
     </div>
     <div id="res" class="res"></div>
@@ -173,8 +173,8 @@ async function startCam(){
   ui();
 }
 function restream(){   // 카메라가 바뀌면 시청자 연결을 끊음 → 뷰어가 자동 재접속해 새 영상을 받음
-  for(const c of viewers.values()){try{c.close()}catch(e){}}
-  viewers.clear();ui();
+  for(const [pid,c] of viewers){if(c.jpeg)continue;try{c.close()}catch(e){}viewers.delete(pid)}   // JPEG 시청자(PC 프로그램)는 화면에서 바로 읽으므로 그대로
+  ui();
 }
 
 // ---- 송출: 중계 서버(PeerJS)에 고정 ID로 접속하고 뷰어(camera/view.html)를 기다림
@@ -191,10 +191,12 @@ function startPeer(){
   p.on('open',()=>{if(p!==peer)return;ready=true;ui()});
   p.on('connection',conn=>{
     conn.on('data',d=>{
+      // PC 프로그램(gsHomeDowoomi 등)은 {"mode":"jpeg"} 를 보냄 → 영상 대신 JPEG 사진을 한 장씩 보냄
+      let wantJpeg=false;
+      try{const t=typeof d==='string'?d:(d instanceof ArrayBuffer?new TextDecoder().decode(d):'');wantJpeg=t.indexOf('"mode":"jpeg"')>=0}catch(e){}
+      if(wantJpeg){if(slotFree(conn))startJpeg(conn);return}
       if(!stream){try{conn.send('nocam')}catch(e){}return}
-      // 지금 보는 사람의 연결이 이미 끊긴 상태면 자리를 비움 (창을 그냥 닫은 경우)
-      for(const [pid,c] of viewers){const st=c.peerConnection&&c.peerConnection.iceConnectionState;if(pid!==conn.peer&&!['connected','completed','new','checking'].includes(st)){try{c.close()}catch(e){}viewers.delete(pid)}}
-      if(viewers.size>=MAX_VIEWERS&&!viewers.has(conn.peer)){try{conn.send('busy')}catch(e){}setTimeout(()=>conn.close(),600);return}
+      if(!slotFree(conn))return;
       try{
         const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
         const call=p.call(conn.peer,stream);viewers.set(conn.peer,call);ui();
@@ -215,6 +217,41 @@ function startPeer(){
     else if(['network','server-error','socket-error','socket-closed'].includes(t)){ready=false;ui('중계 서버 연결 오류 · 다시 시도 중… (인터넷 확인)');retryT=setTimeout(startPeer,5000)}
     else if(t==='browser-incompatible'){ui('이 브라우저는 실시간 영상 연결(WebRTC)을 지원하지 않습니다')}
   });
+}
+// 자리 확인: 지금 보는 사람의 연결이 이미 끊긴 상태면 비우고, 그래도 차 있으면 busy
+function slotFree(conn){
+  for(const [pid,c] of viewers){const st=c.peerConnection&&c.peerConnection.iceConnectionState;if(pid!==conn.peer&&!['connected','completed','new','checking'].includes(st)){try{c.close()}catch(e){}viewers.delete(pid)}}
+  if(viewers.size>=MAX_VIEWERS&&!viewers.has(conn.peer)){try{conn.send('busy')}catch(e){}setTimeout(()=>conn.close(),600);return false}
+  return true;
+}
+// JPEG 시청자 (PC 프로그램): 화면 영상을 JPEG 로 만들어 데이터 채널로 보냄 (메시지 하나 = 사진 한 장)
+const JPEG_FPS=10,JPEG_MAX=960,JPEG_Q=0.7;
+function startJpeg(conn){
+  const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  let closed=false,busy=false,hello=false,nocam=false,timer=null,dcT=null;
+  const vw={jpeg:true,peerConnection:conn.peerConnection,close(){closed=true;clearInterval(timer);try{conn.close()}catch(e){}}};
+  const bye=()=>{closed=true;clearInterval(timer);if(viewers.get(conn.peer)===vw){viewers.delete(conn.peer);ui()}};
+  timer=setInterval(()=>{
+    if(closed||busy)return;
+    const ch=conn.dataChannel;if(!ch||ch.readyState!=='open')return;
+    if(!stream||!v.videoWidth){if(!nocam){nocam=true;hello=false;try{conn.send('nocam')}catch(e){}}return}
+    nocam=false;
+    if(ch.bufferedAmount>512*1024)return;   // 밀리면 이번 장은 건너뜀 (지연 방지)
+    const sc=Math.min(1,JPEG_MAX/Math.max(v.videoWidth,v.videoHeight));
+    const w=Math.round(v.videoWidth*sc)&~1,h=Math.round(v.videoHeight*sc)&~1;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    cx.drawImage(v,0,0,w,h);
+    if(!hello){hello=true;try{conn.send(JSON.stringify({type:'hello',w,h,fps:JPEG_FPS}))}catch(e){}}
+    busy=true;
+    cv.toBlob(b=>{if(!b||closed){busy=false;return}b.arrayBuffer().then(buf=>{busy=false;if(!closed)try{conn.send(buf)}catch(e){}}).catch(()=>{busy=false})},'image/jpeg',JPEG_Q);
+  },Math.round(1000/JPEG_FPS));
+  viewers.set(conn.peer,vw);ui();
+  conn.on('close',bye);conn.on('error',bye);
+  const pc=conn.peerConnection;
+  if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;clearTimeout(dcT);
+    if(['failed','closed'].includes(st)){vw.close();bye()}
+    else if(st==='disconnected')dcT=setTimeout(()=>{if(pc.iceConnectionState==='disconnected'){vw.close();bye()}},5000)});
 }
 // 화면이 가려져도 중계 서버에 '살아 있음' 신호
 setInterval(()=>{if(peer&&!peer.destroyed&&!peer.disconnected){try{peer.socket&&peer.socket.send({type:'HEARTBEAT'})}catch(e){}}},5000);
