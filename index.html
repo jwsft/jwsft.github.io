@@ -103,9 +103,10 @@ footer a{color:#9aa6bb}
       <div class="info">
         <h3>커플룩(CoupleLook)</h3>
         <p>부부 연인 가족 친구 등 커플 사이의 스마트폰 라이프 공유<br>
+        학생 수업 시간표 · 부모님 노약자 약 복용 시간표<br>
         탁상시계 · 생활 알림 · 일정 모으기까지 한 앱에</p>
         <a class="btn" href="couplelook.html">자세히 보기</a>
-        <a class="btn line" href="https://github.com/jwsft/couplelook/releases/latest/download/couplelook.apk">다운로드</a>
+        <a class="btn line" href="https://github.com/jwsft/couplelook/releases/latest/download/couplelook.apk" data-only="android">다운로드</a>
       </div>
     </div>
     <div class="card glass" style="margin-top:20px">
@@ -115,7 +116,7 @@ footer a{color:#9aa6bb}
         <p>집을 지켜 주는 Windows PC 홈 도우미<br>
         바탕화면 시계 · 집 감시 · 텔레그램 원격 확인까지 한 프로그램에</p>
         <a class="btn" href="gshomedowoomi.html">자세히 보기</a>
-        <a class="btn line" href="https://github.com/jwsft/gsHomeDowoomi/releases/latest/download/gsHomeDowoomiLauncher.exe">다운로드</a>
+        <a class="btn line" href="https://github.com/jwsft/gsHomeDowoomi/releases/latest/download/gsHomeDowoomiLauncher.exe" data-only="windows">다운로드</a>
       </div>
     </div>
   </div>
@@ -385,5 +386,6 @@ resize();fit(true);sync();requestAnimationFrame(frame);
 const chk=()=>{const atBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-8;if(atBottom)b.classList.add('show');else b.classList.remove('show')};
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk();})();
 </script>
+<script src="platform-guard.js"></script>
 </body>
 </html>
