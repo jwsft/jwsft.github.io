@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v2 - 정우소프트웨어</title>
+<title>IP cam v3 - 정우소프트웨어</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#20242c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--ok:#3ddc97;--warn:#ffd166;--r:16px}
@@ -34,6 +34,9 @@ button{font:inherit;color:var(--ink);flex:1;min-height:44px;background:var(--s2)
 button.pri{background:var(--ink);border-color:var(--ink);color:#0a0b0e}
 button:active{transform:scale(.98)}
 .hint{font-size:12.5px;color:var(--dim)}
+#telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
+#tel{width:100%;font:700 22px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
+#onBox{display:flex;flex-direction:column;gap:10px}#onBox.hide{display:none}
 .res{font-size:13px;color:var(--warn);min-height:18px}
 /* PC 안내 */
 #pc{display:none;max-width:520px;margin:12vh auto 0;padding:0 16px;text-align:center}
@@ -46,7 +49,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </head>
 <body>
 <header>
-  <h1>📡 IP cam <span id="ver">v2</span></h1>
+  <h1>📡 IP cam <span id="ver">v3</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -68,13 +71,21 @@ body.pc main{display:none}body.pc #pc{display:block}
     <div id="msg"><div id="msgTxt">카메라를 켜는 중입니다…</div><button class="pri" id="startBtn" style="flex:none;padding:12px 28px;border-radius:30px">카메라 켜기</button></div>
   </div>
   <div class="card ic">
+    <div id="telBox">
+      <div id="telTitle" style="font-weight:700">📱 이 휴대폰의 전화번호를 입력하세요</div>
+      <div class="hint">전화번호로 접속 주소를 만듭니다. 예: jwsft.github.io/IPcam/01012345678</div>
+      <input type="tel" id="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13">
+      <div class="row"><button class="pri" id="telSave">접속 주소 만들기</button><button id="telCancel">취소</button></div>
+    </div>
+    <div id="onBox">
     <div id="state">준비 중…</div>
-    <div class="kv"><span>연결 주소 (ID)</span><b id="cid">-</b></div>
+    <div class="kv"><span>전화번호</span><b id="cid">-</b></div>
     <div id="qr"></div>
-    <div class="lnk" id="link">-</div>
-    <div class="row"><button class="pri" id="copyBtn">링크 복사</button><button id="shareBtn">공유하기</button></div>
-    <div class="hint">· 보는 쪽(PC·다른 휴대폰)에서 위 링크를 열거나 QR 코드를 찍으세요.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있고, 한 번에 1명만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 송출됩니다. 다른 앱으로 가거나 화면이 꺼지면 멈춥니다.</div>
-    <div class="row"><button id="flipBtn">카메라 전환</button></div>
+    <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
+    <div class="row"><button class="pri" id="copyBtn">주소 복사</button><button id="shareBtn">공유하기</button></div>
+    <div class="hint">· 보는 쪽(PC·다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있고, 한 번에 1명만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 송출됩니다. 다른 앱으로 가거나 화면이 꺼지면 멈춥니다.</div>
+    <div class="row"><button id="flipBtn">카메라 전환</button><button id="telEdit">전화번호 변경</button></div>
+    </div>
     <div id="res" class="res"></div>
   </div>
 </main>
@@ -95,11 +106,28 @@ const ua=navigator.userAgent||'';
 const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 if(!mobile){document.body.classList.add('pc');qrImg($('pcQr'),'https://jwsft.github.io/IPcam/',6);return}
 
-// ---- 고정 연결 주소(ID)와 보안 키 (이 휴대폰에 저장)
+// ---- 접속 주소 = jwsft.github.io/IPcam/전화번호 (중계 서버 ID는 jwcam-전화번호)
+//      그 주소는 실제 파일이 없어 홈페이지 404.html이 받아서 보기 화면(camera/view.html)으로 넘겨 줌
 function rand(n){const abc='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(n));let s='';for(let i=0;i<n;i++)s+=abc[r[i]%abc.length];return s}
-let ID=store.get('id');
-if(!ID){ID='jwcam-'+rand(8);store.set('id',ID)}
-const link=()=>VIEW_URL+'?id='+ID;
+const PAGE_URL='https://jwsft.github.io/IPcam/';
+let TEL=store.get('tel')||'',ID=TEL?'jwcam-'+TEL:'';
+const link=()=>PAGE_URL+TEL;
+const telFmt=t=>t.length===11?t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7):t.length===10?t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6):t;
+function telAsk(edit){
+  $('telBox').classList.add('show');$('onBox').classList.add('hide');
+  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('res').textContent='';
+  setTimeout(()=>$('tel').focus(),100);
+}
+function telDone(){$('telBox').classList.remove('show');$('onBox').classList.remove('hide')}
+$('telSave').onclick=()=>{
+  const t=$('tel').value.replace(/\D/g,'');
+  if(!/^01[016789]\d{7,8}$/.test(t)){$('res').textContent='휴대폰 번호를 숫자로 정확히 입력하세요. 예: 01012345678';return}
+  const changed=t!==TEL;TEL=t;ID='jwcam-'+t;store.set('tel',t);telDone();
+  if(changed||!peer||peer.destroyed)startPeer();ui();$('res').textContent=changed?'접속 주소를 만들었습니다.':'';
+};
+$('tel').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
+$('telCancel').onclick=()=>{telDone();$('res').textContent=''};
+$('telEdit').onclick=()=>telAsk(true);
 
 let stream=null,facing=store.get('facing')||'',peer=null,ready=false,last='';
 const viewers=new Map();   // peerId -> call
@@ -107,7 +135,8 @@ const v=$('v');
 
 function ui(t){
   if(t)last=t;
-  $('cid').textContent=ID;
+  if(!TEL)return;
+  $('cid').textContent=telFmt(TEL);
   if($('link').textContent!==link()){$('link').textContent=link();qrImg($('qr'),link(),5)}
   let st;
   if(!ready)st='⏳ '+(last||'중계 서버 연결 중…');
@@ -146,6 +175,7 @@ function restream(){   // 카메라가 바뀌면 시청자 연결을 끊음 → 
 let retryT=null;
 function startPeer(){
   clearTimeout(retryT);
+  if(!ID)return;
   if(peer){try{peer.destroy()}catch(e){}}
   ready=false;viewers.clear();
   if(typeof Peer==='undefined'){ui('연결 라이브러리를 불러오지 못했습니다');return}
@@ -187,7 +217,7 @@ let wake=null;
 async function keepAwake(){if(!('wakeLock' in navigator)||document.visibilityState!=='visible')return;try{if(wake&&!wake.released)return;wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
   if(!stream||stream.getVideoTracks().every(t=>t.readyState==='ended'))startCam();
-  if(!peer||peer.destroyed)startPeer();else if(peer.disconnected){try{peer.reconnect()}catch(e){}}});
+  if(!ID){}else if(!peer||peer.destroyed)startPeer();else if(peer.disconnected){try{peer.reconnect()}catch(e){}}});
 
 // ---- 버튼
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}};
@@ -201,7 +231,8 @@ $('shareBtn').onclick=async()=>{
 $('flipBtn').onclick=()=>{facing=facing==='environment'?'user':'environment';store.set('facing',facing);$('res').textContent=facing==='environment'?'후면 카메라':'전면 카메라';startCam()};
 
 // ---- 시작
-ui();startPeer();startCam();keepAwake();
+if(TEL){ui();startPeer()}else telAsk(false);
+startCam();keepAwake();
 })();
 </script>
 </body>
