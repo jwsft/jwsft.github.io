@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #msgW{color:var(--dim);font-size:14px;max-width:460px;white-space:pre-line}
 #tools{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 24px);z-index:2}
 #tools button{padding:8px 10px;font-size:13px}
+#rec.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
 button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
 button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 #retry{display:none}
@@ -29,7 +30,7 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live">연결 중</span><span id="name"></span><a href="https://jwsft.github.io/">정우소프트웨어</a></div>
 <div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button></div>
-<div id="tools"><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="fs">전체 화면</button></div>
+<div id="tools"><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -130,6 +131,44 @@ $('flipH').onclick=()=>{fx=-fx;applyView()};
 $('rotR').onclick=()=>{rot=(rot+90)%360;applyView()};
 $('rotL').onclick=()=>{rot=(rot+270)%360;applyView()};
 addEventListener('resize',applyView);
+
+// 동영상 저장: 누르면 녹화 시작, 다시 누르면 끝내고 파일로 저장. 화면에 보이는 모양(뒤집기·회전 반영) 그대로, 소리는 없음
+let rec=null,recDraw=null,recTick=null;
+$('rec').onclick=()=>{
+  if(rec){if(rec.state!=='inactive')rec.stop();return}
+  if(!v.videoWidth){msg('아직 영상이 없습니다','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
+  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){alert('이 브라우저는 동영상 저장을 지원하지 않습니다.');return}
+  const pad=n=>String(n).padStart(2,'0');
+  const odd=rot%180!==0,cv=document.createElement('canvas');
+  cv.width=(odd?v.videoHeight:v.videoWidth)&~1;cv.height=(odd?v.videoWidth:v.videoHeight)&~1;   // 시작할 때의 방향으로 크기를 정함
+  const x=cv.getContext('2d');
+  const draw=()=>{
+    const W=v.videoWidth,H=v.videoHeight;if(!W)return;
+    const o=rot%180!==0,k=Math.min(cv.width/(o?H:W),cv.height/(o?W:H));
+    x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+    x.save();x.translate(cv.width/2,cv.height/2);x.scale(fx*k,fy*k);x.rotate(rot*Math.PI/180);
+    x.drawImage(v,-W/2,-H/2,W,H);x.restore();
+  };
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let r;
+  try{r=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}
+  catch(e){alert('동영상 저장을 시작하지 못했습니다: '+e.message);return}
+  const chunks=[];
+  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{
+    clearInterval(recDraw);clearInterval(recTick);rec=null;
+    $('rec').textContent='동영상 저장';$('rec').classList.remove('on');
+    if(!chunks.length)return;
+    const type=r.mimeType||mime||'video/webm',d=new Date();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));
+    a.download='ipcam_'+ID+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+(/mp4/.test(type)?'.mp4':'.webm');
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  };
+  rec=r;draw();recDraw=setInterval(draw,1000/30);r.start(1000);
+  const t0=Date.now();
+  const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='■ 녹화 끝·저장 '+pad(Math.floor(s/60))+':'+pad(s%60)};
+  tick();recTick=setInterval(tick,1000);$('rec').classList.add('on');
+};
 startPeer();
 })();
 </script>
