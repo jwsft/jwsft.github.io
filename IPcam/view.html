@@ -49,7 +49,7 @@ function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textCont
 function live(on){$('live').classList.toggle('on',on);$('live').textContent=on?'● 실시간':'연결 중'}
 function retry(ms,t,w){clearTimeout(retryT);live(false);if(t)msg(t,w,true);retryT=setTimeout(connect,ms||4000)}
 
-if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('주소가 올바르지 않습니다','예: jwsft.github.io/IPcam/garpsu-door\n휴대폰 IP cam 화면에 나온 주소를 그대로 여세요.');return}
+if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('주소가 올바르지 않습니다','예: jwsft.github.io/IPcam/abcde\n휴대폰 IP cam 화면에 나온 주소를 그대로 여세요.');return}
 if(typeof Peer==='undefined'){msg('페이지를 불러오지 못했습니다','인터넷 연결을 확인하고 새로고침하세요.',true);$('retry').onclick=()=>location.reload();return}
 if(typeof RTCPeerConnection==='undefined'){msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.');return}
 
