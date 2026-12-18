@@ -173,6 +173,46 @@ let stream=null,facing=store.get('facing')||'',peer=null,ready=false,last='';
 const viewers=new Map();   // peerId -> call
 const v=$('v');
 
+// ---- 뒤에서도 느려지지 않게: 화면이 가려지면(PIP·다른 앱) 브라우저가 타이머를 1초에 1번으로, toBlob 을 몇 초에 1번으로 늦춤
+//      → 타이머와 JPEG 만들기를 Worker 에서 함. Worker 를 못 쓰는 브라우저는 원래 방식(setInterval / toBlob)
+let bgW=null,bgEnc=false,bgN=0;
+const bgTick=new Map(),bgJob=new Map();   // 타이머 번호 -> 함수, 사진 번호 -> 받을 함수
+try{
+  bgW=new Worker(URL.createObjectURL(new Blob([`
+const T={};let c=null,x=null;
+onmessage=async e=>{const m=e.data;
+  if(m.t==='on'){T[m.id]=setInterval(()=>postMessage({t:'tick',id:m.id}),m.ms)}
+  else if(m.t==='off'){clearInterval(T[m.id]);delete T[m.id]}
+  else if(m.t==='enc'){let buf=null;
+    try{const b=m.bmp;if(!c){c=new OffscreenCanvas(b.width,b.height);x=c.getContext('2d')}
+      if(c.width!==b.width||c.height!==b.height){c.width=b.width;c.height=b.height}
+      x.drawImage(b,0,0);b.close();buf=await(await c.convertToBlob({type:'image/jpeg',quality:m.q})).arrayBuffer()}catch(_){buf=null}
+    postMessage({t:'jpg',id:m.id,buf},buf?[buf]:[])}
+};`],{type:'text/javascript'})));
+  bgEnc=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.convertToBlob&&typeof createImageBitmap==='function';
+  bgW.onmessage=e=>{const m=e.data;
+    if(m.t==='tick'){const f=bgTick.get(m.id);if(f)f()}
+    else{const f=bgJob.get(m.id);bgJob.delete(m.id);if(f)f(m.buf)}};
+  bgW.onerror=()=>{const w=bgW;bgW=null;bgEnc=false;try{w.terminate()}catch(e){}   // Worker 를 못 쓰면 하던 타이머를 원래 방식으로
+    for(const f of bgTick.values())f.iv=setInterval(f,f.ms);
+    for(const f of bgJob.values())f(null);bgJob.clear()};
+}catch(e){bgW=null}
+function every(fn,ms){   // setInterval 대신. 돌려주는 함수를 부르면 멈춤
+  const id=++bgN,f=()=>fn();f.ms=ms;bgTick.set(id,f);
+  if(bgW)bgW.postMessage({t:'on',id,ms});else f.iv=setInterval(f,ms);
+  return()=>{bgTick.delete(id);clearInterval(f.iv);if(bgW)bgW.postMessage({t:'off',id})};
+}
+async function toJpeg(cv,q){   // canvas → JPEG (ArrayBuffer, 실패하면 null)
+  if(bgW&&bgEnc){
+    const bmp=await createImageBitmap(cv);
+    const buf=await new Promise(r=>{if(!bgW){r(null);return}const id=++bgN;bgJob.set(id,r);bgW.postMessage({t:'enc',id,bmp,q},[bmp])});
+    if(buf)return buf;
+    bgEnc=false;   // Worker 에서 못 만들면 다음부터 원래 방식
+  }
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+  return b?b.arrayBuffer():null;
+}
+
 // ---- 워터마크: 카메라 화면 왼쪽 아래에 회사 이름·주소와 날짜·시각을 새겨서 송출 (시청 화면, 사진·동영상 저장에도 그대로 나옴)
 //      카메라 영상(v)을 canvas(wc)에 그린 뒤 글자를 얹고, 그 canvas 를 영상(outStream)으로 시청자에게 보냄
 const wc=document.createElement('canvas'),wx=wc.getContext('2d');
@@ -203,7 +243,7 @@ function wmDraw(){
     wx.strokeText(WM_USER,w/2,uy);wx.fillText(WM_USER,w/2,uy);
   }
 }
-setInterval(wmDraw,40);
+every(wmDraw,40);
 
 function ui(t){
   if(t)last=t;
@@ -304,14 +344,14 @@ function slotFree(conn){
   return true;
 }
 // JPEG 시청자 (PC 프로그램): 화면 영상을 JPEG 로 만들어 데이터 채널로 보냄 (메시지 하나 = 사진 한 장)
-const JPEG_FPS=10,JPEG_MAX=960,JPEG_Q=0.7;
+const JPEG_FPS=20,JPEG_MAX=960,JPEG_Q=0.7;
 function startJpeg(conn){
   const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
   const cv=document.createElement('canvas'),cx=cv.getContext('2d');
-  let closed=false,busy=false,hello=false,nocam=false,timer=null,dcT=null;
-  const vw={jpeg:true,peerConnection:conn.peerConnection,close(){closed=true;clearInterval(timer);try{conn.close()}catch(e){}}};
-  const bye=()=>{closed=true;clearInterval(timer);if(viewers.get(conn.peer)===vw){viewers.delete(conn.peer);ui()}};
-  timer=setInterval(()=>{
+  let closed=false,busy=false,hello=false,nocam=false,stop=()=>{},dcT=null;
+  const vw={jpeg:true,peerConnection:conn.peerConnection,close(){closed=true;stop();try{conn.close()}catch(e){}}};
+  const bye=()=>{closed=true;stop();if(viewers.get(conn.peer)===vw){viewers.delete(conn.peer);ui()}};
+  stop=every(()=>{
     if(closed||busy)return;
     const ch=conn.dataChannel;if(!ch||ch.readyState!=='open')return;
     if(!stream||!v.videoWidth){if(!nocam){nocam=true;hello=false;try{conn.send('nocam')}catch(e){}}return}
@@ -324,7 +364,7 @@ function startJpeg(conn){
     cx.drawImage(wc,0,0,w,h);   // 워터마크가 얹힌 화면을 보냄
     if(!hello){hello=true;try{conn.send(JSON.stringify({type:'hello',w,h,fps:JPEG_FPS}))}catch(e){}}
     busy=true;
-    cv.toBlob(b=>{if(!b||closed){busy=false;return}b.arrayBuffer().then(buf=>{busy=false;if(!closed)try{conn.send(buf)}catch(e){}}).catch(()=>{busy=false})},'image/jpeg',JPEG_Q);
+    toJpeg(cv,JPEG_Q).then(buf=>{busy=false;if(buf&&!closed)try{conn.send(buf)}catch(e){}}).catch(()=>{busy=false});
   },Math.round(1000/JPEG_FPS));
   viewers.set(conn.peer,vw);ui();
   conn.on('close',bye);conn.on('error',bye);
