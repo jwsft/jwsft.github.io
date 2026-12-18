@@ -109,7 +109,9 @@ $('retry').onclick=()=>{giveUp=false;connect()};
 $('fs').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
 $('shot').onclick=()=>{
   if(!v.videoWidth){msg('아직 영상이 없습니다','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
-  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const W=v.videoWidth,H=v.videoHeight,odd=rot%180!==0;   // 보이는 모양대로 저장 (뒤집기·회전 반영)
+  const c=document.createElement('canvas');c.width=odd?H:W;c.height=odd?W:H;
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.scale(fx,fy);x.rotate(rot*Math.PI/180);x.drawImage(v,-W/2,-H/2);
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',0.92);
   a.download='ipcam_'+ID+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';
