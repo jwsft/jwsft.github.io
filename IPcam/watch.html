@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP cam 시청 - 정우소프트웨어</title>
+<style>
+:root{--bg:#0a0b0e;--s1:#111318;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--warn:#ffd166;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:17px;font-weight:700}
+header a{margin-left:auto;font-size:12px;color:var(--dim);text-decoration:none}
+main{padding:0 12px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;font-weight:600;color:#c9ced8;margin-bottom:-4px}
+#cid{width:100%;font:700 20px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
+.lnk{font-size:15px;font-weight:600;text-align:center;word-break:break-all;background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 11px;color:#c9ced8;user-select:all}
+.hint{font-size:12.5px;color:var(--dim)}
+button{font:inherit;font-weight:600;font-size:16px;min-height:48px;color:#0a0b0e;background:var(--ink);border:1px solid var(--ink);border-radius:11px;padding:9px 12px;cursor:pointer}
+button:active{transform:scale(.98)}
+.res{font-size:13px;color:var(--warn);min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 IP cam [시청]</h1>
+  <a href="../">정우(情友)소프트웨어</a>
+</header>
+
+<main>
+  <div class="card">
+    <label for="cid">카메라 ID</label>
+    <input type="text" id="cid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="01012345678 또는 abcde" maxlength="20">
+    <div class="hint">촬영하는 휴대폰의 IP cam [촬영] 화면에 나온 카메라 ID(전화번호 또는 영문 ID)를 입력하세요.</div>
+    <label>주소 조합</label>
+    <div class="lnk" id="addr"></div>
+    <button id="go">시 청</button>
+    <div class="res" id="res"></div>
+  </div>
+</main>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const BASE='https://jwsft.github.io/IPcam/';
+// 카메라 ID 확인 (IP cam [촬영] 화면과 같은 규칙): 전화번호(01x) 또는 영문 ID(소문자·숫자·하이픈 4~20자, 영문 1자 이상)
+function norm(raw){
+  raw=raw.trim().toLowerCase();
+  if(!raw)return{err:'카메라 ID를 입력하세요.'};
+  if(/^[\d\s-]+$/.test(raw)){
+    const t=raw.replace(/\D/g,'');
+    return /^01[016789]\d{7,8}$/.test(t)?{id:t}:{err:'휴대폰 번호를 정확히 입력하세요. 예: 01012345678'};
+  }
+  if(!/^[a-z0-9-]{4,20}$/.test(raw))return{err:'영문 ID는 영문 소문자·숫자·하이픈(-) 4~20자로 입력하세요.'};
+  if(!/[a-z]/.test(raw)||/^-|-$|--/.test(raw))return{err:'영문 ID는 영문을 1자 이상 넣고, 하이픈(-)으로 시작·끝나거나 연달아 쓸 수 없습니다.'};
+  return{id:raw};
+}
+function showAddr(){
+  const raw=$('cid').value.trim().toLowerCase(),r=norm(raw);
+  $('addr').textContent=BASE+(r.id||raw||'카메라ID');
+}
+$('cid').addEventListener('input',()=>{showAddr();$('res').textContent=''});
+$('cid').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('go').onclick=()=>{
+  const r=norm($('cid').value);
+  if(!r.id){$('res').textContent=r.err;$('cid').focus();return}
+  location.href=BASE+r.id;   // https://jwsft.github.io/IPcam/카메라ID → 시청 화면(view.html)으로 연결
+};
+showAddr();
+$('cid').focus();
+})();
+</script>
+</body>
+</html>
