@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam Viewer v7 - Jungwoo Software</title>
+<title>IP cam Viewer v7 - JungWoo Software</title>
 <style>
 :root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
 *{box-sizing:border-box}
@@ -29,8 +29,8 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
-<div id="bar"><span id="live">Connecting</span><span id="name"></span><a href="https://jwsft.github.io/en/">Jungwoo Software</a></div>
-<a id="wm" href="https://jwsft.github.io/en/">Jungwoo Software , https://jwsft.github.io</a>
+<div id="bar"><span id="live">Connecting</span><span id="name"></span><a href="https://jwsft.github.io/en/">JungWoo Software</a></div>
+<a id="wm" href="https://jwsft.github.io/en/">JungWoo Software , https://jwsft.github.io</a>
 <div id="msg"><div id="msgT">Connecting to the phone…</div><div id="msgW"></div><button class="pri" id="retry">Reconnect</button></div>
 <div id="tools"><button id="flipV">Flip vertical</button><button id="flipH">Flip horizontal</button><button id="rotR">Rotate right 90°</button><button id="rotL">Rotate left 90°</button><button id="shot">Save photo</button><button id="rec">Save video</button><button id="fs">Fullscreen</button></div>
 
@@ -46,7 +46,7 @@ const v=$('v');
 const q=new URLSearchParams(location.search);
 const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'');
 $('name').textContent=ID?('IP cam · '+ID):'IP cam';
-if(ID)document.title='IP cam '+ID+' - Jungwoo Software';
+if(ID)document.title='IP cam '+ID+' - JungWoo Software';
 
 let peer=null,conn=null,call=null,got=false,retryT=null,openT=null,giveUp=false;
 function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textContent=t;$('msgW').textContent=w||'';$('retry').style.display=showRetry?'inline-block':'none'}
