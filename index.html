@@ -81,11 +81,11 @@ footer{text-align:center;padding:30px 20px 60px;color:#9aa6bb;font-size:.85rem;b
 footer a{color:#9aa6bb}
 .btm-btns{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;gap:10px;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s,transform .5s}
 .btm-btns.show{opacity:1;transform:none;pointer-events:auto}
-.cctv-btn{display:inline-block;padding:12px 26px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;white-space:nowrap}
+.cctv-btn{flex:none;display:inline-block;padding:12px 26px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;white-space:nowrap}
 .cal-btn{background:#1565c0;letter-spacing:0}
 .cam-btn{background:#2e7d32}
 .ipcam-btn{background:#00838f;letter-spacing:0}
-@media (max-width:640px){.btm-btns{flex-wrap:nowrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:5px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:56px}}
+@media (max-width:640px){.btm-btns{flex-wrap:wrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:5px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:92px}}
 </style>
 <div class="hero">
   <h1>일상을 더 즐겁게 만드는 앱</h1>
@@ -147,9 +147,9 @@ footer a{color:#9aa6bb}
 </main>
 
 <div class="btm-btns" id="cctvBtn">
-  <a class="cctv-btn ipcam-btn" href="IPcam/">IP cam</a>
+  <a class="cctv-btn ipcam-btn" href="IPcam/">IP cam (원격CCTV)</a>
   <a class="cctv-btn cam-btn" href="camera/">카메라</a>
-  <a class="cctv-btn" href="cctv/">CCTV</a>
+  <a class="cctv-btn" href="cctv/">단독 CCTV</a>
   <a class="cctv-btn cal-btn" href="calendar.html">음력달력(PC)</a>
   <a class="cctv-btn cal-btn" href="m_calendar.html">음력달력(모바일)</a>
 </div>
