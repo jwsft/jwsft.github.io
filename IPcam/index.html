@@ -162,6 +162,31 @@ let stream=null,facing=store.get('facing')||'',peer=null,ready=false,last='';
 const viewers=new Map();   // peerId -> call
 const v=$('v');
 
+// ---- 워터마크: 카메라 화면 왼쪽 아래에 회사 이름·주소와 날짜·시각을 새겨서 송출 (시청 화면, 사진·동영상 저장에도 그대로 나옴)
+//      카메라 영상(v)을 canvas(wc)에 그린 뒤 글자를 얹고, 그 canvas 를 영상(outStream)으로 시청자에게 보냄
+const wc=document.createElement('canvas'),wx=wc.getContext('2d');
+const outStream=wc.captureStream(25);
+const WM_TXT='정우 소프트웨어 , https://jwsft.github.io/',WM_FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+let wmFs=0,wmKey='';
+function wmDraw(){
+  const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;
+  if(wc.width!==w||wc.height!==h){wc.width=w;wc.height=h}
+  wx.drawImage(v,0,0,w,h);
+  if(wmKey!==w+'x'+h){   // 글자 크기: 화면 높이의 3.5%, 가로가 넘치면 줄임
+    let fs=Math.max(12,Math.round(h*0.035));wx.font='700 '+fs+'px '+WM_FONT;
+    const tw=wx.measureText(WM_TXT).width;if(tw>w*0.94)fs=Math.max(8,Math.floor(fs*w*0.94/tw));
+    wmFs=fs;wmKey=w+'x'+h;
+  }
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const t2=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
+  const m=Math.round(wmFs*0.6),y2=h-m,y1=y2-Math.round(wmFs*1.25);
+  wx.font='700 '+wmFs+'px '+WM_FONT;wx.textBaseline='bottom';wx.textAlign='left';
+  wx.lineJoin='round';wx.lineWidth=Math.max(2,wmFs/5);wx.strokeStyle='rgba(0,0,0,.75)';wx.fillStyle='rgba(255,255,255,.92)';
+  wx.strokeText(WM_TXT,m,y1);wx.fillText(WM_TXT,m,y1);
+  wx.strokeText(t2,m,y2);wx.fillText(t2,m,y2);
+}
+setInterval(wmDraw,40);
+
 function ui(t){
   if(t)last=t;
   if(!TEL)return;
@@ -222,7 +247,7 @@ function startPeer(){
       if(!slotFree(conn))return;
       try{
         const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
-        const call=p.call(conn.peer,stream);viewers.set(conn.peer,call);ui();
+        const call=p.call(conn.peer,outStream);viewers.set(conn.peer,call);ui();
         const bye=()=>{if(viewers.get(conn.peer)===call){viewers.delete(conn.peer);ui()}};
         call.on('close',bye);call.on('error',bye);conn.on('close',bye);
         const pc=call.peerConnection;let dcT=null;
@@ -264,7 +289,8 @@ function startJpeg(conn){
     const sc=Math.min(1,JPEG_MAX/Math.max(v.videoWidth,v.videoHeight));
     const w=Math.round(v.videoWidth*sc)&~1,h=Math.round(v.videoHeight*sc)&~1;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-    cx.drawImage(v,0,0,w,h);
+    if(wc.width!==v.videoWidth||wc.height!==v.videoHeight)return;   // 워터마크 canvas 가 아직 준비 안 됨
+    cx.drawImage(wc,0,0,w,h);   // 워터마크가 얹힌 화면을 보냄
     if(!hello){hello=true;try{conn.send(JSON.stringify({type:'hello',w,h,fps:JPEG_FPS}))}catch(e){}}
     busy=true;
     cv.toBlob(b=>{if(!b||closed){busy=false;return}b.arrayBuffer().then(buf=>{busy=false;if(!closed)try{conn.send(buf)}catch(e){}}).catch(()=>{busy=false})},'image/jpeg',JPEG_Q);

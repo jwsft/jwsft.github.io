@@ -24,11 +24,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
 button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 #retry{display:none}
+#wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
 </style>
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live">연결 중</span><span id="name"></span><a href="https://jwsft.github.io/">정우소프트웨어</a></div>
+<a id="wm" href="https://jwsft.github.io/">정우 소프트웨어 , https://jwsft.github.io</a>
 <div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button></div>
 <div id="tools"><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
 
