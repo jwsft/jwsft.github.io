@@ -31,6 +31,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000}
 .lnk{font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 11px;user-select:all;color:#c9ced8}
 #link{color:#ffd400;animation:linkblink 1s ease-in-out infinite}   /* 접속 주소: 노란색 블링크 */
 @keyframes linkblink{0%,100%{opacity:1}50%{opacity:.15}}
+#note{font-size:24px;font-weight:800;line-height:1.5;color:#ffd400;animation:linkblink 1s ease-in-out infinite}   /* 설명문: 아주 큰 노란색 블링크 */
 .row{display:flex;gap:8px}
 button{font:inherit;color:var(--ink);flex:1;min-height:44px;background:var(--s2);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:14px}
 button.pri{background:var(--ink);border-color:var(--ink);color:#0a0b0e}
@@ -96,7 +97,7 @@ body.pc main{display:none}body.pc #pc{display:block}
     <div id="qr"></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">주소 복사</button><button id="shareBtn">공유하기</button></div>
-    <div class="hint">· 보는 쪽(PC·다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요. gsHomeDowoomi 의 IP cam 등록에 이 주소를 넣어도 됩니다.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있고, 동시에 볼 수 있는 인원은 위 최대 동시 연결 수까지입니다.<br>· 이 화면을 켜 둔 동안만 송출됩니다. 다른 앱으로 가거나 화면이 꺼지면 멈춥니다.</div>
+    <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
     <div class="row"><button id="flipBtn">카메라 전환</button><button id="telEdit">주소·인원 변경</button></div>
     <div class="row"><button id="sleepBtn">🌙 절전 화면</button></div>
     </div>
