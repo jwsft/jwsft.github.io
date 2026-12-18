@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam 보기 v6 - 정우소프트웨어</title>
+<title>IP cam 보기 v7 - 정우소프트웨어</title>
 <style>
 :root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
 *{box-sizing:border-box}
@@ -35,7 +35,7 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 // IP cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
 // 휴대폰(IPcam/index.html)은 중계 서버에 "jwcam-아이디" 로 등록되어 있음.
 // 규약: 데이터 연결을 열고 아무 메시지나 보내면 휴대폰이 영상 통화(call)를 걸어 옴 → answer()로 받기만 함.
-//       휴대폰이 보내는 글: busy (이미 1명이 보는 중) / nocam (카메라 꺼짐)
+//       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐)
 (()=>{
 const $=id=>document.getElementById(id);
 const v=$('v');
@@ -66,7 +66,7 @@ function connect(){
   c.on('open',()=>{c.send({hello:1})});
   c.on('data',d=>{
     if(c!==conn)return;
-    if(d==='busy'){clearTimeout(openT);retry(10000,'다른 사람이 보고 있습니다','이 IP cam 은 한 번에 1명만 볼 수 있습니다.\n잠시 후 자동으로 다시 시도합니다.')}
+    if(d==='busy'){clearTimeout(openT);retry(10000,'볼 수 있는 인원이 가득 찼습니다','이 IP cam 의 최대 동시 연결 수만큼 이미 보고 있습니다.\n자리가 나면 자동으로 이어집니다.')}
     else if(d==='nocam'){clearTimeout(openT);retry(4000,'휴대폰 카메라가 꺼져 있습니다','휴대폰에서 카메라를 켜면 자동으로 이어집니다.')}
   });
   c.on('close',()=>{if(c===conn&&!got)retry(3000)});
