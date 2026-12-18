@@ -216,6 +216,7 @@ function ui(t){
   else st='🟢 송출 중 · '+(viewers.size?'👁 '+viewers.size+'/'+MAX_VIEWERS+'명 시청 중'+(viewers.size>=MAX_VIEWERS?' (가득 참)':''):'접속 기다리는 중 (최대 '+MAX_VIEWERS+'명)');
   $('state').textContent=st;
   const on=ready&&!!stream;$('badge').classList.toggle('on',on);
+  if(on&&!pipAuto){pipAuto=true;enterPip()}   // 송출이 처음 시작되면 한 번 자동으로 PIP
   $('badge').textContent=on?('📡 IP cam'+(viewers.size?' · 👁 '+viewers.size:'')):'📡 준비 중';
 }
 function showMsg(t){$('msg').classList.remove('hide');$('msgTxt').textContent=t;$('startBtn').textContent='다시 시도'}
@@ -237,6 +238,18 @@ async function startCam(){
       NotFoundError:'카메라를 찾을 수 없습니다.',NotReadableError:'다른 앱이 카메라를 쓰고 있습니다.\n그 앱을 닫고 [다시 시도]를 누르세요.'}[e.name]||('카메라를 열 수 없습니다: '+e.message));
   }
   ui();
+}
+// ---- PIP (작은 창): 송출이 시작되면 카메라 미리보기를 자동으로 작은 창에 띄움
+//      브라우저는 화면을 터치한 직후에만 PIP 를 허용함 → 막히면(NotAllowedError) 화면을 처음 누를 때 한 번 다시 시도. 지원 안 하는 브라우저는 그냥 넘어감
+let pipAuto=false;
+async function enterPip(){
+  try{
+    if(document.pictureInPictureElement===v)return;
+    if(document.pictureInPictureEnabled&&v.requestPictureInPicture)await v.requestPictureInPicture();
+    else if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture'))v.webkitSetPresentationMode('picture-in-picture');
+  }catch(e){
+    if(e&&e.name==='NotAllowedError')document.addEventListener('click',()=>enterPip(),{once:true});
+  }
 }
 function restream(){   // 카메라가 바뀌면 시청자 연결을 끊음 → 뷰어가 자동 재접속해 새 영상을 받음
   for(const [pid,c] of viewers){if(c.jpeg)continue;try{c.close()}catch(e){}viewers.delete(pid)}   // JPEG 시청자(PC 프로그램)는 화면에서 바로 읽으므로 그대로
