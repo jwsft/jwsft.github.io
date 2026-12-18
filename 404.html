@@ -9,7 +9,7 @@
 (function(){
   // jwsft.github.io/IPcam/garpsu-door (영문 ID)도 같음
   var m=location.pathname.match(/^\/ipcam\/([a-z0-9-]{4,20})\/?$/i);
-  if(m)location.replace('/camera/view.html?id=jwcam-'+m[1].toLowerCase());
+  if(m)location.replace('/IPcam/view.html?id='+m[1].toLowerCase());
 })();
 </script>
 <style>

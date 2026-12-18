@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v5 - 정우소프트웨어</title>
+<title>IP cam v6 - 정우소프트웨어</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#20242c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--ok:#3ddc97;--warn:#ffd166;--r:16px}
@@ -49,7 +49,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </head>
 <body>
 <header>
-  <h1>📡 IP cam <span id="ver">v5</span></h1>
+  <h1>📡 IP cam <span id="ver">v6</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -95,7 +95,6 @@ body.pc main{display:none}body.pc #pc{display:block}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const VIEW_URL='https://jwsft.github.io/camera/view.html';
 const MAX_VIEWERS=1;   // 한 번에 1명만 (보안 키 없음)
 const store={get(k){try{return localStorage.getItem('jwipcam.'+k)}catch(e){return null}},set(k,x){try{localStorage.setItem('jwipcam.'+k,x)}catch(e){}}};
 function qrImg(box,text,cell){box.textContent='';box.classList.remove('show');if(typeof qrcode==='undefined')return;
@@ -107,7 +106,7 @@ const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android
 if(!mobile){document.body.classList.add('pc');qrImg($('pcQr'),'https://jwsft.github.io/IPcam/',6);return}
 
 // ---- 접속 주소 = jwsft.github.io/IPcam/전화번호 또는 영문ID (중계 서버 ID는 jwcam-값)
-//      그 주소는 실제 파일이 없어 홈페이지 404.html이 받아서 보기 화면(camera/view.html)으로 넘겨 줌
+//      그 주소는 실제 파일이 없어 홈페이지 404.html이 받아서 보기 화면(IPcam/view.html)으로 넘겨 줌
 function rand(n){const abc='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(n));let s='';for(let i=0;i<n;i++)s+=abc[r[i]%abc.length];return s}
 const PAGE_URL='https://jwsft.github.io/IPcam/';
 let TEL=store.get('tel')||'',ID=TEL?'jwcam-'+TEL:'';
@@ -177,7 +176,7 @@ function restream(){   // 카메라가 바뀌면 시청자 연결을 끊음 → 
   ui();
 }
 
-// ---- 송출: 중계 서버(PeerJS)에 고정 ID로 접속하고 뷰어(camera/view.html)를 기다림
+// ---- 송출: 중계 서버(PeerJS)에 고정 ID로 접속하고 뷰어(IPcam/view.html)를 기다림
 //  규약: 뷰어가 DataChannel로 연결해 메시지를 보내면 바로 영상 통화(call)를 걺 (보안 키 확인 없음). 오류: busy / nocam
 let retryT=null;
 function startPeer(){
