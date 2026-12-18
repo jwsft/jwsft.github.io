@@ -95,7 +95,6 @@ body.pc main{display:none}body.pc #pc{display:block}
     <div id="state">준비 중…</div>
     <div class="kv"><span id="cidLbl">전화번호</span><b id="cid">-</b></div>
     <div class="kv"><span>최대 동시 연결</span><b id="cmax">1명</b></div>
-    <div id="qr"></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">카메라 주소 복사</button><button id="shareBtn">카메라 공유 하기</button></div>
     <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열거나 QR 코드를 찍으세요.<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
@@ -167,7 +166,7 @@ function ui(t){
   if(t)last=t;
   if(!TEL)return;
   const isTel=/^\d+$/.test(TEL);$('cidLbl').textContent=isTel?'전화번호':'카메라ID';$('flipBtn').textContent=facing==='environment'?'전면 카메라':'후면 카메라';$('cid').textContent=isTel?telFmt(TEL):TEL;$('cmax').textContent=MAX_VIEWERS+'명';
-  if($('link').textContent!==link()){$('link').textContent=link();qrImg($('qr'),link(),5)}
+  if($('link').textContent!==link()){$('link').textContent=link()}
   let st;
   if(!ready)st='⏳ '+(last||'중계 서버 연결 중…');
   else if(!stream)st='⚠️ 카메라가 꺼져 있습니다 · 카메라를 켜야 송출됩니다';
