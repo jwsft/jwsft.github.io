@@ -85,11 +85,12 @@ footer{text-align:center;padding:30px 20px 60px;color:#9aa6bb;font-size:.85rem;b
 footer a{color:#9aa6bb}
 .btm-btns{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;gap:10px;max-width:calc(100vw - 32px);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s,transform .5s}
 .btm-btns.show{opacity:1;transform:none;pointer-events:auto}
-.cctv-btn{flex:none;display:inline-block;padding:12px 26px;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;white-space:nowrap}
+.cctv-btn{flex:none;display:inline-block;padding:5px 22px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.45);border-radius:12px;background:#d32f2f;color:#fff!important;font-weight:700;font-size:1rem;text-decoration:none;letter-spacing:1px;white-space:nowrap}
 .cal-btn{background:#1565c0;letter-spacing:0}
 .cam-btn{background:#2e7d32}
 .ipcam-btn{background:#00838f;letter-spacing:0}
-@media (max-width:640px){.btm-btns{flex-wrap:wrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:5px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:92px}}
+@media (max-width:640px){.btm-btns{flex-wrap:wrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:4px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:92px}}
+@media (max-height:500px){.btm-btns{gap:6px;bottom:max(8px,env(safe-area-inset-bottom))}.cctv-btn{padding:4px 12px;font-size:13px;line-height:1.4;border-radius:8px;letter-spacing:0}}
 .notice{max-width:760px;margin:24px auto 0;padding:24px 26px;color:#e8eef8;font-size:clamp(15px,1.9vw,17px);line-height:1.75;word-break:keep-all}
 .notice p{margin:0 0 14px;animation:noticeBlink 1.6s infinite}
 .notice:hover p,.notice:focus-within p{animation:none}
@@ -406,9 +407,10 @@ resize();fit(true);sync();requestAnimationFrame(frame);
 }
 </script>
 <script>
-(()=>{const b=document.getElementById('cctvBtn');
+(()=>{const b=document.getElementById('cctvBtn'),f=document.querySelector('footer');
+const pad=()=>{f.style.paddingBottom=Math.ceil(b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+14)+'px'};   // 맨 아래 버튼 줄이 푸터(회사 정보)를 가리지 않게 푸터 아래 여백을 버튼 높이만큼
 const chk=()=>{const atBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-8;if(atBottom)b.classList.add('show');else b.classList.remove('show')};
-addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk();})();
+addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{pad();chk()});addEventListener('load',pad);pad();chk();})();
 </script>
 <script src="../platform-guard.js"></script>
 </body>
