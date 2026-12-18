@@ -6,7 +6,11 @@
   var ua = navigator.userAgent || '';
   var isAndroid = /Android/i.test(ua);
   var isWindows = /Windows NT/i.test(ua) && !/Windows Phone/i.test(ua);
-  var MSG = {
+  var en = document.documentElement.lang === 'en';
+  var MSG = en ? {
+    android: 'This app is for Samsung phones.',
+    windows: 'This app is for Windows PCs.'
+  } : {
     android: '이 앱은 삼성폰 앱입니다.',
     windows: '이 앱은 윈도우PC 앱입니다.'
   };
@@ -21,7 +25,7 @@
         'max-width:86vw;padding:22px 30px;border-radius:16px;background:rgba(20,24,40,.94);' +
         'color:#fff;font:600 18px/1.5 "Noto Sans KR",sans-serif;text-align:center;' +
         'box-shadow:0 10px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);cursor:pointer';
-      box.title = '누르면 닫힙니다';
+      box.title = en ? 'Click to close' : '누르면 닫힙니다';
       box.addEventListener('click', hide);
       document.body.appendChild(box);
     }

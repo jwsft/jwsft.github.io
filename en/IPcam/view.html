@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP cam Viewer v7 - Jungwoo Software</title>
+<style>
+:root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:2;font-size:13px}
+#live{font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(20,20,20,.7);border:1px solid var(--line2)}
+#live.on{background:rgba(61,220,151,.92);color:#06150e;border-color:transparent}
+#name{color:#c9ced8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar a{margin-left:auto;color:var(--dim);text-decoration:none;white-space:nowrap}
+#msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:1;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}
+#msg.hide{display:none}
+#msgT{font-size:18px;font-weight:700}
+#msgW{color:var(--dim);font-size:14px;max-width:460px;white-space:pre-line}
+#tools{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 24px);z-index:2}
+#tools button{padding:8px 10px;font-size:13px}
+#rec.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
+button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
+button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
+#retry{display:none}
+#wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
+</style>
+</head>
+<body>
+<video id="v" autoplay playsinline muted></video>
+<div id="bar"><span id="live">Connecting</span><span id="name"></span><a href="https://jwsft.github.io/en/">Jungwoo Software</a></div>
+<a id="wm" href="https://jwsft.github.io/en/">Jungwoo Software , https://jwsft.github.io</a>
+<div id="msg"><div id="msgT">Connecting to the phone…</div><div id="msgW"></div><button class="pri" id="retry">Reconnect</button></div>
+<div id="tools"><button id="flipV">Flip vertical</button><button id="flipH">Flip horizontal</button><button id="rotR">Rotate right 90°</button><button id="rotL">Rotate left 90°</button><button id="shot">Save photo</button><button id="rec">Save video</button><button id="fs">Fullscreen</button></div>
+
+<script src="../../IPcam/peerjs.min.js"></script>
+<script>
+// IP cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
+// 휴대폰(IPcam/index.html)은 중계 서버에 "jwcam-아이디" 로 등록되어 있음.
+// 규약: 데이터 연결을 열고 아무 메시지나 보내면 휴대폰이 영상 통화(call)를 걸어 옴 → answer()로 받기만 함.
+//       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐)
+(()=>{
+const $=id=>document.getElementById(id);
+const v=$('v');
+const q=new URLSearchParams(location.search);
+const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'');
+$('name').textContent=ID?('IP cam · '+ID):'IP cam';
+if(ID)document.title='IP cam '+ID+' - Jungwoo Software';
+
+let peer=null,conn=null,call=null,got=false,retryT=null,openT=null,giveUp=false;
+function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textContent=t;$('msgW').textContent=w||'';$('retry').style.display=showRetry?'inline-block':'none'}
+function live(on){$('live').classList.toggle('on',on);$('live').textContent=on?'● LIVE':'Connecting'}
+function retry(ms,t,w){clearTimeout(retryT);live(false);if(t)msg(t,w,true);retryT=setTimeout(connect,ms||4000)}
+
+if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('The address is not valid','e.g. jwsft.github.io/en/IPcam/abcde\nOpen the address exactly as shown on the IP cam screen of the phone.');return}
+if(typeof Peer==='undefined'){msg('Could not load the page','Check your internet connection and refresh.',true);$('retry').onclick=()=>location.reload();return}
+if(typeof RTCPeerConnection==='undefined'){msg('This browser does not support live video','Please open this page in the latest version of Chrome, Edge or Safari.');return}
+
+function connect(){
+  clearTimeout(retryT);clearTimeout(openT);
+  if(giveUp)return;
+  if(!peer||peer.destroyed){startPeer();return}
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}retryT=setTimeout(connect,2000);return}
+  if(!peer.open){retryT=setTimeout(connect,1000);return}
+  try{conn&&conn.close()}catch(e){}
+  if(!got)msg('Connecting to the phone…','');
+  const c=conn=peer.connect('jwcam-'+ID,{reliable:true});
+  openT=setTimeout(()=>{if(c===conn&&!got)retry(3000,'The phone is not responding','Check that the IP cam screen is on in the phone.\nRetrying automatically.')},15000);
+  c.on('open',()=>{c.send({hello:1})});
+  c.on('data',d=>{
+    if(c!==conn)return;
+    if(d==='busy'){clearTimeout(openT);retry(10000,'The viewer limit has been reached','As many people as this IP cam allows are already watching.\nIt will connect automatically when a spot opens.')}
+    else if(d==='nocam'){clearTimeout(openT);retry(4000,'The phone camera is off','It will connect automatically when the camera is turned on.')}
+  });
+  c.on('close',()=>{if(c===conn&&!got)retry(3000)});
+}
+function startPeer(){
+  try{peer&&peer.destroy()}catch(e){}
+  const p=peer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+  p.on('open',()=>{if(p===peer)connect()});
+  p.on('call',cl=>{
+    if(p!==peer){try{cl.close()}catch(e){}return}
+    try{call&&call!==cl&&call.close()}catch(e){}
+    call=cl;cl.answer();   // 영상은 받기만 함
+    cl.on('stream',s=>{
+      if(call!==cl)return;
+      clearTimeout(openT);got=true;v.srcObject=s;v.play().catch(()=>{});
+      $('msg').classList.add('hide');live(true);
+    });
+    const lost=()=>{if(call!==cl)return;call=null;got=false;v.srcObject=null;retry(2000,'Connection lost','Reconnecting…')};
+    cl.on('close',lost);cl.on('error',lost);
+    const pc=cl.peerConnection;let dT=null;
+    if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;clearTimeout(dT);
+      if(st==='failed'){try{cl.close()}catch(e){}lost()}
+      else if(st==='disconnected')dT=setTimeout(()=>{if(pc.iceConnectionState==='disconnected'){try{cl.close()}catch(e){}lost()}},5000)});
+  });
+  p.on('error',e=>{
+    if(p!==peer)return;
+    const t=e&&e.type;
+    if(t==='peer-unavailable')retry(4000,'Cannot find the phone','Check that the IP cam screen at jwsft.github.io/en/IPcam is on in the phone,\nand that the address ('+ID+') is correct. Retrying automatically.');
+    else if(['network','server-error','socket-error','socket-closed'].includes(t))retry(5000,'Could not connect to the relay server','Check your internet connection. Retrying automatically.');
+    else if(t==='browser-incompatible'){giveUp=true;msg('This browser does not support live video','Please open this page in the latest version of Chrome, Edge or Safari.')}
+  });
+  p.on('disconnected',()=>{if(p===peer)setTimeout(()=>{try{!p.destroyed&&p.reconnect()}catch(e){}},2000)});
+}
+// 창이 가려져도 중계 서버에 '살아 있음' 신호
+setInterval(()=>{if(peer&&!peer.destroyed&&!peer.disconnected){try{peer.socket&&peer.socket.send({type:'HEARTBEAT'})}catch(e){}}},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!got)connect()});
+
+$('retry').onclick=()=>{giveUp=false;connect()};
+$('fs').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+$('shot').onclick=()=>{
+  if(!v.videoWidth){msg('No video yet','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
+  const W=v.videoWidth,H=v.videoHeight,odd=rot%180!==0;   // 보이는 모양대로 저장 (뒤집기·회전 반영)
+  const c=document.createElement('canvas');c.width=odd?H:W;c.height=odd?W:H;
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.scale(fx,fy);x.rotate(rot*Math.PI/180);x.drawImage(v,-W/2,-H/2);
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',0.92);
+  a.download='ipcam_'+ID+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';
+  document.body.appendChild(a);a.click();a.remove();
+};
+// 화면 뒤집기·돌리기 (보는 화면만 바뀜, 모두 화면 기준: 90도 돌린 뒤에도 '좌우'는 화면의 좌우)
+let rot=0,fx=1,fy=1;
+function applyView(){
+  const odd=rot%180!==0;
+  v.style.inset='auto';v.style.left='50%';v.style.top='50%';
+  v.style.width=odd?innerHeight+'px':'100%';v.style.height=odd?innerWidth+'px':'100%';
+  v.style.transform='translate(-50%,-50%) scale('+fx+','+fy+') rotate('+rot+'deg)';
+}
+$('flipV').onclick=()=>{fy=-fy;applyView()};
+$('flipH').onclick=()=>{fx=-fx;applyView()};
+$('rotR').onclick=()=>{rot=(rot+90)%360;applyView()};
+$('rotL').onclick=()=>{rot=(rot+270)%360;applyView()};
+addEventListener('resize',applyView);
+
+// 동영상 저장: 누르면 녹화 시작, 다시 누르면 끝내고 파일로 저장. 화면에 보이는 모양(뒤집기·회전 반영) 그대로, 소리는 없음
+let rec=null,recDraw=null,recTick=null;
+$('rec').onclick=()=>{
+  if(rec){if(rec.state!=='inactive')rec.stop();return}
+  if(!v.videoWidth){msg('No video yet','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
+  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){alert('This browser does not support saving video.');return}
+  const pad=n=>String(n).padStart(2,'0');
+  const odd=rot%180!==0,cv=document.createElement('canvas');
+  cv.width=(odd?v.videoHeight:v.videoWidth)&~1;cv.height=(odd?v.videoWidth:v.videoHeight)&~1;   // 시작할 때의 방향으로 크기를 정함
+  const x=cv.getContext('2d');
+  const draw=()=>{
+    const W=v.videoWidth,H=v.videoHeight;if(!W)return;
+    const o=rot%180!==0,k=Math.min(cv.width/(o?H:W),cv.height/(o?W:H));
+    x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+    x.save();x.translate(cv.width/2,cv.height/2);x.scale(fx*k,fy*k);x.rotate(rot*Math.PI/180);
+    x.drawImage(v,-W/2,-H/2,W,H);x.restore();
+  };
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let r;
+  try{r=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}
+  catch(e){alert('Could not start saving video: '+e.message);return}
+  const chunks=[];
+  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{
+    clearInterval(recDraw);clearInterval(recTick);rec=null;
+    $('rec').textContent='Save video';$('rec').classList.remove('on');
+    if(!chunks.length)return;
+    const type=r.mimeType||mime||'video/webm',d=new Date();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));
+    a.download='ipcam_'+ID+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+(/mp4/.test(type)?'.mp4':'.webm');
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  };
+  rec=r;draw();recDraw=setInterval(draw,1000/30);r.start(1000);
+  const t0=Date.now();
+  const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='■ Stop & save '+pad(Math.floor(s/60))+':'+pad(s%60)};
+  tick();recTick=setInterval(tick,1000);$('rec').classList.add('on');
+};
+startPeer();
+})();
+</script>
+</body>
+</html>

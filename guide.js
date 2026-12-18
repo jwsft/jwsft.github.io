@@ -8,8 +8,18 @@
   var me = document.currentScript;
   var hasSleep = !!(me && me.getAttribute('data-sleep') === '1');
   var hasPip = !!(me && me.getAttribute('data-pip') === '1');
+  var en = document.documentElement.lang === 'en';   // 영어 페이지(/en/)면 영어 안내
 
-  var items = [
+  var items = en ? [
+    ['No security key', 'Anyone who knows the access address can watch this camera. Use an ID that others cannot easily guess, and do not film anyone without their consent.'],
+    ['Battery safety', 'Leaving a phone plugged in 24 hours a day can make an old battery swell. If your phone has a charge limit feature (for example 80%), turn it on. Do not use a phone whose battery is swollen or whose back panel is lifting. Keep it where it will not get hot, away from flammable objects. If it feels hot to the touch, unplug the charger right away and stop using it.', 'warn'],
+    ['Old phones', 'Very old smartphones may no longer receive updates, so live video may not work. Update Chrome (Android) or Safari (iPhone) to the latest version.'],
+    ['Keep the screen on', 'This page works properly only while this screen stays on and is not interrupted by other apps.' +
+      (hasSleep ? ' While streaming, tapping [🌙 Sleep screen] covers the screen in black, which helps extend battery and screen life.' : '') +
+      (hasPip ? ' On Android, if the streaming video floats in a small window (PIP), streaming continues while you use other apps. Do not close the small window.' : '')],
+    ['Recovery from interruptions', 'If Wi-Fi drops briefly, it reconnects automatically. But if the phone is turned off and on again, you must run this page again. In the phone settings, set [Screen timeout] to the longest time.'],
+    ['Turn off power saving', 'Turn off [Power saving mode] on this phone. When power saving is on, this screen may stop.']
+  ] : [
     ['보안 키 없음', '접속 주소를 아는 사람은 누구나 이 카메라 영상을 볼 수 있습니다. 타인이 짐작하기 어려운 아이디를 쓰고, 다른 사람의 동의 없이 촬영하지 마세요.'],
     ['배터리 안전', '24시간 충전기에 꽂아 두면 오래된 배터리가 부풀 수 있습니다. 충전 제한(예: 80%) 기능이 있으면 켜 두세요. 배터리가 부풀었거나 뒷면이 들뜬 휴대폰은 쓰지 마세요. 뜨거워지지 않는 곳, 불에 타기 쉬운 물건과 떨어진 곳에 두세요. 만져서 뜨거우면 바로 충전기를 뽑고 사용을 멈추세요.', 'warn'],
     ['오래된 휴대폰', '너무 오래된 스마트폰은 업데이트가 중단되어 실시간 영상이 안 될 수 있습니다. 크롬(안드로이드)·사파리(아이폰)를 최신 버전으로 업데이트하세요.'],
@@ -51,12 +61,12 @@
     box.setAttribute('aria-modal', 'true');
     box.innerHTML =
       '<div class="g-in"><div class="g-card">' +
-      '<h2>📱 시작하기 전에 꼭 읽어 주세요</h2>' +
-      '<p class="g-lead">안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.</p>' +
+      '<h2>' + (en ? '📱 Please read before you start' : '📱 시작하기 전에 꼭 읽어 주세요') + '</h2>' +
+      '<p class="g-lead">' + (en ? 'To use a spare phone as a CCTV or IP cam for a long time, please check the items below first.' : '안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.') + '</p>' +
       '<ol>' + items.map(function (it) {
         return '<li' + (it[2] ? ' class="' + it[2] + '"' : '') + '><b>' + esc(it[0]) + '</b> — ' + esc(it[1]) + '</li>';
       }).join('') + '</ol>' +
-      '<button type="button" id="jwGuideOk">확인했습니다 · 시작하기</button>' +
+      '<button type="button" id="jwGuideOk">' + (en ? 'I have read this · Start' : '확인했습니다 · 시작하기') + '</button>' +
       '</div></div>';
     document.body.appendChild(box);
     document.documentElement.classList.add('jw-guide-open');

@@ -8,6 +8,7 @@ https://jwsft.github.io
 - `help.html` — 커플룩 도움말 목차 (앱의 [도움말] 이 여는 페이지)
 - `help/*.html` — 도움말 각 쪽 (README 의 "## 제목" 하나에 한 파일)
 - `snow.html` — 눈 내리는 애니메이션 (눈 형태 10가지 · 배경 10가지 선택)
+- `en/` — 영어 버전 (`index.html`, `couplelook.html`, `gshomedowoomi.html`, `IPcam/`). 한국어 쪽을 고치면 영어 쪽도 같이 고칩니다.
 
 커플룩 설명서와 APK는 [jwsft/couplelook](https://github.com/jwsft/couplelook) 에 있습니다.
 
