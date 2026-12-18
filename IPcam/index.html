@@ -110,6 +110,7 @@ function ipcamMain(){   // 처음 안내를 확인한 뒤 시작 (PC 브라우�
 const $=id=>document.getElementById(id);
 let MAX_VIEWERS=1;   // 최대 동시 연결 수 (화면에서 입력, 기본 1. 저장값은 store 다음 줄에서 읽음)
 const store={get(k){try{return localStorage.getItem('jwipcam.'+k)}catch(e){return null}},set(k,x){try{localStorage.setItem('jwipcam.'+k,x)}catch(e){}}};
+for(const k of ['tel','maxv','facing']){try{localStorage.removeItem('jwipcam.'+k)}catch(e){}}   // 접속할 때마다 저장된 데이터를 지우고 처음부터 시작
 MAX_VIEWERS=Math.min(10,Math.max(1,parseInt(store.get('maxv'),10)||1));
 function qrImg(box,text,cell){box.textContent='';box.classList.remove('show');if(typeof qrcode==='undefined')return;
   try{const q=qrcode(0,'M');q.addData(text);q.make();const img=document.createElement('img');img.src=q.createDataURL(cell||5,2);img.alt='QR 코드';box.appendChild(img);box.classList.add('show')}catch(e){}}
