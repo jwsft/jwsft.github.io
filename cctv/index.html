@@ -153,6 +153,7 @@
 </style>
 </head>
 <body>
+<script src="../guide.js"></script>   <!-- 시작 전 안내 (공통, 매번 맨 처음) -->
 <div id="alertBox" role="alertdialog" aria-modal="true" aria-labelledby="abTitle">
   <div class="ab">
     <div class="ab-title" id="abTitle"></div>
@@ -391,7 +392,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VERSION = 49;   // 소스 수정 때마다 1씩 증가
+  const APP_VERSION = 50;   // 소스 수정 때마다 1씩 증가
   const LEGAL_TEXT =
     "이 CCTV 앱은 '정우소프트웨어'에서 무료로 제공합니다.\n\n" +
     "본 앱의 사용 및 그 결과로 발생하는 어떠한 손해(오작동, 미탐지, 녹화·전송 실패나 지연 등 포함)에 대해서도 정우소프트웨어는 일절 책임지지 않습니다.\n\n" +
