@@ -226,7 +226,7 @@ async function toJpeg(cv,q){   // canvas → JPEG (ArrayBuffer, 실패하면 nul
 //      카메라 영상(v)을 canvas(wc)에 그린 뒤 글자를 얹고, 그 canvas 를 영상(outStream)으로 시청자에게 보냄
 const wc=document.createElement('canvas'),wx=wc.getContext('2d');
 const outStream=wc.captureStream(25);
-const WM_TXT='Jungwoo Software , https://jwsft.github.io/',WM_FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+const WM_TXT='JungWoo Software , https://jwsft.github.io/',WM_FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 let wmFs=0,wmKey='';
 function wmDraw(){
   const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;
