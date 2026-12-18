@@ -40,6 +40,9 @@ button:active{transform:scale(.98)}
 .hint{font-size:12.5px;color:var(--dim)}
 #maxv{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label{font-size:13px;font-weight:600;color:#c9ced8;margin-bottom:-4px}
+#wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
+#telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
+#telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
 #telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
 #tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
 #onBox{display:flex;flex-direction:column;gap:10px}#onBox.hide{display:none}
@@ -89,6 +92,11 @@ body.pc main{display:none}body.pc #pc{display:block}
       <label for="maxv">최대 동시 연결 수 (1~10명)</label>
       <input type="number" id="maxv" inputmode="numeric" min="1" max="10" step="1" value="1">
       <div class="hint">한 번에 볼 수 있는 사람 수입니다. 보는 사람마다 영상을 따로 보내므로 많을수록 휴대폰 데이터·배터리를 더 씁니다. (IPcamBridge 도 1명으로 셉니다)</div>
+      <label for="wmUser">사용자 워터마크 문구 (비워 두면 없음)</label>
+      <input type="text" id="wmUser" autocomplete="off" spellcheck="false" maxlength="30" placeholder="예: 우리집 현관">
+      <label>워터마크 위치</label>
+      <div class="row"><label class="seg"><input type="radio" name="wmPos" value="top" checked>상</label><label class="seg"><input type="radio" name="wmPos" value="mid">중</label></div>
+      <div class="hint">입력한 문구가 영상의 위쪽(상) 또는 가운데(중)에 가로 가운데로 새겨져 송출됩니다.</div>
       <div class="row"><button class="pri" id="telSave">확 인</button><button id="telCancel">취소</button></div>
     </div>
     <div id="onBox">
@@ -112,6 +120,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 function ipcamMain(){   // 처음 안내를 확인한 뒤 시작 (PC 브라우저 확인도 그다음)
 const $=id=>document.getElementById(id);
 let MAX_VIEWERS=1;   // 최대 동시 연결 수 (화면에서 입력, 기본 1. 저장값은 store 다음 줄에서 읽음)
+let WM_USER='',WM_POS='top';   // 사용자 워터마크 문구와 위치 (top=상, mid=중). 저장하지 않음 → 접속할 때마다 처음부터
 const store={get(k){try{return localStorage.getItem('jwipcam.'+k)}catch(e){return null}},set(k,x){try{localStorage.setItem('jwipcam.'+k,x)}catch(e){}}};
 for(const k of ['tel','maxv','facing']){try{localStorage.removeItem('jwipcam.'+k)}catch(e){}}   // 접속할 때마다 저장된 데이터를 지우고 처음부터 시작
 MAX_VIEWERS=Math.min(10,Math.max(1,parseInt(store.get('maxv'),10)||1));
@@ -132,7 +141,7 @@ const link=()=>PAGE_URL+TEL;
 const telFmt=t=>t.length===11?t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7):t.length===10?t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6):t;
 function telAsk(edit){
   $('telBox').classList.add('show');$('onBox').classList.add('hide');
-  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('maxv').value=MAX_VIEWERS;$('res').textContent='';
+  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('maxv').value=MAX_VIEWERS;$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;$('res').textContent='';
   setTimeout(()=>$('tel').focus(),100);
 }
 function telDone(){$('telBox').classList.remove('show');$('onBox').classList.remove('hide')}
@@ -148,13 +157,15 @@ $('telSave').onclick=()=>{
   }
   const mv=Number($('maxv').value);
   if(!Number.isInteger(mv)||mv<1||mv>10){$('res').textContent='최대 동시 연결 수는 1~10 사이의 숫자로 입력하세요.';return}
-  const changed=t!==TEL,mvChanged=mv!==MAX_VIEWERS;
-  TEL=t;ID='jwcam-'+t;store.set('tel',t);MAX_VIEWERS=mv;store.set('maxv',String(mv));telDone();
+  const wu=$('wmUser').value.trim().slice(0,30),wp=document.querySelector('input[name=wmPos]:checked').value;
+  const changed=t!==TEL,mvChanged=mv!==MAX_VIEWERS,wmChanged=wu!==WM_USER||wp!==WM_POS;
+  TEL=t;ID='jwcam-'+t;store.set('tel',t);MAX_VIEWERS=mv;store.set('maxv',String(mv));WM_USER=wu;WM_POS=wp;telDone();
   if(changed||!peer||peer.destroyed)startPeer();ui();
-  $('res').textContent=changed?'접속 주소를 만들었습니다.':mvChanged?'최대 동시 연결 수를 '+mv+'명으로 바꿨습니다. (지금 보고 있는 사람은 그대로)':'';
+  $('res').textContent=changed?'접속 주소를 만들었습니다.':mvChanged?'최대 동시 연결 수를 '+mv+'명으로 바꿨습니다. (지금 보고 있는 사람은 그대로)':wmChanged?'워터마크를 바꿨습니다.':'';
 };
 $('tel').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
 $('maxv').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
+$('wmUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
 $('telCancel').onclick=()=>{telDone();$('res').textContent=''};
 $('telEdit').onclick=()=>telAsk(true);
 
@@ -184,6 +195,13 @@ function wmDraw(){
   wx.lineJoin='round';wx.lineWidth=Math.max(2,wmFs/5);wx.strokeStyle='rgba(0,0,0,.75)';wx.fillStyle='rgba(255,255,255,.92)';
   wx.strokeText(WM_TXT,m,y1);wx.fillText(WM_TXT,m,y1);
   wx.strokeText(t2,m,y2);wx.fillText(t2,m,y2);
+  if(WM_USER){   // 사용자 워터마크: 위쪽(상) 또는 가운데(중), 가로 가운데. 길면 글자를 줄여 화면 안에 맞춤
+    let ufs=Math.round(wmFs*1.5);wx.font='700 '+ufs+'px '+WM_FONT;
+    const uw=wx.measureText(WM_USER).width;if(uw>w*0.94){ufs=Math.max(8,Math.floor(ufs*w*0.94/uw));wx.font='700 '+ufs+'px '+WM_FONT}
+    wx.textAlign='center';wx.textBaseline=WM_POS==='mid'?'middle':'top';wx.lineWidth=Math.max(2,ufs/5);
+    const uy=WM_POS==='mid'?h/2:m;
+    wx.strokeText(WM_USER,w/2,uy);wx.fillText(WM_USER,w/2,uy);
+  }
 }
 setInterval(wmDraw,40);
 
