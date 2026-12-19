@@ -117,6 +117,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 <script>
 /* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
 var jwErr=[];window.onerror=function(m,u,l){jwErr.push(m+' (줄 '+l+')');};
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwErr.push('Promise 오류: '+(r&&(r.message||r)))});
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
 if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
 /* 진단 정보: 문제가 생기면 [진단 정보]를 눌러 나온 글을 알려 주세요 */
@@ -786,7 +787,23 @@ function ipcamMain() {
     };
     p.on('connection', function (conn) {
       dbg('시청자 접속: ' + conn.peer);
+      conn.on('open', function () {
+        return dbg('데이터 연결 열림');
+      });
+      conn.on('error', function (er) {
+        return dbg('데이터 연결 오류: ' + (er && (er.message || er.type) || er));
+      });
+      conn.on('close', function () {
+        return dbg('데이터 연결 닫힘');
+      });
+      {
+        var cpc = conn.peerConnection;
+        if (cpc) cpc.addEventListener('iceconnectionstatechange', function () {
+          return dbg('데이터 ICE: ' + cpc.iceConnectionState);
+        });
+      }
       conn.on('data', function (d) {
+        dbg('받은 데이터: ' + (typeof d === 'string' ? d.slice(0, 30) : Object.prototype.toString.call(d)));
         var wantJpeg = false;
         try {
           var t = typeof d === 'string' ? d : d instanceof ArrayBuffer ? new TextDecoder().decode(d) : '';
@@ -813,6 +830,7 @@ function ipcamMain() {
           var call = p.call(conn.peer, outStream);
           viewers.set(conn.peer, call);
           ui();
+          dbg('영상 연결 시작 (영상 트랙 ' + outStream.getVideoTracks().length + '개)');
           var bye = function bye() {
             if (viewers.get(conn.peer) === call) {
               viewers.delete(conn.peer);

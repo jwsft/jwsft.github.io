@@ -116,6 +116,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 <script>
 /* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
 var jwErr=[];window.onerror=function(m,u,l){jwErr.push(m+' (줄 '+l+')');};
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwErr.push('Promise 오류: '+(r&&(r.message||r)))});
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
 if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
 /* 진단 정보: 문제가 생기면 [진단 정보]를 눌러 나온 글을 알려 주세요 */
@@ -408,7 +409,10 @@ function startPeer(){
   const dbg=m=>{try{jwErr.push(m);if(jwErr.length>20)jwErr.shift()}catch(e){}};   // [진단 정보]에 표시 (연결 문제 확인용)
   p.on('connection',conn=>{
     dbg('시청자 접속: '+conn.peer);
+    conn.on('open',()=>dbg('데이터 연결 열림'));conn.on('error',er=>dbg('데이터 연결 오류: '+(er&&(er.message||er.type)||er)));conn.on('close',()=>dbg('데이터 연결 닫힘'));
+    {const cpc=conn.peerConnection;if(cpc)cpc.addEventListener('iceconnectionstatechange',()=>dbg('데이터 ICE: '+cpc.iceConnectionState))}
     conn.on('data',d=>{
+      dbg('받은 데이터: '+(typeof d==='string'?d.slice(0,30):Object.prototype.toString.call(d)));
       // PC 프로그램(gsHomeDowoomi 등)은 {"mode":"jpeg"} 를 보냄 → 영상 대신 JPEG 사진을 한 장씩 보냄
       let wantJpeg=false;
       try{const t=typeof d==='string'?d:(d instanceof ArrayBuffer?new TextDecoder().decode(d):'');wantJpeg=t.indexOf('"mode":"jpeg"')>=0}catch(e){}
@@ -417,7 +421,7 @@ function startPeer(){
       if(!slotFree(conn))return;
       try{
         const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
-        const call=p.call(conn.peer,outStream);viewers.set(conn.peer,call);ui();
+        const call=p.call(conn.peer,outStream);viewers.set(conn.peer,call);ui();dbg('영상 연결 시작 (영상 트랙 '+outStream.getVideoTracks().length+'개)');
         const bye=()=>{if(viewers.get(conn.peer)===call){viewers.delete(conn.peer);ui()}};
         call.on('close',bye);call.on('error',err=>{dbg('call 오류: '+(err&&(err.message||err.type)||err));bye()});conn.on('close',bye);
         const pc=call.peerConnection;let dcT=null;
