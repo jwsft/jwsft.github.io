@@ -113,7 +113,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </ol>
 <button type="button" class="last" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
 </div></div></div>
-<div id="oldMsg">이 휴대폰의 브라우저가 너무 오래되어 촬영 기능을 실행할 수 없습니다. 크롬(안드로이드)·사파리(아이폰)를 최신 버전으로 업데이트해 주세요.</div>
+<div id="oldMsg">이 브라우저는 촬영 기능을 지원하지 않습니다(삼성 인터넷 구버전 등). 크롬(안드로이드)·사파리(아이폰)로 이 주소를 열어 주세요. 크롬은 최신 버전으로 업데이트하면 더 좋습니다.</div>
 <script>
 /* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
 var jwErr=[];window.onerror=function(m,u,l){jwErr.push(m+' (줄 '+l+')');};
@@ -144,7 +144,9 @@ function jwGuideOk(){
   var g=document.getElementById('jwGuide');if(g)g.style.display='none';
   window.scrollTo(0,0);
   function go(){
-    if(typeof ipcamMain==='function'){ipcamMain()}
+    /* 카메라(getUserMedia)와 영상 송출(captureStream)을 못 쓰는 브라우저는 시작하지 않고 안내만 보여 줌 */
+    var ok=typeof ipcamMain==='function'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;
+    if(ok){ipcamMain()}
     else{document.getElementById('oldMsg').style.display='block';jwShowDiag()}
   }
   if(document.readyState==='complete')go();else window.addEventListener('load',go);
