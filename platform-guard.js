@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. */
 // 다운로드 버튼 기기 확인
 // data-only="android" : 안드로이드 폰 브라우저에서만 다운로드
 // data-only="windows" : 윈도우 PC 브라우저에서만 다운로드

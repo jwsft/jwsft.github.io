@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. */
 // IPcam/index.html -> IPcam/legacy.html + peerjs.legacy.js + legacy-polyfill.js (구형 문법 ES5 버전) 생성
 // 사용: npm i @babel/core @babel/preset-env es6-promise acorn  후  node build-legacy.js <사이트 폴더>
 // index.html 을 고친 뒤에는 이 스크립트를 다시 실행해 legacy 파일을 새로 만든다.

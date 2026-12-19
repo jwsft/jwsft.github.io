@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. */
 // guide.js - 휴대폰 CCTV / IP cam 페이지 공통 '시작하기 전에 꼭 읽어 주세요' 안내 (정우소프트웨어)
 // 쓰는 곳: IPcam/ (IP cam 원격CCTV), camera/ (공유 카메라), cctv/ (단독 CCTV)
 // 페이지를 열 때마다 맨 처음에 화면 전체를 덮고 보이며, [확인했습니다 · 시작하기]를 눌러야 닫힌다.
