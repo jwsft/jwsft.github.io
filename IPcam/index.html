@@ -115,6 +115,28 @@ body.pc main{display:none}body.pc #pc{display:block}
 <div id="oldMsg">이 휴대폰의 브라우저가 너무 오래되어 촬영 기능을 실행할 수 없습니다. 크롬(안드로이드)·사파리(아이폰)를 최신 버전으로 업데이트해 주세요.</div>
 <script>
 /* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
+var jwErr=[];window.onerror=function(m,u,l){jwErr.push(m+' (줄 '+l+')');};
+/* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
+if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
+/* 진단 정보: 문제가 생기면 [진단 정보]를 눌러 나온 글을 알려 주세요 */
+function jwDiag(){
+  var w=window,n=navigator,t=[];
+  function y(k,v){t.push(k+': '+(v?'예':'아니오'))}
+  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전'));
+  t.push('UA: '+n.userAgent);
+  y('Promise',typeof Promise!=='undefined');
+  y('Map',typeof Map!=='undefined');
+  y('Worker',typeof Worker!=='undefined');
+  y('WebSocket',typeof WebSocket!=='undefined');
+  y('getUserMedia(새 방식)',!!(n.mediaDevices&&n.mediaDevices.getUserMedia));
+  y('getUserMedia(옛 방식)',!!(n.getUserMedia||n.webkitGetUserMedia||n.mozGetUserMedia));
+  y('RTCPeerConnection',!!(w.RTCPeerConnection||w.webkitRTCPeerConnection));
+  y('https',location.protocol==='https:');
+  t.push('ipcamMain: '+(typeof ipcamMain));
+  t.push('오류: '+(jwErr.length?jwErr.join(' | '):'없음'));
+  return t.join('\n');
+}
+function jwShowDiag(){var d=document.getElementById('diag');d.textContent=jwDiag();d.style.display=d.style.display==='block'?'none':'block'}
 var jwStarted=false;
 function jwGuideOk(){
   if(jwStarted)return;jwStarted=true;
@@ -122,7 +144,7 @@ function jwGuideOk(){
   window.scrollTo(0,0);
   function go(){
     if(typeof ipcamMain==='function'){ipcamMain()}
-    else{document.getElementById('oldMsg').style.display='block'}
+    else{document.getElementById('oldMsg').style.display='block';jwShowDiag()}
   }
   if(document.readyState==='complete')go();else window.addEventListener('load',go);
 }
@@ -181,6 +203,8 @@ function jwGuideOk(){
 </main>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
+<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a></p>
+<pre id="diag" style="display:none;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script>
