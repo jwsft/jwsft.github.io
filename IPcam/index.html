@@ -222,6 +222,15 @@ function jwDiag(){
 }
 function jwShowDiag(){var d=document.getElementById('diag');if(!d)return;d.textContent=jwDiag();d.style.display='block'}
 function jwCopyDiag(a){var t=document.createElement('textarea'),ok=false;t.value=jwDiag();t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);a.textContent=ok?'복사됨':'복사 실패'}
+/* 진단 정보 메일 보내기: 공유 기능이 되면 파일로 첨부해 메일 앱을 열고, 안 되면 파일 저장 + 메일 본문에 앞부분 넣기 */
+function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='jungwoosw@naver.com',sub='IP cam 진단 정보 ('+(window.jwBuild||'')+')';
+  function fallback(){var done=false;
+    try{var b=new Blob([t],{type:'text/plain'}),u=(window.URL||window.webkitURL).createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;l.style.display='none';document.body.appendChild(l);l.click();document.body.removeChild(l);done=true}catch(e){}
+    a.textContent=done?'파일 저장됨 - 메일에 첨부하세요':'메일 본문에 넣었습니다';
+    setTimeout(function(){location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent((done?'(저장된 '+fn+' 파일을 첨부해 주세요)\n\n':'')+t.slice(0,1200))},700)}
+  try{if(window.File&&navigator.canShare&&navigator.share){var f=new File([t],fn,{type:'text/plain'});
+      if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:sub,text:'IP cam 진단 정보 ('+to+')'}).then(function(){a.textContent='공유함'},function(e){if(e&&e.name!=='AbortError')fallback()});return}}}catch(e){}
+  fallback()}
 /* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
 setInterval(jwShowDiag,2000);
 var jwStarted=false;
@@ -292,7 +301,7 @@ function jwGuideOk(){
 </main>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
-<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a></p>
+<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a></p>
 <pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
