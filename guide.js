@@ -8,7 +8,6 @@
   var me = document.currentScript;
   var hasSleep = !!(me && me.getAttribute('data-sleep') === '1');
   var hasPip = !!(me && me.getAttribute('data-pip') === '1');
-  var topBtn = !!(me && me.getAttribute('data-topbtn') === '1');   // data-topbtn="1": 확인 버튼을 맨 위에도 하나 더 둠
   var en = document.documentElement.lang === 'en';   // 영어 페이지(/en/)면 영어 안내
 
   var items = en ? [
@@ -32,14 +31,16 @@
   ];
 
   var css =
-    '#jwGuide{position:fixed;inset:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;' +
+    '#jwGuide{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;' +
     'color:#eef0f4;font:15px/1.6 "Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;text-align:left}' +
     '#jwGuide *{box-sizing:border-box}' +
-    '#jwGuide .g-in{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}' +
-    '#jwGuide .g-card{background:#111318;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}' +
+    '#jwGuide .g-in{max-width:560px;margin:0 auto;padding:16px 14px 24px;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}' +
+    '#jwGuide .g-card{background:#111318;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px}' +
+    '#jwGuide .g-card>*+*{margin-top:12px}' +
     '#jwGuide h2{margin:0;font-size:19px;font-weight:700;color:#eef0f4}' +
     '#jwGuide .g-lead{margin:0;color:#c9ced8;font-size:14px}' +
-    '#jwGuide ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:14px;color:#c9ced8}' +
+    '#jwGuide ol{margin:0;padding-left:22px;font-size:14px;color:#c9ced8}' +
+    '#jwGuide ol>li+li{margin-top:12px}' +
     '#jwGuide li b{color:#eef0f4}#jwGuide li.warn{color:#ffd8a8}#jwGuide li.warn b{color:#ffb454}' +
     '#jwGuide button{width:100%;min-height:50px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;border-radius:12px;' +
     'background:#eef0f4;color:#0a0b0e;border:0;margin-top:4px}' +
@@ -63,7 +64,6 @@
     var okLabel = en ? 'I have read this · Start' : '확인했습니다 · 시작하기';
     box.innerHTML =
       '<div class="g-in"><div class="g-card">' +
-      (topBtn ? '<button type="button" class="jwGuideOk">' + okLabel + '</button>' : '') +
       '<h2>' + (en ? '📱 Please read before you start' : '📱 시작하기 전에 꼭 읽어 주세요') + '</h2>' +
       '<p class="g-lead">' + (en ? 'To use a spare phone as a CCTV or IP cam for a long time, please check the items below first.' : '안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.') + '</p>' +
       '<ol>' + items.map(function (it) {
