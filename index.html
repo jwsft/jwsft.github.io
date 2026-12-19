@@ -477,9 +477,9 @@ addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{pad
 })();
 </script>
 <script>
-/* 배너 동영상: 원본 속도의 70%로 재생 */
+/* 배너 동영상: 원본 속도의 50%로 재생 */
 (function(){var v=document.getElementById('bannerVid');if(!v)return;
-  function r(){v.defaultPlaybackRate=0.7;v.playbackRate=0.7}
+  function r(){v.defaultPlaybackRate=0.5;v.playbackRate=0.5}
   r();['loadedmetadata','loadeddata','play','playing'].forEach(function(t){v.addEventListener(t,r)});
   var p=v.play();if(p&&p.catch)p.catch(function(){});
 })();
