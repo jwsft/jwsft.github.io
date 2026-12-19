@@ -784,9 +784,35 @@ function ipcamMain() {
     var dbg = function dbg(m) {
       try {
         jwErr.push(m);
-        if (jwErr.length > 20) jwErr.shift();
+        if (jwErr.length > 30) jwErr.shift();
       } catch (e) {}
     };
+    function watchPc(pc, tag) {
+      if (!pc) {
+        dbg(tag + ' peerConnection 없음');
+        return;
+      }
+      var last = '',
+        types = {};
+      pc.addEventListener('icecandidate', function (e) {
+        if (e.candidate) {
+          var m = / typ (\w+)/.exec(e.candidate.candidate || '');
+          var t = m ? m[1] : '?';
+          types[t] = (types[t] || 0) + 1;
+        } else dbg(tag + ' 후보 수집 끝: ' + JSON.stringify(types));
+      });
+      var iv = setInterval(function () {
+        var st = [pc.signalingState, pc.iceConnectionState, pc.iceGatheringState, pc.remoteDescription && pc.remoteDescription.type || '-', pc.localDescription && pc.localDescription.type || '-'].join('/');
+        if (st !== last) {
+          last = st;
+          dbg(tag + ' 상태 ' + st);
+        }
+        if (pc.iceConnectionState === 'closed') clearInterval(iv);
+      }, 500);
+      setTimeout(function () {
+        return clearInterval(iv);
+      }, 120000);
+    }
     p.on('connection', function (conn) {
       dbg('시청자 접속: ' + conn.peer);
       conn.on('open', function () {
@@ -798,12 +824,9 @@ function ipcamMain() {
       conn.on('close', function () {
         return dbg('데이터 연결 닫힘');
       });
-      {
-        var cpc = conn.peerConnection;
-        if (cpc) cpc.addEventListener('iceconnectionstatechange', function () {
-          return dbg('데이터 ICE: ' + cpc.iceConnectionState);
-        });
-      }
+      setTimeout(function () {
+        return watchPc(conn.peerConnection, '데이터');
+      }, 100);
       conn.on('data', function (d) {
         dbg('받은 데이터: ' + (typeof d === 'string' ? d.slice(0, 30) : Object.prototype.toString.call(d)));
         var wantJpeg = false;

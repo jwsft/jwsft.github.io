@@ -408,11 +408,22 @@ function startPeer(){
   const p=peer=new Peer(ID,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
   ui('중계 서버 연결 중…');
   p.on('open',()=>{if(p!==peer)return;ready=true;ui()});
-  const dbg=m=>{try{jwErr.push(m);if(jwErr.length>20)jwErr.shift()}catch(e){}};   // [진단 정보]에 표시 (연결 문제 확인용)
+  const dbg=m=>{try{jwErr.push(m);if(jwErr.length>30)jwErr.shift()}catch(e){}};   // [진단 정보]에 표시 (연결 문제 확인용)
+  // 연결 진행 상태 기록 (signaling/ice/수집/원격설명/로컬설명 이 바뀔 때마다 + 수집한 후보 종류)
+  function watchPc(pc,tag){
+    if(!pc){dbg(tag+' peerConnection 없음');return}
+    let last='',types={};
+    pc.addEventListener('icecandidate',e=>{if(e.candidate){const m=/ typ (\w+)/.exec(e.candidate.candidate||'');const t=m?m[1]:'?';types[t]=(types[t]||0)+1}else dbg(tag+' 후보 수집 끝: '+JSON.stringify(types))});
+    const iv=setInterval(()=>{
+      const st=[pc.signalingState,pc.iceConnectionState,pc.iceGatheringState,(pc.remoteDescription&&pc.remoteDescription.type)||'-',(pc.localDescription&&pc.localDescription.type)||'-'].join('/');
+      if(st!==last){last=st;dbg(tag+' 상태 '+st)}
+      if(pc.iceConnectionState==='closed')clearInterval(iv)},500);
+    setTimeout(()=>clearInterval(iv),120000);
+  }
   p.on('connection',conn=>{
     dbg('시청자 접속: '+conn.peer);
     conn.on('open',()=>dbg('데이터 연결 열림'));conn.on('error',er=>dbg('데이터 연결 오류: '+(er&&(er.message||er.type)||er)));conn.on('close',()=>dbg('데이터 연결 닫힘'));
-    {const cpc=conn.peerConnection;if(cpc)cpc.addEventListener('iceconnectionstatechange',()=>dbg('데이터 ICE: '+cpc.iceConnectionState))}
+    setTimeout(()=>watchPc(conn.peerConnection,'데이터'),100);
     conn.on('data',d=>{
       dbg('받은 데이터: '+(typeof d==='string'?d.slice(0,30):Object.prototype.toString.call(d)));
       // PC 프로그램(gsHomeDowoomi 등)은 {"mode":"jpeg"} 를 보냄 → 영상 대신 JPEG 사진을 한 장씩 보냄
