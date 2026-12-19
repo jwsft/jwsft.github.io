@@ -138,7 +138,9 @@ function jwDiag(){
   t.push('오류: '+(jwErr.length?jwErr.join(' | '):'없음'));
   return t.join('\n');
 }
-function jwShowDiag(){var d=document.getElementById('diag');d.textContent=jwDiag();d.style.display=d.style.display==='block'?'none':'block'}
+function jwShowDiag(){var d=document.getElementById('diag');if(!d)return;d.textContent=jwDiag();d.style.display='block'}
+/* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
+setInterval(jwShowDiag,2000);
 var jwStarted=false;
 function jwGuideOk(){
   if(jwStarted)return;jwStarted=true;
@@ -208,7 +210,7 @@ function jwGuideOk(){
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
 <p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a></p>
-<pre id="diag" style="display:none;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>
+<pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>
 <script src="legacy-polyfill.js"></script>
 <script src="peerjs.legacy.js"></script>
 <script src="qrcode.js"></script>
