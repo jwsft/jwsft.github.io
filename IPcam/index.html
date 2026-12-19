@@ -244,26 +244,27 @@ async function toJpeg(cv,q){   // canvas → JPEG (ArrayBuffer, 실패하면 nul
 const wc=document.createElement('canvas'),wx=wc.getContext('2d');
 const outStream=wc.captureStream(25);
 const WM_TXT='정우 소프트웨어 , https://jwsft.github.io/',WM_FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-let wmFs=0,wmKey='';
+let wmFs=0,wmKey='';const WM_SCALE=0.75;   // 아래 세 줄(회사/날짜시각/ID) 글자 크기 배율. 사용자 워터마크 크기는 그대로
 function wmDraw(){
   if(!viewers.size)return;   // 시청자가 없으면 합성하지 않음 (발열 감소)
   const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;
   if(wc.width!==w||wc.height!==h){wc.width=w;wc.height=h}
   wx.drawImage(v,0,0,w,h);
   if(wmKey!==w+'x'+h){   // 글자 크기: 화면 높이의 3.5%, 가로가 넘치면 줄임
-    let fs=Math.max(12,Math.round(h*0.035));wx.font='700 '+fs+'px '+WM_FONT;
+    let fs=Math.max(9,Math.round(h*0.035*WM_SCALE));wx.font='700 '+fs+'px '+WM_FONT;
     const tw=wx.measureText(WM_TXT).width;if(tw>w*0.94)fs=Math.max(8,Math.floor(fs*w*0.94/tw));
     wmFs=fs;wmKey=w+'x'+h;
   }
   const d=new Date(),z=n=>String(n).padStart(2,'0');
   const t2=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
-  const m=Math.round(wmFs*0.6),y2=h-m,y1=y2-Math.round(wmFs*1.25);
+  const m=Math.round(wmFs*0.6),y3=h-m,y2=y3-Math.round(wmFs*1.25),y1=y2-Math.round(wmFs*1.25);   // 아래부터: ID / 날짜 시각 / 회사
   wx.font='700 '+wmFs+'px '+WM_FONT;wx.textBaseline='bottom';wx.textAlign='left';
   wx.lineJoin='round';wx.lineWidth=Math.max(2,wmFs/5);wx.strokeStyle='rgba(0,0,0,.75)';wx.fillStyle='rgba(255,255,255,.92)';
   wx.strokeText(WM_TXT,m,y1);wx.fillText(WM_TXT,m,y1);
   wx.strokeText(t2,m,y2);wx.fillText(t2,m,y2);
+  if(TEL){const t3='ID:'+TEL;wx.strokeText(t3,m,y3);wx.fillText(t3,m,y3)}
   if(WM_USER){   // 사용자 워터마크: 위쪽(상) 또는 가운데(중), 가로 가운데. 길면 글자를 줄여 화면 안에 맞춤
-    let ufs=Math.round(wmFs*1.5);wx.font='700 '+ufs+'px '+WM_FONT;
+    let ufs=Math.round(wmFs*1.5/WM_SCALE);wx.font='700 '+ufs+'px '+WM_FONT;
     const uw=wx.measureText(WM_USER).width;if(uw>w*0.94){ufs=Math.max(8,Math.floor(ufs*w*0.94/uw));wx.font='700 '+ufs+'px '+WM_FONT}
     wx.textAlign='center';wx.textBaseline=WM_POS==='mid'?'middle':'top';wx.lineWidth=Math.max(2,ufs/5);
     const uy=WM_POS==='mid'?h/2:m;
