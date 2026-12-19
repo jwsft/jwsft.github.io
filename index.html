@@ -39,19 +39,6 @@ a{color:inherit}
 (function(){
   try{history.scrollRestoration='manual'}catch(e){}
   if(location.hash)return;
-  if(/[?&]debug=1/.test(location.search)){   /* 진단 모드: 보호 기능을 끄고 스크롤이 언제/왜 생기는지 화면 위쪽에 표시 */
-    try{history.scrollRestoration='auto'}catch(e){}
-    var lg=[],t0=performance.now(),box;
-    function put(m){lg.push(Math.round(performance.now()-t0)+'ms '+m);if(!box&&document.body){box=document.createElement('pre');box.style.cssText='position:fixed;left:0;top:0;right:0;z-index:99999;margin:0;padding:6px;background:rgba(0,0,0,.85);color:#0f0;font:11px/1.3 monospace;white-space:pre-wrap;max-height:45vh;overflow:hidden;pointer-events:none';document.body.appendChild(box)}if(box)box.textContent=lg.slice(-14).join('\n')}
-    put('start restoration='+history.scrollRestoration+' hash='+location.hash);
-    addEventListener('scroll',function(){put('SCROLL y='+Math.round(scrollY)+'/'+document.documentElement.scrollHeight+' active='+(document.activeElement&&(document.activeElement.id||document.activeElement.tagName)))},{passive:true});
-    ['touchstart','touchmove','mousedown','keydown'].forEach(function(t){addEventListener(t,function(){put(t)},{passive:true})});
-    addEventListener('DOMContentLoaded',function(){put('DOMContentLoaded y='+Math.round(scrollY))});
-    addEventListener('load',function(){put('load y='+Math.round(scrollY))});
-    addEventListener('pageshow',function(e){put('pageshow persisted='+e.persisted)});
-    addEventListener('resize',function(){put('resize h='+innerHeight)});
-    return;
-  }
   var st=document.createElement('style');st.textContent='html,body{overflow-anchor:none}';document.head.appendChild(st);
   var user=false,go=function(){user=true};
   ['touchmove','wheel'].forEach(function(t){addEventListener(t,go,{passive:true})});
