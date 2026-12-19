@@ -129,17 +129,18 @@ footer a{color:#9aa6bb}
 .notice li{margin:6px 0}
 .notice li a,.notice p a{color:var(--acc);overflow-wrap:anywhere}
 .notice-wrap{padding:0 14px}
-.banner{max-width:1080px;margin:24px auto 0;padding:0 14px}
+.banner{max-width:1280px;margin:24px auto 0;padding:0 14px}
 .banner-box{position:relative}
 .banner-big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;word-break:keep-all;pointer-events:none;font:900 clamp(18px,5vw,56px)/1.15 "Noto Sans KR",sans-serif;color:#e8f6ff;-webkit-text-stroke:0;text-shadow:0 0 4px #fff,0 0 10px #29b6ff,0 0 20px #29b6ff,0 0 40px #0a84ff,0 0 80px #0a84ff,0 0 120px #0a84ff;animation:bigBlink 2s steps(1,end) infinite}
 @keyframes bigBlink{0%{opacity:1}80%{opacity:0}}
 .banner-big span{display:block}
 .banner-big span+span{margin-top:1.15em}
 @media (max-width:600px) and (orientation:portrait){.banner-big{font-size:6.3vw}.banner-big span+span{margin-top:3.45em}}
+.banner video{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .banner img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
 <!-- 맨 위 그림: 안 쓰는 휴대폰을 CCTV로 -->
-<div class="banner"><div class="banner-box"><a href="IPcam/"><picture><source media="(max-width:600px) and (orientation:portrait)" srcset="ipcam-banner-tall.webp" width="1000" height="1334"><img src="ipcam-banner-wide.webp" width="1400" height="933" alt="안 쓰는 휴대폰, 이제는 CCTV로 활용하세요! 어린이방, 노약자 침실, 외출 중 거실을 휴대폰으로 확인"></picture></a><div class="banner-big"><span>다운로드 설치 필요없음</span><span>링크만 누르면 즉시 실행 (무료)</span></div></div></div>
+<div class="banner"><div class="banner-box"><a href="IPcam/"><video id="bannerVid" src="ipcam-banner.mp4" poster="ipcam-banner-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="안 쓰는 휴대폰을 CCTV로 활용하는 방법 동영상"></video></a><div class="banner-big"><span>다운로드 설치 필요없음</span><span>링크만 누르면 즉시 실행 (무료)</span></div></div></div>
 <!-- 맨 위 안내: 버려지는 스마트폰 재활용 (IP cam) -->
 <div class="notice-wrap">
 <div class="notice glass">
@@ -473,6 +474,14 @@ addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{pad
   }
   (mq.addEventListener?mq.addEventListener('change',check):mq.addListener(check));
   check();
+})();
+</script>
+<script>
+/* 배너 동영상: 원본 속도의 70%로 재생 */
+(function(){var v=document.getElementById('bannerVid');if(!v)return;
+  function r(){v.defaultPlaybackRate=0.7;v.playbackRate=0.7}
+  r();['loadedmetadata','loadeddata','play','playing'].forEach(function(t){v.addEventListener(t,r)});
+  var p=v.play();if(p&&p.catch)p.catch(function(){});
 })();
 </script>
 <script src="platform-guard.js"></script>
