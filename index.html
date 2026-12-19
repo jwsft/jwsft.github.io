@@ -456,6 +456,23 @@ const pad=()=>{f.style.paddingBottom=Math.ceil(b.offsetHeight+(parseFloat(getCom
 const chk=()=>{const atBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-8;if(atBottom)b.classList.add('show');else b.classList.remove('show')};
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{pad();chk()});addEventListener('load',pad);pad();chk();})();
 </script>
+<script>
+/* 스마트폰 가로 화면이면 전체화면. 브라우저 규칙상 화면을 한 번 터치해야 허용되므로, 자동 시도 후 막히면 가로 화면에서 첫 터치 때 전체화면으로 전환 */
+(function(){
+  var de=document.documentElement;if(!de.requestFullscreen)return;
+  var mq=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');
+  function fs(){return document.fullscreenElement}
+  function enter(){if(mq.matches&&!fs())de.requestFullscreen({navigationUI:'hide'}).catch(function(){})}
+  function leave(){if(!mq.matches&&fs())document.exitFullscreen().catch(function(){})}
+  function onTap(){removeEventListener('pointerup',onTap,true);enter()}
+  function check(){
+    if(mq.matches){enter();if(!fs())addEventListener('pointerup',onTap,true)}
+    else{removeEventListener('pointerup',onTap,true);leave()}
+  }
+  (mq.addEventListener?mq.addEventListener('change',check):mq.addListener(check));
+  check();
+})();
+</script>
 <script src="platform-guard.js"></script>
 </body>
 </html>
