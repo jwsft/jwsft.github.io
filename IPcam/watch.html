@@ -24,6 +24,8 @@ button:active{transform:scale(.98)}
 .top-note span{color:#ffe600;font-size:16px;font-weight:700;animation:noteBlink 1.6s infinite}
 @keyframes noteBlink{0%,60%{opacity:1}75%,85%{opacity:.12}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.top-note span{animation:none}}
+/* 열린 지 3분 후: 노란색 블링크 안내문 -> 회색 non-블링크 (발열 감소) */
+body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9099!important}
 </style>
 </head>
 <body>
@@ -76,5 +78,6 @@ showAddr();
 $('cid').focus();
 })();
 </script>
+<script>setTimeout(function(){document.body.classList.add('calm')},180000);</script>
 </body>
 </html>

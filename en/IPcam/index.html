@@ -67,6 +67,9 @@ button:active{transform:scale(.98)}
 .top-note span{color:#ffe600;font-size:16px;font-weight:700;animation:noteBlink 1.6s infinite}
 @keyframes noteBlink{0%,60%{opacity:1}75%,85%{opacity:.12}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.top-note span{animation:none}}
+/* 열린 지 3분 후: 노란색 블링크 안내문 -> 회색 non-블링크 (발열 감소) */
+body.calm #link,body.calm #note,body.calm #telTitle,body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9099!important}
+body.calm #telSave{animation:none!important;opacity:1!important;background:#4a4e57!important;border-color:#4a4e57!important;color:#c9cdd4!important}
 /* PC 안내 */
 #pc{display:none;max-width:520px;margin:12vh auto 0;padding:0 16px;text-align:center}
 #pc .card{align-items:center;text-align:center;padding:26px 20px}
@@ -445,5 +448,6 @@ startCam();keepAwake();
 // ---- 맨 처음: 공통 안내(guide.js)를 확인한 뒤에 PC 브라우저 여부 확인 + 시작
 (window.jwGuide?window.jwGuide.ready:Promise.resolve()).then(ipcamMain);
 </script>
+<script>setTimeout(function(){document.body.classList.add('calm')},180000);</script>
 </body>
 </html>
