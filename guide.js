@@ -8,6 +8,7 @@
   var me = document.currentScript;
   var hasSleep = !!(me && me.getAttribute('data-sleep') === '1');
   var hasPip = !!(me && me.getAttribute('data-pip') === '1');
+  var topBtn = !!(me && me.getAttribute('data-topbtn') === '1');   // data-topbtn="1": 확인 버튼을 맨 위에도 하나 더 둠
   var en = document.documentElement.lang === 'en';   // 영어 페이지(/en/)면 영어 안내
 
   var items = en ? [
@@ -59,23 +60,26 @@
     box.id = 'jwGuide';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
+    var okLabel = en ? 'I have read this · Start' : '확인했습니다 · 시작하기';
     box.innerHTML =
       '<div class="g-in"><div class="g-card">' +
+      (topBtn ? '<button type="button" class="jwGuideOk">' + okLabel + '</button>' : '') +
       '<h2>' + (en ? '📱 Please read before you start' : '📱 시작하기 전에 꼭 읽어 주세요') + '</h2>' +
       '<p class="g-lead">' + (en ? 'To use a spare phone as a CCTV or IP cam for a long time, please check the items below first.' : '안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.') + '</p>' +
       '<ol>' + items.map(function (it) {
         return '<li' + (it[2] ? ' class="' + it[2] + '"' : '') + '><b>' + esc(it[0]) + '</b> — ' + esc(it[1]) + '</li>';
       }).join('') + '</ol>' +
-      '<button type="button" id="jwGuideOk">' + (en ? 'I have read this · Start' : '확인했습니다 · 시작하기') + '</button>' +
+      '<button type="button" class="jwGuideOk">' + okLabel + '</button>' +
       '</div></div>';
     document.body.appendChild(box);
     document.documentElement.classList.add('jw-guide-open');
-    document.getElementById('jwGuideOk').onclick = function () {
+    var onOk = function () {
       box.remove();
       document.documentElement.classList.remove('jw-guide-open');
       window.scrollTo(0, 0);
       resolve();
     };
+    Array.prototype.forEach.call(box.querySelectorAll('.jwGuideOk'), function (b) { b.onclick = onOk; });
   }
 
   if (document.body) show();
