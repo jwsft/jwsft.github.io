@@ -778,7 +778,14 @@ function ipcamMain() {
       ready = true;
       ui();
     });
+    var dbg = function dbg(m) {
+      try {
+        jwErr.push(m);
+        if (jwErr.length > 20) jwErr.shift();
+      } catch (e) {}
+    };
     p.on('connection', function (conn) {
+      dbg('시청자 접속: ' + conn.peer);
       conn.on('data', function (d) {
         var wantJpeg = false;
         try {
@@ -813,12 +820,16 @@ function ipcamMain() {
             }
           };
           call.on('close', bye);
-          call.on('error', bye);
+          call.on('error', function (err) {
+            dbg('call 오류: ' + (err && (err.message || err.type) || err));
+            bye();
+          });
           conn.on('close', bye);
           var pc = call.peerConnection;
           var dcT = null;
           if (pc) pc.addEventListener('iceconnectionstatechange', function () {
             var st = pc.iceConnectionState;
+            dbg('ICE: ' + st);
             clearTimeout(dcT);
             if (['failed', 'closed'].includes(st)) {
               try {
@@ -834,7 +845,9 @@ function ipcamMain() {
               }
             }, 5000);
           });
-        } catch (e) {}
+        } catch (e) {
+          dbg('call 실패: ' + (e && (e.message || e)));
+        }
       });
     });
     p.on('disconnected', function () {
@@ -849,6 +862,7 @@ function ipcamMain() {
     });
     p.on('error', function (e) {
       if (p !== peer) return;
+      dbg('peer 오류: ' + (e && (e.type || e.message)));
       var t = e && e.type;
       if (t === 'unavailable-id') {
         p._taken = true;
