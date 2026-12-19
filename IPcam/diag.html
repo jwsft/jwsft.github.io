@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>IP cam 진단 정보 보기 - 정우소프트웨어</title>
+<style>
+body{margin:0;padding:16px;background:#14161a;color:#e5e7eb;font-family:system-ui,"Malgun Gothic",sans-serif}
+h1{font-size:18px;margin:0 0 8px}p{font-size:13px;color:#9aa0aa;margin:4px 0 12px}
+input{font-size:16px;padding:6px 8px;width:9em;background:#0e1013;color:#e5e7eb;border:1px solid #3a3e46}
+button{font-size:14px;padding:7px 12px;margin-left:6px;cursor:pointer}
+#st{font-size:13px;color:#e5c07b;margin:10px 0}
+pre{white-space:pre-wrap;word-break:break-all;background:#0e1013;border:1px solid #2a2d33;padding:10px;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>IP cam 진단 정보 (PC에서 보기)</h1>
+<p>휴대폰 촬영 화면에서 [PC에서 보기]를 누르면 나오는 코드(8자리)를 입력하세요. 코드로 만든 비밀 주소를 통해 ntfy.sh 에서 읽어 옵니다.</p>
+<div><input id="code" maxlength="8" autocomplete="off" placeholder="코드 8자리"><button id="go">보기</button><button id="cp">복사</button></div>
+<div id="st"></div>
+<pre id="out"></pre>
+<script>
+(function(){
+var code=document.getElementById('code'),st=document.getElementById('st'),out=document.getElementById('out'),timer=null;
+function load(){
+  var c=code.value.replace(/\s/g,'').toLowerCase();
+  if(!/^[a-z0-9]{8}$/.test(c)){st.textContent='코드는 영문/숫자 8자리입니다.';return}
+  st.textContent='불러오는 중…';
+  fetch('https://ntfy.sh/jwdiag-'+c+'/json?poll=1&since=all').then(function(r){return r.text()}).then(function(t){
+    var sets={},last=null;
+    t.split('\n').forEach(function(l){if(!l)return;var o;try{o=JSON.parse(l)}catch(e){return}
+      if(o.event!=='message'||!o.message)return;
+      var m=/^\[(\w+) (\d+)\/(\d+)\]\n([\s\S]*)$/.exec(o.message);if(!m)return;
+      var s=sets[m[1]]||(sets[m[1]]={n:+m[3],p:{},time:0});s.p[m[2]]=m[4];if(o.time>s.time)s.time=o.time});
+    var best=null;Object.keys(sets).forEach(function(k){var s=sets[k];if(!best||s.time>best.time)best=s});
+    if(!best){st.textContent='아직 받은 진단 정보가 없습니다. 폰에서 [PC에서 보기]를 눌렀는지, 코드가 맞는지 확인하세요.';out.textContent='';return}
+    var txt='',miss=0;for(var i=1;i<=best.n;i++){if(best.p[i]===undefined){miss++;txt+='\n----- (조각 '+i+' 누락) -----\n'}else txt+=best.p[i]}
+    out.textContent=txt;
+    st.textContent=(miss?'조각 '+miss+'개가 아직 안 왔습니다. 잠시 뒤 다시 [보기]를 누르세요. ':'')+'받은 시각: '+new Date(best.time*1000).toLocaleString();
+  }).catch(function(e){st.textContent='불러오지 못했습니다: '+e});
+}
+document.getElementById('go').onclick=function(){load();clearInterval(timer);timer=setInterval(load,5000)};
+code.onkeydown=function(e){if(e.keyCode===13)document.getElementById('go').click()};
+document.getElementById('cp').onclick=function(){var t=document.createElement('textarea');t.value=out.textContent;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(t);st.textContent='복사했습니다.'};
+var q=/[?&]c=([a-z0-9]{8})/i.exec(location.search);if(q){code.value=q[1];document.getElementById('go').click()}
+})();
+</script>
+</body>
+</html>

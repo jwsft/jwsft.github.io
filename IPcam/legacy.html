@@ -98,7 +98,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </style>
 </head>
 <body>
-<script>var jwLegacy=true,jwBuild='2026-12-20 07:56 (KST)';</script>
+<script>var jwLegacy=true,jwBuild='2026-12-20 08:01 (KST)';</script>
 <!-- 시작 전 안내 (정적 HTML). 확인 버튼은 맨 위·맨 아래 두 개 -->
 <div id="jwGuide"><div class="g-in"><div class="g-card">
 <button type="button" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
@@ -232,6 +232,20 @@ function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='jungwoosw@naver.co
   try{if(window.File&&navigator.canShare&&navigator.share){var f=new File([t],fn,{type:'text/plain'});
       if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:sub,text:'IP cam 진단 정보 ('+to+')'}).then(function(){a.textContent='공유함'},function(e){if(e&&e.name!=='AbortError')fallback()});return}}}catch(e){}
   fallback()}
+/* 진단 정보를 PC에서 보기: ntfy.sh(무료 공개 서비스)에 코드별 비밀 주소로 나눠 올리고, PC에서 diag.html 에 코드를 넣어 읽음 */
+function jwPcDiag(a){var code='';try{code=localStorage.getItem('jwDiagCode')||''}catch(e){}
+  if(!/^[a-z0-9]{8}$/.test(code)){var cs='abcdefghjkmnpqrstuvwxyz23456789';code='';for(var i=0;i<8;i++)code+=cs.charAt(Math.floor(Math.random()*cs.length));try{localStorage.setItem('jwDiagCode',code)}catch(e){}}
+  var t=jwDiag(),id=(new Date().getTime()).toString(36),parts=[],cur='',bytes=0;
+  for(var i=0;i<t.length;i++){var c=t.charAt(i),n=c.charCodeAt(0)<128?1:(c.charCodeAt(0)<2048?2:3);if(bytes+n>3000){parts.push(cur);cur='';bytes=0}cur+=c;bytes+=n}
+  parts.push(cur);if(parts.length>40)parts=parts.slice(0,20).concat(parts.slice(parts.length-20));
+  var info=document.getElementById('diagInfo'),k=0,N=parts.length,url='https://ntfy.sh/jwdiag-'+code;
+  function say(m){if(info){info.style.display='block';info.textContent=m}}
+  say('보내는 중… (0/'+N+')');
+  function next(){if(k>=N){a.textContent='PC에서 보기';say('보냈습니다. PC 크롬에서 jwsft.github.io/IPcam/diag.html 을 열고 코드 '+code+' 를 입력하세요. (진단 정보는 ntfy.sh 를 거치며 12시간 뒤 사라집니다)');return}
+    var x=new XMLHttpRequest();x.open('POST',url,true);x.setRequestHeader('Content-Type','text/plain;charset=UTF-8');
+    x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status>=200&&x.status<300){k++;say('보내는 중… ('+k+'/'+N+')');next()}else{say('보내지 못했습니다 (상태 '+x.status+'). 인터넷 연결을 확인하세요. 보낸 조각 '+k+'/'+N)}};
+    try{x.send('['+id+' '+(k+1)+'/'+N+']\n'+parts[k])}catch(e){say('보내지 못했습니다: '+e)}}
+  next()}
 /* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
 setInterval(jwShowDiag,2000);
 var jwStarted=false;
@@ -302,10 +316,11 @@ function jwGuideOk(){
 </main>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
-<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a></p>
+<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">PC에서 보기</a></p>
+<div id="diagInfo" style="display:none;margin:0 12px 12px;padding:8px;border:1px solid #2a2d33;color:#e5c07b;font-size:12px;text-align:left;word-break:break-all"></div>
 <pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
-<script src="legacy-polyfill.js?v=mxv0nriv"></script>
-<script src="peerjs.legacy.js?v=mxv0nriv"></script>
+<script src="legacy-polyfill.js?v=mxv0tvia"></script>
+<script src="peerjs.legacy.js?v=mxv0tvia"></script>
 <script src="qrcode.js"></script>
 <script>
 function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
