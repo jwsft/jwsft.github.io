@@ -362,7 +362,7 @@ async function startCam(){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:camVideo(),audio:false});
-    {const fm=stream.getVideoTracks()[0].getSettings().facingMode;if(fm==='user'||fm==='environment')facing=fm}   // 실제로 열린 카메라 (버튼 이름용)
+    try{const fm=stream.getVideoTracks()[0].getSettings().facingMode;if(fm==='user'||fm==='environment')facing=fm}catch(e){}   // 실제로 열린 카메라 (버튼 이름용). getSettings 가 없는 구형 브라우저(크롬 58 이하)는 건너뜀
     v.srcObject=stream;await v.play().catch(()=>{});
     $('msg').classList.add('hide');
     stream.getVideoTracks()[0].onended=()=>{stream=null;showMsg('카메라 연결이 끊어졌습니다.');ui()};

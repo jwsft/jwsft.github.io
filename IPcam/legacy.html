@@ -644,8 +644,10 @@ function ipcamMain() {
             });
           case 3:
             stream = _context5.v;
-            fm = stream.getVideoTracks()[0].getSettings().facingMode;
-            if (fm === 'user' || fm === 'environment') facing = fm;
+            try {
+              fm = stream.getVideoTracks()[0].getSettings().facingMode;
+              if (fm === 'user' || fm === 'environment') facing = fm;
+            } catch (e) {}
             v.srcObject = stream;
             _context5.n = 4;
             return v.play().catch(function () {});
