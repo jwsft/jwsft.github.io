@@ -131,6 +131,7 @@ body.pc main{display:none}body.pc #pc{display:block}
     <div class="row"><button class="pri" id="copyBtn">Copy camera address</button><button id="shareBtn">Share camera</button></div>
     <div class="hint" id="note">· Open the address above on a PC (or another phone)<br>· It connects over the internet, so the same Wi-Fi is not required. Anyone can watch without a security key.<br>· It works only while this screen is kept on.</div>
     <div class="row"><button id="flipBtn">Rear camera</button><button id="telEdit">Change address / viewers</button></div>
+    <div class="row"><button id="hiBtn">High resolution: Off (640x480 15fps)</button></div>
     <div class="row"><button id="sleepBtn">🌙 Sleep screen</button></div>
     </div>
     <div id="res" class="res"></div>
@@ -193,6 +194,7 @@ $('wmUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click
 $('telCancel').onclick=()=>{telDone();$('res').textContent=''};
 $('telEdit').onclick=()=>telAsk(true);
 
+let HIRES=false;   // 고해상도 (기본 꺼짐): 꺼짐=640x480 15fps, 켜짐=폰 기본 해상도
 let stream=null,facing=store.get('facing')||'',peer=null,ready=false,last='';
 const viewers=new Map();   // peerId -> call
 const v=$('v');
@@ -244,6 +246,7 @@ const outStream=wc.captureStream(25);
 const WM_TXT='JungWoo Software , https://jwsft.github.io/',WM_FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 let wmFs=0,wmKey='';
 function wmDraw(){
+  if(!viewers.size)return;   // 시청자가 없으면 합성하지 않음 (발열 감소)
   const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;
   if(wc.width!==w||wc.height!==h){wc.width=w;wc.height=h}
   wx.drawImage(v,0,0,w,h);
@@ -267,7 +270,7 @@ function wmDraw(){
     wx.strokeText(WM_USER,w/2,uy);wx.fillText(WM_USER,w/2,uy);
   }
 }
-every(wmDraw,40);
+every(wmDraw,67);   // 약 15fps
 
 function ui(t){
   if(t)last=t;
@@ -286,11 +289,12 @@ function ui(t){
 function showMsg(t){$('msg').classList.remove('hide');$('msgTxt').textContent=t;$('startBtn').textContent='Try again'}
 
 // ---- 카메라 (처음엔 시스템 기본 카메라)
+function camVideo(){const c=HIRES?{}:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:15}};if(facing)c.facingMode={ideal:facing};return Object.keys(c).length?c:true}
 async function startCam(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showMsg('This browser does not support the camera.\nPlease use the latest version of Chrome or Safari.');return}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:facing?{facingMode:{ideal:facing}}:true,audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:camVideo(),audio:false});
     {const fm=stream.getVideoTracks()[0].getSettings().facingMode;if(fm==='user'||fm==='environment')facing=fm}   // 실제로 열린 카메라 (버튼 이름용)
     v.srcObject=stream;await v.play().catch(()=>{});
     $('msg').classList.add('hide');
@@ -368,7 +372,7 @@ function slotFree(conn){
   return true;
 }
 // JPEG 시청자 (PC 프로그램): 화면 영상을 JPEG 로 만들어 데이터 채널로 보냄 (메시지 하나 = 사진 한 장)
-const JPEG_FPS=20,JPEG_MAX=960,JPEG_Q=0.7;
+const JPEG_Q=0.7,jpegFps=()=>HIRES?20:15,jpegMax=()=>HIRES?960:640;
 function startJpeg(conn){
   const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
   const cv=document.createElement('canvas'),cx=cv.getContext('2d');
@@ -381,15 +385,15 @@ function startJpeg(conn){
     if(!stream||!v.videoWidth){if(!nocam){nocam=true;hello=false;try{conn.send('nocam')}catch(e){}}return}
     nocam=false;
     if(ch.bufferedAmount>512*1024)return;   // 밀리면 이번 장은 건너뜀 (지연 방지)
-    const sc=Math.min(1,JPEG_MAX/Math.max(v.videoWidth,v.videoHeight));
+    const sc=Math.min(1,jpegMax()/Math.max(v.videoWidth,v.videoHeight));
     const w=Math.round(v.videoWidth*sc)&~1,h=Math.round(v.videoHeight*sc)&~1;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     if(wc.width!==v.videoWidth||wc.height!==v.videoHeight)return;   // 워터마크 canvas 가 아직 준비 안 됨
     cx.drawImage(wc,0,0,w,h);   // 워터마크가 얹힌 화면을 보냄
-    if(!hello){hello=true;try{conn.send(JSON.stringify({type:'hello',w,h,fps:JPEG_FPS}))}catch(e){}}
+    if(!hello){hello=true;try{conn.send(JSON.stringify({type:'hello',w,h,fps:jpegFps()}))}catch(e){}}
     busy=true;
     toJpeg(cv,JPEG_Q).then(buf=>{busy=false;if(buf&&!closed)try{conn.send(buf)}catch(e){}}).catch(()=>{busy=false});
-  },Math.round(1000/JPEG_FPS));
+  },Math.round(1000/jpegFps()));
   viewers.set(conn.peer,vw);ui();
   conn.on('close',bye);conn.on('error',bye);
   const pc=conn.peerConnection;
@@ -437,7 +441,10 @@ function sleepOff(){
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
   ui();
 }
+$('hiBtn').onclick=()=>{HIRES=!HIRES;$('hiBtn').textContent=HIRES?'High resolution: On':'High resolution: Off (640x480 15fps)';$('hiBtn').classList.toggle('pri',HIRES);startCam()};
 $('sleepBtn').onclick=sleepOn;
+// 열린 지 3분 후 자동 절전 화면 (한 번만). 송출 중일 때만 전환 — 주소 입력 중이면 송출이 시작될 때까지 기다림
+const autoSleepT=setTimeout(function chk(){if(!ID||!ready||!stream){setTimeout(chk,10000);return}if(!$('sleep').classList.contains('on'))sleepOn()},180000);
 $('sleep').onclick=sleepOff;
 setInterval(sleepUi,2000);
 
