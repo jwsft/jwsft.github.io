@@ -111,12 +111,13 @@ footer a{color:#9aa6bb}
 .notice li a,.notice p a{color:var(--acc);overflow-wrap:anywhere}
 .notice-wrap{padding:0 14px}
 .banner{max-width:1026px;margin:24px auto 0;padding:0 14px}
-.banner-big{text-align:center;font:700 clamp(32px,7vw,64px)/1.25 "Noto Sans KR",sans-serif;color:#ffd84d;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.6);animation:noticeBlink 1.6s infinite}
+.banner-box{position:relative}
+.banner-big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;font:900 clamp(44px,11vw,120px)/1.15 "Noto Sans KR",sans-serif;color:#ffe14d;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 4px 24px rgba(0,0,0,.9);animation:noticeBlink 1.6s infinite}
 .banner-big span{display:block}
 .banner img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
 <!-- 맨 위 그림: 안 쓰는 휴대폰을 CCTV로 -->
-<div class="banner"><div class="banner-big"><span>즉시 설치</span><span>무료 사용</span></div><a href="IPcam/"><img src="ipcam-banner.png" width="1026" height="684" alt="안 쓰는 휴대폰, 이제는 CCTV로 활용하세요! 어린이방, 노약자 침실, 외출 중 거실을 휴대폰으로 확인"></a></div>
+<div class="banner"><div class="banner-box"><a href="IPcam/"><img src="ipcam-banner.png" width="1026" height="684" alt="안 쓰는 휴대폰, 이제는 CCTV로 활용하세요! 어린이방, 노약자 침실, 외출 중 거실을 휴대폰으로 확인"></a><div class="banner-big"><span>즉시 설치</span><span>무료 사용</span></div></div></div>
 <!-- 맨 위 안내: 버려지는 스마트폰 재활용 (IP cam) -->
 <div class="notice-wrap">
 <div class="notice glass">
