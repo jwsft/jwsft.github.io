@@ -116,29 +116,96 @@ body.pc main{display:none}body.pc #pc{display:block}
 <div id="oldMsg">이 브라우저는 촬영 기능을 지원하지 않습니다(삼성 인터넷 구버전 등). 크롬(안드로이드)·사파리(아이폰)로 이 주소를 열어 주세요. 크롬은 최신 버전으로 업데이트하면 더 좋습니다.</div>
 <script>
 /* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
-var jwErr=[];window.onerror=function(m,u,l){jwErr.push(m+' (줄 '+l+')');};
-window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwErr.push('Promise 오류: '+(r&&(r.message||r)))});
+var jwT0=new Date().getTime(),jwErr=[],jwSdp=[],jwPcs=[],jwWss=[];
+/* ---- 진단 로그: 시간(초.밀리초)과 함께 최근 400줄 보관 ---- */
+function jwLog(m){try{var d=new Date().getTime()-jwT0;m=String(m);if(m.length>300)m=m.slice(0,300)+'…';jwErr.push('['+Math.floor(d/1000)+'.'+('00'+(d%1000)).slice(-3)+'] '+m);if(jwErr.length>400)jwErr.shift()}catch(e){}}
+window.onerror=function(m,u,l,c,er){jwLog('오류: '+m+' ('+String(u||'').split('/').pop()+' '+l+':'+c+')'+(er&&er.stack?' '+String(er.stack).split('\n').slice(0,3).join(' / '):''))};
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog('Promise 오류: '+(r&&(r.stack||r.message)||r))});
+/* console.log/info/warn/error 도 같이 기록 (PeerJS 가 여기에 오류를 남김) */
+(function(){var c=window.console;if(!c)return;['log','info','warn','error'].forEach(function(k){var o=c[k];if(!o)return;c[k]=function(){try{var a=[],i,x;for(i=0;i<arguments.length;i++){x=arguments[i];a.push(typeof x==='string'?x:(x&&x.message)||JSON.stringify(x))}jwLog('console.'+k+': '+a.join(' '))}catch(e){}try{o.apply(c,arguments)}catch(e){}}})})();
+/* ---- WebRTC 연결(RTCPeerConnection)·중계 서버(WebSocket)·카메라(getUserMedia)를 자동으로 기록 ---- */
+(function(){
+  var W=window;
+  function sdpLine(t){var r=[],a=String(t).split(/\r?\n/),i;for(i=0;i<a.length;i++){if(/^m=/.test(a[i])||/^a=(sctp|max-message|setup|ice-options)/.test(a[i]))r.push(a[i])}return r.join(' | ')}
+  W.jwSdpLog=function(label,text){try{jwSdp.push({l:label,s:String(text)});if(jwSdp.length>8)jwSdp.shift();jwLog('SDP '+label+': '+sdpLine(text))}catch(e){}};
+  function wrapP(P,k,after){var f=P[k];if(!f)return;P[k]=function(){var me=this,args=arguments,r;try{after.pre&&after.pre(me,args)}catch(e){}
+    r=f.apply(this,arguments);try{if(r&&r.then)r.then(function(v){try{after.ok&&after.ok(me,v,args)}catch(e){}},function(er){jwLog('pc#'+me._jn+' '+k+' 실패: '+(er&&(er.name+': '+er.message)||er))})}catch(e){}return r}}
+  var O=W.RTCPeerConnection||W.webkitRTCPeerConnection;
+  if(O){try{
+    var P=O.prototype,n=0;
+    wrapP(P,'setLocalDescription',{pre:function(m,a){var d=a[0];if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' 적용(내) '+d.type,d.sdp)},ok:function(m){jwLog('pc#'+m._jn+' setLocalDescription 성공')}});
+    wrapP(P,'setRemoteDescription',{pre:function(m,a){var d=a[0];if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' 적용(상대) '+d.type,d.sdp)},ok:function(m){jwLog('pc#'+m._jn+' setRemoteDescription 성공')}});
+    wrapP(P,'createOffer',{ok:function(m,d){if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' 만든 offer',d.sdp)}});
+    wrapP(P,'createAnswer',{ok:function(m,d){if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' 만든 answer',d.sdp)}});
+    wrapP(P,'addIceCandidate',{pre:function(m,a){var c=a[0];jwLog('pc#'+m._jn+' 후보(상대) '+(c&&c.candidate||JSON.stringify(c)))}});
+    ['addTrack','addStream','createDataChannel','close'].forEach(function(k){var f=P[k];if(!f)return;P[k]=function(){try{jwLog('pc#'+this._jn+' '+k+(k==='createDataChannel'?' '+arguments[0]:''))}catch(e){}return f.apply(this,arguments)}});
+    var init=function(pc,cfg){var id=++n,cnt={};pc._jn=id;jwPcs.push({id:id,pc:pc,cnt:cnt});if(jwPcs.length>6)jwPcs.shift();
+      jwLog('pc#'+id+' 생성 config='+JSON.stringify(cfg));
+      ['signalingstatechange','iceconnectionstatechange','icegatheringstatechange','connectionstatechange','negotiationneeded','icecandidateerror'].forEach(function(e){
+        pc.addEventListener(e,function(x){jwLog('pc#'+id+' '+e+' → signaling='+pc.signalingState+' ice='+pc.iceConnectionState+' gathering='+pc.iceGatheringState+(pc.connectionState?' conn='+pc.connectionState:'')+(e==='icecandidateerror'&&x?' '+(x.errorCode||'')+' '+(x.errorText||'')+' '+(x.url||''):''))})});
+      pc.addEventListener('icecandidate',function(x){var c=x.candidate;if(!c){jwLog('pc#'+id+' 후보 수집 끝 '+JSON.stringify(cnt));return}var m=/ typ (\w+)/.exec(c.candidate||'');var t=m?m[1]:'?';cnt[t]=(cnt[t]||0)+1;jwLog('pc#'+id+' 후보(내) '+c.candidate)});
+      pc.addEventListener('datachannel',function(x){var ch=x.channel;jwLog('pc#'+id+' 데이터채널 수신 '+ch.label+' '+ch.readyState);['open','close','error'].forEach(function(e){ch.addEventListener(e,function(){jwLog('pc#'+id+' 데이터채널 '+ch.label+' '+e+' '+ch.readyState)})})});
+      pc.addEventListener('track',function(x){jwLog('pc#'+id+' track '+(x.track&&x.track.kind))});
+      pc.addEventListener('addstream',function(){jwLog('pc#'+id+' addstream')})};
+    var Wp=function(cfg,cons){var pc=new O(cfg,cons);try{init(pc,cfg)}catch(e){jwLog('pc 기록 오류: '+e)}return pc};
+    Wp.prototype=O.prototype;for(var k in O){try{Wp[k]=O[k]}catch(e){}}
+    if(W.RTCPeerConnection)W.RTCPeerConnection=Wp;if(W.webkitRTCPeerConnection)W.webkitRTCPeerConnection=Wp;
+  }catch(e){jwLog('RTCPeerConnection 기록 설정 실패: '+e)}}
+  var WS=W.WebSocket;
+  if(WS){try{
+    var wn=0;
+    var Ws=function(u,pr){var s=pr===undefined?new WS(u):new WS(u,pr);try{var id=++wn;jwWss.push({id:id,s:s,u:String(u)});if(jwWss.length>4)jwWss.shift();jwLog('ws#'+id+' 연결 시도 '+String(u).slice(0,140));
+      s.addEventListener('open',function(){jwLog('ws#'+id+' 열림')});
+      s.addEventListener('close',function(e){jwLog('ws#'+id+' 닫힘 code='+e.code+' reason='+e.reason+' clean='+e.wasClean)});
+      s.addEventListener('error',function(){jwLog('ws#'+id+' 오류')});
+      s.addEventListener('message',function(e){var t=e.data;try{var o=JSON.parse(t);if(o.type==='HEARTBEAT')return;t=o.type+(o.src?' from '+o.src:'')+(o.dst?' to '+o.dst:'')+(o.type==='ERROR'||o.type==='ID-TAKEN'||o.type==='INVALID-KEY'?' '+JSON.stringify(o.payload):'')}catch(x){t=String(t).slice(0,80)}jwLog('ws#'+id+' 서버→ '+t)});
+      var os=s.send;s.send=function(d){try{var o=JSON.parse(d);if(o.type!=='HEARTBEAT')jwLog('ws#'+id+' 서버로 '+o.type+(o.dst?' to '+o.dst:''))}catch(x){}return os.apply(s,arguments)}}catch(e){jwLog('ws 기록 오류: '+e)}return s};
+    Ws.prototype=WS.prototype;Ws.CONNECTING=0;Ws.OPEN=1;Ws.CLOSING=2;Ws.CLOSED=3;W.WebSocket=Ws;
+  }catch(e){jwLog('WebSocket 기록 설정 실패: '+e)}}
+  try{var md=navigator.mediaDevices;if(md&&md.getUserMedia){var og=md.getUserMedia;md.getUserMedia=function(c){jwLog('getUserMedia 요청 '+JSON.stringify(c));var r=og.apply(md,arguments);r.then(function(st){jwLog('getUserMedia 성공: '+st.getTracks().map(function(t){return t.kind+' "'+t.label+'" '+t.readyState}).join(', '))},function(e){jwLog('getUserMedia 실패: '+e.name+' '+e.message)});return r}}}catch(e){}
+  try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);jwLog('captureStream fps='+f+' 캔버스 '+this.width+'x'+this.height+' 영상 트랙 '+r.getVideoTracks().length);return r}}}catch(e){}
+})();
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
 if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
-/* 진단 정보: 문제가 생기면 [진단 정보]를 눌러 나온 글을 알려 주세요 */
+/* 진단 정보: 문제가 생기면 [진단 정보]에 나온 글을 알려 주세요 */
 function jwDiag(){
-  var w=window,n=navigator,t=[];
+  var w=window,n=navigator,t=[],i;
   function y(k,v){t.push(k+': '+(v?'예':'아니오'))}
-  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전'));
+  t.push('===== 환경 =====');
+  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전')+' · 파일 수정 '+document.lastModified);
   t.push('UA: '+n.userAgent);
+  t.push('언어 '+n.language+' · 플랫폼 '+n.platform+' · 온라인 '+n.onLine+' · 시간대 UTC'+(-new Date().getTimezoneOffset()/60));
+  t.push('화면 '+screen.width+'x'+screen.height+' · 창 '+w.innerWidth+'x'+w.innerHeight+' · DPR '+w.devicePixelRatio);
+  var cn=n.connection||n.webkitConnection||n.mozConnection;if(cn)t.push('네트워크 '+cn.type+' '+cn.effectiveType+' '+cn.downlink+'Mbps rtt '+cn.rtt);
+  t.push('주소: '+location.href);
+  t.push('경과 '+Math.round((new Date().getTime()-jwT0)/1000)+'초');
+  t.push('===== 기능 =====');
   y('Promise',typeof Promise!=='undefined');
   y('Map',typeof Map!=='undefined');
   y('Worker',typeof Worker!=='undefined');
+  y('OffscreenCanvas',typeof OffscreenCanvas!=='undefined');
   y('WebSocket',typeof WebSocket!=='undefined');
   y('getUserMedia(새 방식)',!!(n.mediaDevices&&n.mediaDevices.getUserMedia));
   y('getUserMedia(옛 방식)',!!(n.getUserMedia||n.webkitGetUserMedia||n.mozGetUserMedia));
   y('RTCPeerConnection',!!(w.RTCPeerConnection||w.webkitRTCPeerConnection));
+  y('canvas.captureStream',!!(w.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream));
+  y('wakeLock',!!n.wakeLock);
   y('https',location.protocol==='https:');
-  t.push('ipcamMain: '+(typeof ipcamMain));
-  t.push('오류: '+(jwErr.length?jwErr.join(' | '):'없음'));
+  t.push('Peer(연결 라이브러리): '+typeof Peer+' · qrcode: '+typeof qrcode+' · ipcamMain: '+(typeof ipcamMain));
+  t.push('===== 중계 서버(WebSocket) =====');
+  if(!jwWss.length)t.push('없음');
+  for(i=0;i<jwWss.length;i++){try{t.push('ws#'+jwWss[i].id+' readyState='+jwWss[i].s.readyState+' (0=연결중 1=열림 2=닫는중 3=닫힘) '+jwWss[i].u.slice(0,110))}catch(e){}}
+  t.push('===== WebRTC 연결(PeerConnection) 현재 상태 =====');
+  if(!jwPcs.length)t.push('없음');
+  for(i=0;i<jwPcs.length;i++){try{var pc=jwPcs[i].pc;t.push('pc#'+jwPcs[i].id+' signaling='+pc.signalingState+' ice='+pc.iceConnectionState+' gathering='+pc.iceGatheringState+(pc.connectionState?' conn='+pc.connectionState:'')+' local='+(pc.localDescription&&pc.localDescription.type||'-')+' remote='+(pc.remoteDescription&&pc.remoteDescription.type||'-')+' 후보 '+JSON.stringify(jwPcs[i].cnt))}catch(e){}}
+  t.push('===== 로그 (시간순, 최근 '+jwErr.length+'줄) =====');
+  t.push(jwErr.length?jwErr.join('\n'):'없음');
+  t.push('===== SDP 전문 (최근 '+jwSdp.length+'개) =====');
+  for(i=0;i<jwSdp.length;i++){t.push('--- '+jwSdp[i].l+' ---');t.push(jwSdp[i].s.replace(/\r/g,''))}
   return t.join('\n');
 }
 function jwShowDiag(){var d=document.getElementById('diag');if(!d)return;d.textContent=jwDiag();d.style.display='block'}
+function jwCopyDiag(a){var t=document.createElement('textarea'),ok=false;t.value=jwDiag();t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);a.textContent=ok?'복사됨':'복사 실패'}
 /* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
 setInterval(jwShowDiag,2000);
 var jwStarted=false;
@@ -209,8 +276,8 @@ function jwGuideOk(){
 </main>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
-<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a></p>
-<pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;white-space:pre-wrap;word-break:break-all"></pre>
+<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a></p>
+<pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
 <script src="legacy-polyfill.js"></script>
 <script src="peerjs.legacy.js"></script>
 <script src="qrcode.js"></script>
@@ -766,7 +833,9 @@ function ipcamMain() {
       ui('연결 라이브러리를 불러오지 못했습니다');
       return;
     }
+    dbg('Peer 시작 ID=' + ID);
     var p = peer = new Peer(ID, {
+      debug: 2,
       config: {
         iceServers: [{
           urls: 'stun:stun.l.google.com:19302'
@@ -776,43 +845,16 @@ function ipcamMain() {
       }
     });
     ui('중계 서버 연결 중…');
-    p.on('open', function () {
+    p.on('open', function (id) {
+      dbg('중계 서버 등록 완료 id=' + id + (p !== peer ? ' (옛 peer)' : ''));
       if (p !== peer) return;
       ready = true;
       ui();
     });
-    var dbg = function dbg(m) {
-      try {
-        jwErr.push(m);
-        if (jwErr.length > 30) jwErr.shift();
-      } catch (e) {}
-    };
-    function watchPc(pc, tag) {
-      if (!pc) {
-        dbg(tag + ' peerConnection 없음');
-        return;
-      }
-      var last = '',
-        types = {};
-      pc.addEventListener('icecandidate', function (e) {
-        if (e.candidate) {
-          var m = / typ (\w+)/.exec(e.candidate.candidate || '');
-          var t = m ? m[1] : '?';
-          types[t] = (types[t] || 0) + 1;
-        } else dbg(tag + ' 후보 수집 끝: ' + JSON.stringify(types));
-      });
-      var iv = setInterval(function () {
-        var st = [pc.signalingState, pc.iceConnectionState, pc.iceGatheringState, pc.remoteDescription && pc.remoteDescription.type || '-', pc.localDescription && pc.localDescription.type || '-'].join('/');
-        if (st !== last) {
-          last = st;
-          dbg(tag + ' 상태 ' + st);
-        }
-        if (pc.iceConnectionState === 'closed') clearInterval(iv);
-      }, 500);
-      setTimeout(function () {
-        return clearInterval(iv);
-      }, 120000);
-    }
+    p.on('close', function () {
+      return dbg('peer 닫힘');
+    });
+    var dbg = jwLog;
     p.on('connection', function (conn) {
       dbg('시청자 접속: ' + conn.peer);
       conn.on('open', function () {
@@ -824,9 +866,6 @@ function ipcamMain() {
       conn.on('close', function () {
         return dbg('데이터 연결 닫힘');
       });
-      setTimeout(function () {
-        return watchPc(conn.peerConnection, '데이터');
-      }, 100);
       conn.on('data', function (d) {
         dbg('받은 데이터: ' + (typeof d === 'string' ? d.slice(0, 30) : Object.prototype.toString.call(d)));
         var wantJpeg = false;
