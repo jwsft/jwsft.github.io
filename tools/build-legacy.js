@@ -25,7 +25,8 @@ let h=fs.readFileSync(R+'index.html','utf8');
 const main=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('function ipcamMain'));
 const rep=(a,c)=>{if(h.split(a).length!==2)throw new Error('찾을 수 없음: '+a.slice(0,40));h=h.split(a).join(c)};
 rep(main,'\n'+es5(main)+'\n');
-rep('<script src="peerjs.min.js"></script>','<script src="legacy-polyfill.js"></script>\n<script src="peerjs.legacy.js"></script>');
-rep('<body>','<body>\n<script>var jwLegacy=true;</script>');
+const V=Date.now().toString(36);   // 주소에 붙이는 버전 표시: 고칠 때마다 달라져서 폰이 옛 파일(캐시)을 쓰지 않게 함
+rep('<script src="peerjs.min.js"></script>','<script src="legacy-polyfill.js?v='+V+'"></script>\n<script src="peerjs.legacy.js?v='+V+'"></script>');
+rep('<body>','<body>\n<script>var jwLegacy=true,jwBuild=\''+new Date(Date.now()+9*3600*1000).toISOString().slice(0,16).replace('T',' ')+' (KST)\';</script>');
 fs.writeFileSync(R+'legacy.html',h);
 console.log('ok');

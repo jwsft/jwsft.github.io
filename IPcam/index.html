@@ -165,13 +165,13 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog
   try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);jwLog('captureStream fps='+f+' 캔버스 '+this.width+'x'+this.height+' 영상 트랙 '+r.getVideoTracks().length);return r}}}catch(e){}
 })();
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
-if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
+if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html?t='+new Date().getTime()+(location.search?'&'+location.search.slice(1):'')+location.hash)}}
 /* 진단 정보: 문제가 생기면 [진단 정보]에 나온 글을 알려 주세요 */
 function jwDiag(){
   var w=window,n=navigator,t=[],i;
   function y(k,v){t.push(k+': '+(v?'예':'아니오'))}
   t.push('===== 환경 =====');
-  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전')+' · 파일 수정 '+document.lastModified);
+  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전')+' · 빌드 '+(w.jwBuild||'-')+' · 파일 수정 '+document.lastModified);
   t.push('UA: '+n.userAgent);
   t.push('언어 '+n.language+' · 플랫폼 '+n.platform+' · 온라인 '+n.onLine+' · 시간대 UTC'+(-new Date().getTimezoneOffset()/60));
   t.push('화면 '+screen.width+'x'+screen.height+' · 창 '+w.innerWidth+'x'+w.innerHeight+' · DPR '+w.devicePixelRatio);
@@ -472,12 +472,12 @@ function startPeer(){
   if(peer){try{peer.destroy()}catch(e){}}
   ready=false;viewers.clear();
   if(typeof Peer==='undefined'){ui('연결 라이브러리를 불러오지 못했습니다');return}
+  const dbg=jwLog;   // [진단 정보]에 표시 (연결 문제 확인용)
   dbg('Peer 시작 ID='+ID);
   const p=peer=new Peer(ID,{debug:2,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
   ui('중계 서버 연결 중…');
   p.on('open',id=>{dbg('중계 서버 등록 완료 id='+id+(p!==peer?' (옛 peer)':''));if(p!==peer)return;ready=true;ui()});
   p.on('close',()=>dbg('peer 닫힘'));
-  const dbg=jwLog;   // [진단 정보]에 표시 (연결 문제 확인용)
   p.on('connection',conn=>{
     dbg('시청자 접속: '+conn.peer);
     conn.on('open',()=>dbg('데이터 연결 열림'));conn.on('error',er=>dbg('데이터 연결 오류: '+(er&&(er.message||er.type)||er)));conn.on('close',()=>dbg('데이터 연결 닫힘'));

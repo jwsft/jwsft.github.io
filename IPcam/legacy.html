@@ -97,7 +97,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </style>
 </head>
 <body>
-<script>var jwLegacy=true;</script>
+<script>var jwLegacy=true,jwBuild='2026-12-20 01:15 (KST)';</script>
 <!-- 시작 전 안내 (정적 HTML). 확인 버튼은 맨 위·맨 아래 두 개 -->
 <div id="jwGuide"><div class="g-in"><div class="g-card">
 <button type="button" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
@@ -166,13 +166,13 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog
   try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);jwLog('captureStream fps='+f+' 캔버스 '+this.width+'x'+this.height+' 영상 트랙 '+r.getVideoTracks().length);return r}}}catch(e){}
 })();
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
-if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html'+location.search+location.hash)}}
+if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html?t='+new Date().getTime()+(location.search?'&'+location.search.slice(1):'')+location.hash)}}
 /* 진단 정보: 문제가 생기면 [진단 정보]에 나온 글을 알려 주세요 */
 function jwDiag(){
   var w=window,n=navigator,t=[],i;
   function y(k,v){t.push(k+': '+(v?'예':'아니오'))}
   t.push('===== 환경 =====');
-  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전')+' · 파일 수정 '+document.lastModified);
+  t.push('화면: '+(w.jwLegacy?'구형 버전(legacy)':'일반 버전')+' · 빌드 '+(w.jwBuild||'-')+' · 파일 수정 '+document.lastModified);
   t.push('UA: '+n.userAgent);
   t.push('언어 '+n.language+' · 플랫폼 '+n.platform+' · 온라인 '+n.onLine+' · 시간대 UTC'+(-new Date().getTimezoneOffset()/60));
   t.push('화면 '+screen.width+'x'+screen.height+' · 창 '+w.innerWidth+'x'+w.innerHeight+' · DPR '+w.devicePixelRatio);
@@ -278,8 +278,8 @@ function jwGuideOk(){
 
 <p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a></p>
 <pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
-<script src="legacy-polyfill.js"></script>
-<script src="peerjs.legacy.js"></script>
+<script src="legacy-polyfill.js?v=mxumceez"></script>
+<script src="peerjs.legacy.js?v=mxumceez"></script>
 <script src="qrcode.js"></script>
 <script>
 function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
@@ -833,6 +833,7 @@ function ipcamMain() {
       ui('연결 라이브러리를 불러오지 못했습니다');
       return;
     }
+    var dbg = jwLog;
     dbg('Peer 시작 ID=' + ID);
     var p = peer = new Peer(ID, {
       debug: 2,
@@ -854,7 +855,6 @@ function ipcamMain() {
     p.on('close', function () {
       return dbg('peer 닫힘');
     });
-    var dbg = jwLog;
     p.on('connection', function (conn) {
       dbg('시청자 접속: ' + conn.peer);
       conn.on('open', function () {
