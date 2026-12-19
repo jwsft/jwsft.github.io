@@ -34,6 +34,20 @@ button,input{font:inherit}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>
+/* 처음 열면 항상 맨 위에서 시작 (브라우저가 이전 스크롤 위치/맨 아래로 복원하는 것 방지). 사용자가 직접 만지면 즉시 중단 */
+(function(){
+  try{history.scrollRestoration='manual'}catch(e){}
+  if(location.hash)return;
+  var touched=false,stop=function(){touched=true};
+  ['touchstart','wheel','keydown','mousedown'].forEach(function(t){addEventListener(t,stop,{passive:true,once:true})});
+  function top(){if(!touched&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo({top:0,left:0,behavior:'instant'})}
+  top();
+  addEventListener('DOMContentLoaded',top);
+  addEventListener('load',function(){top();setTimeout(top,150);setTimeout(top,600)});
+  addEventListener('pageshow',top);
+})();
+</script>
 </head>
 <body>
 <canvas id="bg"></canvas>
