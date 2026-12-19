@@ -97,7 +97,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </style>
 </head>
 <body>
-<script>var jwLegacy=true,jwBuild='2026-12-20 01:15 (KST)';</script>
+<script>var jwLegacy=true,jwBuild='2026-12-20 02:12 (KST)';</script>
 <!-- 시작 전 안내 (정적 HTML). 확인 버튼은 맨 위·맨 아래 두 개 -->
 <div id="jwGuide"><div class="g-in"><div class="g-card">
 <button type="button" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
@@ -150,6 +150,15 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog
     var Wp=function(cfg,cons){var pc=new O(cfg,cons);try{init(pc,cfg)}catch(e){jwLog('pc 기록 오류: '+e)}return pc};
     Wp.prototype=O.prototype;for(var k in O){try{Wp[k]=O[k]}catch(e){}}
     if(W.RTCPeerConnection)W.RTCPeerConnection=Wp;if(W.webkitRTCPeerConnection)W.webkitRTCPeerConnection=Wp;
+  /* 크롬 79 이하: 최신 크롬의 데이터 채널 SDP('UDP/DTLS/SCTP webrtc-datachannel')를 못 읽고 그 부분을 거부해 연결이 멈춤
+     → 받은 연결 정보를 옛 형식('DTLS/SCTP 5000' + sctpmap)으로 바꿔서 적용 (시험: 크롬 54~78 에서 연결 실패 → 이 변환으로 해결) */
+  try{var cm=/Chrome\/(\d+)/.exec(navigator.userAgent),P2=(W.RTCPeerConnection||W.webkitRTCPeerConnection||{}).prototype;
+    if(cm&&+cm[1]<80&&P2&&P2.setRemoteDescription&&W.RTCSessionDescription){var orig=P2.setRemoteDescription;
+      var fixSdp=function(sdp){sdp=sdp.split('UDP/DTLS/SCTP webrtc-datachannel').join('DTLS/SCTP 5000');
+        sdp=sdp.replace(/a=sctp-port:(\d+)/g,'a=sctpmap:$1 webrtc-datachannel 1024');return sdp.replace(/a=max-message-size:\d+\r?\n/g,'')};
+      P2.setRemoteDescription=function(d){try{if(d&&d.sdp&&d.sdp.indexOf('UDP/DTLS/SCTP')>=0){jwSdpLog('원본(변환 전) '+d.type,d.sdp);d=new RTCSessionDescription({type:d.type,sdp:fixSdp(d.sdp)})}}catch(e){jwLog('SDP 변환 실패: '+e)}
+        return orig.apply(this,[d].concat(Array.prototype.slice.call(arguments,1)))}}
+  }catch(e){jwLog('SDP 변환 설정 실패: '+e)}
   }catch(e){jwLog('RTCPeerConnection 기록 설정 실패: '+e)}}
   var WS=W.WebSocket;
   if(WS){try{
@@ -163,10 +172,10 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog
     Ws.prototype=WS.prototype;Ws.CONNECTING=0;Ws.OPEN=1;Ws.CLOSING=2;Ws.CLOSED=3;W.WebSocket=Ws;
   }catch(e){jwLog('WebSocket 기록 설정 실패: '+e)}}
   try{var md=navigator.mediaDevices;if(md&&md.getUserMedia){var og=md.getUserMedia;md.getUserMedia=function(c){jwLog('getUserMedia 요청 '+JSON.stringify(c));var r=og.apply(md,arguments);r.then(function(st){jwLog('getUserMedia 성공: '+st.getTracks().map(function(t){return t.kind+' "'+t.label+'" '+t.readyState}).join(', '))},function(e){jwLog('getUserMedia 실패: '+e.name+' '+e.message)});return r}}}catch(e){}
-  try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);jwLog('captureStream fps='+f+' 캔버스 '+this.width+'x'+this.height+' 영상 트랙 '+r.getVideoTracks().length);return r}}}catch(e){}
+  try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);W.jwCanvas=this;W.jwOut=r;jwLog('captureStream fps='+f+' 캔버스 '+this.width+'x'+this.height+' 영상 트랙 '+r.getVideoTracks().length);return r}}}catch(e){}
 })();
 /* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
-if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}')}catch(e){location.replace('legacy.html?t='+new Date().getTime()+(location.search?'&'+location.search.slice(1):'')+location.hash)}}
+if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}var o={a:1},q=null;q?.a;({...o});')}catch(e){location.replace('legacy.html?t='+new Date().getTime()+(location.search?'&'+location.search.slice(1):'')+location.hash)}}
 /* 진단 정보: 문제가 생기면 [진단 정보]에 나온 글을 알려 주세요 */
 function jwDiag(){
   var w=window,n=navigator,t=[],i;
@@ -192,6 +201,13 @@ function jwDiag(){
   y('wakeLock',!!n.wakeLock);
   y('https',location.protocol==='https:');
   t.push('Peer(연결 라이브러리): '+typeof Peer+' · qrcode: '+typeof qrcode+' · ipcamMain: '+(typeof ipcamMain));
+  t.push('===== 영상 송출 상태 =====');
+  try{var cv=w.jwCanvas,o=w.jwOut,vv=document.getElementById('v'),tr=o&&o.getVideoTracks()[0],px='-';
+    if(cv&&cv.width>0&&cv.height>0){try{var dd=cv.getContext('2d').getImageData(Math.floor(cv.width/2),Math.floor(cv.height/2),1,1).data;px=dd[0]+','+dd[1]+','+dd[2]+','+dd[3]}catch(e){px='읽기 실패'}}
+    t.push('송출 canvas '+(cv?cv.width+'x'+cv.height:'없음')+' · 가운데 픽셀(RGBA) '+px);
+    t.push('송출 트랙 '+(tr?'readyState='+tr.readyState+' enabled='+tr.enabled+' muted='+tr.muted:'없음'));
+    t.push('카메라 video '+(vv?vv.videoWidth+'x'+vv.videoHeight+' readyState='+vv.readyState+' paused='+vv.paused+' 재생시간='+Math.round(vv.currentTime*10)/10+' 트랙='+(vv.srcObject?vv.srcObject.getVideoTracks().map(function(k){return k.readyState+(k.muted?'(muted)':'')}).join(','):'없음'):'없음'))
+  }catch(e){t.push('송출 상태 읽기 실패: '+e)}
   t.push('===== 중계 서버(WebSocket) =====');
   if(!jwWss.length)t.push('없음');
   for(i=0;i<jwWss.length;i++){try{t.push('ws#'+jwWss[i].id+' readyState='+jwWss[i].s.readyState+' (0=연결중 1=열림 2=닫는중 3=닫힘) '+jwWss[i].u.slice(0,110))}catch(e){}}
@@ -278,8 +294,8 @@ function jwGuideOk(){
 
 <p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a></p>
 <pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
-<script src="legacy-polyfill.js?v=mxumceez"></script>
-<script src="peerjs.legacy.js?v=mxumceez"></script>
+<script src="legacy-polyfill.js?v=mxuodorr"></script>
+<script src="peerjs.legacy.js?v=mxuodorr"></script>
 <script src="qrcode.js"></script>
 <script>
 function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
@@ -575,6 +591,8 @@ function ipcamMain() {
   }
   var wc = document.createElement('canvas'),
     wx = wc.getContext('2d');
+  wc.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';
+  document.body.appendChild(wc);
   var outStream = wc.captureStream(25);
   var WM_TXT = '정우 소프트웨어 , https://jwsft.github.io/',
     WM_FONT = '"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
