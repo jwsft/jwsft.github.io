@@ -94,10 +94,11 @@ nav ul a:hover{color:#fff}
 
 <main>
 <style>
-.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px 120px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 14px 120px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hero-box{box-sizing:border-box;width:100%;max-width:774px;padding:28px 20px 22px;border-radius:18px;background:rgba(10,18,38,.85);border:1px solid var(--line)}
 .hero h1{margin:0 0 18px;word-break:keep-all;text-wrap:balance;font:400 clamp(32px,6vw,56px)/1.15 "Gowun Dodum",sans-serif}
 .hero p{margin:0;font-size:clamp(17px,2.2vw,21px);color:#e3e9f4}
-.hero small{display:block;margin-top:34px;color:var(--dim);font-size:13px}
+.hero small{display:block;margin-top:18px;color:var(--dim);font-size:13px}
 .down{margin-top:22px;display:inline-block;padding:10px 22px;border-radius:30px;border:1px solid rgba(255,255,255,.4);text-decoration:none;color:#fff;font-size:15px}
 section{padding:56px 0}
 h2{font:600 clamp(24px,3.4vw,30px)/1.3 "Noto Sans KR",sans-serif;margin:0 0 24px;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -122,14 +123,6 @@ footer a{color:#9aa6bb}
 .ipcam-btn{background:#00838f;letter-spacing:0}
 @media (max-width:640px){.btm-btns{flex-wrap:wrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:4px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:92px}}
 @media (max-height:500px){.btm-btns{gap:6px;bottom:max(8px,env(safe-area-inset-bottom))}.cctv-btn{padding:4px 12px;font-size:13px;line-height:1.4;border-radius:8px;letter-spacing:0}}
-.notice{max-width:760px;margin:24px auto 0;padding:24px 26px;color:#e8eef8;font-size:clamp(15px,1.9vw,17px);line-height:1.75;word-break:keep-all}
-.notice p{margin:0 0 14px;animation:noticeBlink 1.6s infinite}
-.notice:hover p,.notice:focus-within p{animation:none}
-@keyframes noticeBlink{0%,60%{opacity:1}75%,85%{opacity:.12}100%{opacity:1}}
-.notice ul{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
-.notice li{margin:6px 0}
-.notice li a,.notice p a{color:var(--acc);overflow-wrap:anywhere}
-.notice-wrap{padding:0 14px}
 .banner{max-width:1280px;margin:24px auto 0;padding:0 14px}
 .banner-title{margin:0 0 12px;text-align:center;word-break:keep-all;font:900 clamp(24px,6.4vw,64px)/1.25 "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .banner-title b{color:#5cc8ff}
@@ -140,31 +133,32 @@ footer a{color:#9aa6bb}
 .banner-big span+span{margin-top:0}
 @media (max-width:600px) and (orientation:portrait){.banner-big{font-size:5.4vw}.banner-big span+span{margin-top:0}}
 .banner video{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.notice-mail{width:fit-content;max-width:calc(100vw - 28px);margin:18px auto 0;padding:8px 20px;border-radius:12px;background:rgba(10,18,38,.85);color:#e8eef8;text-align:center;font-size:clamp(15px,1.9vw,17px)}
+.notice-mail a{color:#7cc7ff}
+.start-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:18px 0 0}
+.start-btns a{flex:1 1 260px;max-width:380px;padding:16px 18px;border-radius:16px;text-align:center;text-decoration:none;word-break:keep-all;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);transition:transform .15s,filter .15s}
+.start-btns a:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.start-btns a:focus-visible{outline:3px solid #ffd500;outline-offset:3px}
+.start-btns b{display:block;font-size:clamp(19px,2.4vw,24px);line-height:1.35}
+.start-btns small{display:block;margin-top:3px;font-size:15px;line-height:1.4}
+.start-cam{background:#c62828}.start-view{background:#00707a}
 .banner img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
 <!-- 맨 위 그림: 안 쓰는 휴대폰을 CCTV로 -->
-<div class="banner"><h2 class="banner-title">안 쓰는 스마트폰을 <b>CCTV</b>로</h2><div class="banner-big"><span>다운로드 설치 필요없음</span><span>링크만 누르면 즉시 실행 (무료)</span></div><div class="banner-box"><a href="IPcam/"><video id="bannerVid" src="ipcam-banner.mp4" poster="ipcam-banner-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="안 쓰는 휴대폰을 CCTV로 활용하는 방법 동영상"></video></a></div></div>
-<!-- 맨 위 안내: 버려지는 스마트폰 재활용 (IP cam) -->
-<div class="notice-wrap">
-<div class="notice glass">
-  <p>우리나라에서는 1년에 버려지는 스마트폰이 100만 대가 넘습니다. 다른 말로 하면, 버려지는 카메라가 1년에 100만 대가 넘는다는 말입니다. 전 세계적으로는 아마도 수천만 대일 것입니다.</p>
-  <p>이렇게 버려지는 카메라들을 재활용하는 앱(무료 인터넷 사이트)을 만들어서 무료 배포합니다. 이 페이지 맨 아래 좌하단, <a href="IPcam/">"IP cam [촬영]"</a>과 <a href="IPcam/watch.html">"IP cam [시청]"</a>을 실행해 보세요.</p>
-  <ul>
-    <li>무료 브라우저 방식 IP cam [촬영] : <a href="https://jwsft.github.io/IPcam/">https://jwsft.github.io/IPcam/</a></li>
-    <li>무료 브라우저 방식 IP cam [시청] : <a href="https://jwsft.github.io/IPcam/watch.html">https://jwsft.github.io/IPcam/watch.html</a></li>
-    <li>개발사 홈페이지 : <a href="https://jwsft.github.io">https://jwsft.github.io</a></li>
-    <li>이메일 문의 : <a href="mailto:jungwoosw@naver.com">jungwoosw@naver.com</a></li>
-  </ul>
-</div>
-</div>
-<div class="hero">
+<div class="banner"><h2 class="banner-title">안 쓰는 스마트폰을 <b>CCTV</b>로</h2><div class="banner-big"><span>다운로드 설치 필요없음</span><span>링크만 누르면 즉시 실행 (무료)</span></div><div class="banner-box"><a href="IPcam/"><video id="bannerVid" src="ipcam-banner.mp4" poster="ipcam-banner-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="안 쓰는 휴대폰을 CCTV로 활용하는 방법 동영상"></video></a></div>
+<div class="start-btns">
+  <a class="start-cam" href="IPcam/"><b>📷 이 휴대폰을 카메라로</b><small>안 쓰는 휴대폰에서 누르세요</small></a>
+  <a class="start-view" href="IPcam/watch.html"><b>👀 영상 보기</b><small>일반PC 또는 지금 쓰는 휴대폰에서 누르세요</small></a>
+</div></div>
+<p class="notice-mail">이메일 문의 : <a href="mailto:jungwoosw@naver.com">jungwoosw@naver.com</a></p>
+<div class="hero"><div class="hero-box">
   <h1>일상을 더 즐겁게 만드는 앱</h1>
   <p>친구처럼 정감있게</p>
   <p>개인의 일상을 따뜻하게 하는</p>
   <p>소프트웨어</p>
   <a class="down" href="#products">제품 보기</a>
   <small id="cur"></small>
-</div>
+</div></div>
 
 <section id="products">
   <div class="wrap">
