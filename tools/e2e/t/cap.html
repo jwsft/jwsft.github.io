@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><body><div id=host></div><script>
+window.onerror=function(m,u,l){window.__err=(window.__err||'')+m+' '+l+'; '};
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function trial(name,opt){
+  var c=document.createElement('canvas');c.width=640;c.height=480;
+  if(opt.attach){c.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01';document.getElementById('host').appendChild(c)}
+  var x=c.getContext('2d');
+  var s=opt.fps?c.captureStream(opt.fps):c.captureStream();
+  var t=s.getVideoTracks()[0],n=0,res={name:name};console.log('trial '+name);
+  var iv=setInterval(function(){x.fillStyle='hsl('+(n*7%360)+',80%,50%)';x.fillRect(0,0,640,480);n++;if(opt.reqFrame&&t.requestFrame)t.requestFrame()},66);
+  var v=document.createElement('video');v.muted=true;v.autoplay=true;v.srcObject=s;document.body.appendChild(v);
+  var a=new webkitRTCPeerConnection({iceServers:[]}),b=new webkitRTCPeerConnection({iceServers:[]}),rv=document.createElement('video');
+  return sleep(1500).then(function(){res.local={w:v.videoWidth,state:t.readyState,muted:t.muted};
+    a.onicecandidate=function(e){e.candidate&&b.addIceCandidate(e.candidate)};b.onicecandidate=function(e){e.candidate&&a.addIceCandidate(e.candidate)};
+    rv.muted=true;rv.autoplay=true;document.body.appendChild(rv);b.onaddstream=function(e){rv.srcObject=e.stream};
+    a.addStream(s);return a.createOffer()})
+  .then(function(o){return a.setLocalDescription(o).then(function(){return b.setRemoteDescription(o)}).then(function(){return b.createAnswer()}).then(function(an){return b.setLocalDescription(an).then(function(){return a.setRemoteDescription(an)})})})
+  .then(function(){return sleep(3000)})
+  .then(function(){res.remote={w:rv.videoWidth,time:Math.round(rv.currentTime*10)/10,state:t.readyState,muted:t.muted};res.ice=b.iceConnectionState;clearInterval(iv);a.close();b.close();return res});
+}
+var out=[];
+trial('detached fps25',{fps:25}).then(function(r){out.push(r);return trial('attached fps25',{fps:25,attach:true})})
+.then(function(r){out.push(r);return trial('detached nofps',{})})
+.then(function(r){out.push(r);return trial('attached nofps',{attach:true})})
+.then(function(r){out.push(r);return trial('detached fps25+requestFrame',{fps:25,reqFrame:true})})
+.then(function(r){out.push(r);window.__res=JSON.stringify(out)},function(e){window.__res='ERR '+e});
+</script>
