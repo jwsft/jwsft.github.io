@@ -24,7 +24,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #rec.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
 button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
 button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
-#retry{display:none}
+#retry,#camFlip{display:none}
+#camFlip{background:#00707a;border-color:#4fb3bd;color:#fff}
+#camFlip:disabled{opacity:.6}
+#tip{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);z-index:3;padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.8);font-size:15px;font-weight:600;text-align:center;display:none}
 #wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
 </style>
 </head>
@@ -33,14 +36,15 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 <div id="bar"><span id="live">연결 중</span><span id="name"></span><a href="https://jwsft.github.io/">정우소프트웨어</a></div>
 <a id="wm" href="https://jwsft.github.io/">정우 소프트웨어 , https://jwsft.github.io</a>
 <div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button></div>
-<div id="tools"><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
+<div id="tip"></div>
+<div id="tools"><button id="camFlip">🔄 전면/후면</button><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
 
 <script src="peerjs.min.js"></script>
 <script>
 // IP cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
 // 휴대폰(IPcam/index.html)은 중계 서버에 "jwcam-아이디" 로 등록되어 있음.
 // 규약: 데이터 연결을 열고 아무 메시지나 보내면 휴대폰이 영상 통화(call)를 걸어 옴 → answer()로 받기만 함.
-//       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐)
+//       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐) / ctl:… (시청자가 전면/후면 바꾸기)
 (()=>{
 const $=id=>document.getElementById(id);
 const v=$('v');
@@ -58,6 +62,24 @@ if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('주소가 올바르지 않습니다','예
 if(typeof Peer==='undefined'){msg('페이지를 불러오지 못했습니다','인터넷 연결을 확인하고 새로고침하세요.',true);$('retry').onclick=()=>location.reload();return}
 if(typeof RTCPeerConnection==='undefined'){msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.');return}
 
+// 시청자가 전면/후면 바꾸기: 휴대폰에서 허용했을 때만 버튼이 보임
+let ctlT=null,tipT=null;
+function tip(t,ms){clearTimeout(tipT);$('tip').textContent=t;$('tip').style.display=t?'block':'none';if(ms)tipT=setTimeout(()=>tip(''),ms)}
+function ctl(s){
+  const b=$('camFlip'),p=s.split(':');
+  if(p[0]==='fail'){clearTimeout(ctlT);b.disabled=false;
+    tip({wait:'방금 바뀌었습니다. 3초 뒤에 다시 누르세요',one:'이 휴대폰은 카메라가 하나뿐입니다',hidden:'휴대폰에서 다른 앱이 열려 있어 바꿀 수 없습니다'}[p[1]]||'카메라를 바꾸지 못했습니다',3000);return}
+  if(b.disabled){clearTimeout(ctlT);b.disabled=false;if($('tip').textContent==='카메라를 바꾸는 중…')tip('')}
+  b.style.display=p[0]==='1'?'inline-block':'none';
+  if(p[0]==='1')b.textContent=p[1]==='environment'?'🔄 전면 카메라로':'🔄 후면 카메라로';
+}
+$('camFlip').onclick=()=>{
+  if(!conn||!conn.open)return;
+  $('camFlip').disabled=true;tip('카메라를 바꾸는 중…');
+  clearTimeout(ctlT);ctlT=setTimeout(()=>{$('camFlip').disabled=false;tip('휴대폰이 응답하지 않습니다',3000)},15000);
+  try{conn.send('flip')}catch(e){ctl('fail:cam')}
+};
+
 function connect(){
   clearTimeout(retryT);clearTimeout(openT);
   if(giveUp)return;
@@ -73,7 +95,9 @@ function connect(){
     if(c!==conn)return;
     if(d==='busy'){clearTimeout(openT);retry(10000,'볼 수 있는 인원이 가득 찼습니다','이 IP cam 의 최대 동시 연결 수만큼 이미 보고 있습니다.\n자리가 나면 자동으로 이어집니다.')}
     else if(d==='nocam'){clearTimeout(openT);retry(4000,'휴대폰 카메라가 꺼져 있습니다','휴대폰에서 카메라를 켜면 자동으로 이어집니다.')}
+    else if(typeof d==='string'&&d.indexOf('ctl:')===0)ctl(d.slice(4));
   });
+  c.on('close',()=>{if(c===conn)ctl('0')});
   c.on('close',()=>{if(c===conn&&!got)retry(3000)});
 }
 function startPeer(){

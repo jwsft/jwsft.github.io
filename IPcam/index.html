@@ -308,6 +308,8 @@ function jwGuideOk(){
     <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열어 보세요<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
     <div class="row"><button id="flipBtn">후면 카메라</button><button id="telEdit">주소·인원 변경</button></div>
     <div class="row"><button id="hiBtn">고해상도: 꺼짐 (640x480 15fps)</button></div>
+    <div class="row"><button id="ctlBtn">시청자가 전면/후면 바꾸기: 꺼짐</button></div>
+    <div class="hint" id="ctlHint"></div>
     <div class="row"><button id="sleepBtn">🌙 절전 화면</button></div>
     </div>
     <div id="res" class="res"></div>
@@ -501,7 +503,9 @@ async function enterPip(){
     if(e&&e.name==='NotAllowedError')document.addEventListener('click',()=>enterPip(),{once:true});
   }
 }
+let keepView=false;   // 시청자가 카메라를 바꿀 때: 연결은 그대로 두고 영상만 바뀜 (보내는 영상은 canvas 라 끊기지 않음)
 function restream(){   // 카메라가 바뀌면 시청자 연결을 끊음 → 뷰어가 자동 재접속해 새 영상을 받음
+  if(keepView){ui();return}
   for(const [pid,c] of viewers){if(c.jpeg)continue;try{c.close()}catch(e){}viewers.delete(pid)}   // JPEG 시청자(PC 프로그램)는 화면에서 바로 읽으므로 그대로
   ui();
 }
@@ -530,11 +534,12 @@ function startPeer(){
       let wantJpeg=false;
       try{const t=typeof d==='string'?d:(d instanceof ArrayBuffer?new TextDecoder().decode(d):'');wantJpeg=t.indexOf('"mode":"jpeg"')>=0}catch(e){}
       if(wantJpeg){if(slotFree(conn))startJpeg(conn);return}
+      if(d==='flip'){viewerFlip(conn);return}
       if(!stream){try{conn.send('nocam')}catch(e){}return}
       if(!slotFree(conn))return;
       try{
         const old=viewers.get(conn.peer);if(old){try{old.close()}catch(e){}}
-        const call=p.call(conn.peer,outStream);viewers.set(conn.peer,call);ui();dbg('영상 연결 시작 (영상 트랙 '+outStream.getVideoTracks().length+'개)');
+        const call=p.call(conn.peer,outStream);viewers.set(conn.peer,call);ui();ctlAdd(conn);dbg('영상 연결 시작 (영상 트랙 '+outStream.getVideoTracks().length+'개)');
         const bye=()=>{if(viewers.get(conn.peer)===call){viewers.delete(conn.peer);ui()}};
         call.on('close',bye);call.on('error',err=>{dbg('call 오류: '+(err&&(err.message||err.type)||err));bye()});conn.on('close',bye);
         const pc=call.peerConnection;let dcT=null;
@@ -554,6 +559,44 @@ function startPeer(){
     else if(t==='browser-incompatible'){ui('이 브라우저는 실시간 영상 연결(WebRTC)을 지원하지 않습니다')}
   });
 }
+// ---- 시청자가 전면/후면 바꾸기: 휴대폰 주인이 [허용]을 켰을 때만. 처음에는 꺼짐
+//  규약: 휴대폰 → 뷰어 'ctl:0' (허용 안 함) / 'ctl:1:user' · 'ctl:1:environment' (허용, 지금 카메라) / 'ctl:fail:이유' , 뷰어 → 휴대폰 'flip'
+let CTL=store.get('ctl')==='1',flipping=false,lastFlip=0,ctlConns=[];
+function ctlSend(conn,t){try{if(conn.open)conn.send(t)}catch(e){}}
+function ctlNow(){return CTL?'ctl:1:'+(facing==='environment'?'environment':'user'):'ctl:0'}
+function ctlAll(){ctlConns.forEach(c=>ctlSend(c,ctlNow()))}
+function ctlAdd(conn){
+  if(ctlConns.indexOf(conn)<0){ctlConns.push(conn);const off=()=>{ctlConns=ctlConns.filter(c=>c!==conn)};conn.on('close',off);conn.on('error',off)}
+  ctlSend(conn,ctlNow());
+}
+function ctlUi(){$('ctlBtn').textContent='시청자가 전면/후면 바꾸기: '+(CTL?'허용':'꺼짐');$('ctlBtn').classList.toggle('pri',CTL);
+  $('ctlHint').textContent=CTL?'주소를 아는 사람은 누구나 이 휴대폰의 카메라를 전면/후면으로 바꿀 수 있습니다.':'켜면 시청 화면에 [전면/후면] 버튼이 나타납니다.'}
+async function viewerFlip(conn){
+  if(!CTL||ctlConns.indexOf(conn)<0){ctlSend(conn,'ctl:0');return}
+  if(flipping||Date.now()-lastFlip<3000){ctlSend(conn,'ctl:fail:wait');return}   // 3초에 한 번만
+  if(!stream){ctlSend(conn,'ctl:fail:cam');return}
+  if(document.hidden){ctlSend(conn,'ctl:fail:hidden');return}   // 다른 앱 뒤에 있으면 카메라를 다시 열 수 없어 영상이 끊길 수 있음
+  flipping=true;
+  const before=facing,want=before==='environment'?'user':'environment';let why='';
+  try{
+    let n=2;try{n=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').length}catch(e){}
+    if(n<2)why='one';
+    else if(!CTL||!stream)why='cam';
+    else{
+      keepView=true;facing=want;await startCam();
+      if(!stream||facing!==want)why='cam';
+      for(let i=0;i<4&&!stream;i++){   // 안 열리면 원래 카메라로 되돌림 (구형 폰은 카메라를 놓는 데 시간이 걸려 몇 번 다시 시도)
+        await new Promise(r=>setTimeout(r,700));if(stream)break;facing=before;await startCam()}
+    }
+  }catch(e){why='cam';jwLog('시청자 카메라 전환 오류: '+(e&&(e.message||e)))}
+  keepView=false;flipping=false;lastFlip=Date.now();ui();
+  const d=new Date(),z=n=>String(n).length<2?'0'+n:''+n;
+  if(!why)$('res').textContent='시청자가 '+(facing==='environment'?'후면':'전면')+' 카메라로 바꿨습니다 ('+z(d.getHours())+':'+z(d.getMinutes())+')';
+  jwLog('시청자 카메라 전환: '+(why?'실패 '+why:facing));
+  if(why)ctlSend(conn,'ctl:fail:'+why);
+  ctlAll();
+}
+
 // 자리 확인: 지금 보는 사람의 연결이 이미 끊긴 상태면 비우고, 그래도 차 있으면 busy
 function slotFree(conn){
   for(const [pid,c] of viewers){const st=c.peerConnection&&c.peerConnection.iceConnectionState;if(pid!==conn.peer&&!['connected','completed','new','checking'].includes(st)){try{c.close()}catch(e){}viewers.delete(pid)}}
@@ -610,6 +653,7 @@ $('shareBtn').onclick=async()=>{
   await copyTxt(text);$('res').textContent='링크를 복사했습니다.';
 };
 $('flipBtn').onclick=()=>{facing=facing==='environment'?'user':'environment';store.set('facing',facing);$('res').textContent=facing==='environment'?'후면 카메라':'전면 카메라';startCam()};
+$('ctlBtn').onclick=()=>{CTL=!CTL;store.set('ctl',CTL?'1':'0');ctlUi();ctlAll()};ctlUi();
 
 // ---- 절전 화면: 화면은 켜진 채 까맣게 덮는다 (송출 계속, 화면 번인·전기 줄임). 두드리면 돌아옴
 let sleepT=null;
