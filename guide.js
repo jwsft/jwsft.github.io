@@ -9,7 +9,8 @@
   var me = document.currentScript;
   var hasSleep = !!(me && me.getAttribute('data-sleep') === '1');
   var hasPip = !!(me && me.getAttribute('data-pip') === '1');
-  var en = document.documentElement.lang === 'en';   // 영어 페이지(/en/)면 영어 안내
+  var en = document.documentElement.lang === 'en';
+  var pwPage = !!(me && me.getAttribute('data-pw') === '1');   // 비밀번호가 있는 페이지 (IP cam v10~)   // 영어 페이지(/en/)면 영어 안내
 
   var items = en ? [
     ['No security key', 'Anyone who knows the access address can watch this camera. Use an ID that others cannot easily guess, and do not film anyone without their consent.'],
@@ -30,6 +31,9 @@
     ['끊김 복구', '와이파이가 잠깐 끊기면 자동으로 다시 연결합니다. 하지만 휴대폰이 꺼지거나 다시 켜지면 이 페이지를 다시 실행해야 합니다. 휴대폰 설정에서 [화면 자동 꺼짐] 시간을 가장 길게 설정하세요.'],
     ['절전 모드 끄기', '이 휴대폰의 [절전 모드]는 꺼 두세요. 절전 모드가 켜지면 이 화면이 멈출 수 있습니다.']
   ];
+
+  if (pwPage) items[0] = en ? ['Password', 'Only people who know the camera ID and password can watch this camera. Use a password that others cannot guess, share it only with people you choose, and do not film anyone without their consent.']
+    : ['비밀번호', '카메라 ID와 비밀번호를 아는 사람만 이 카메라 영상을 볼 수 있습니다. 남이 짐작하기 어려운 비밀번호를 쓰고, 알려 줄 사람에게만 알려 주세요. 다른 사람의 동의 없이 촬영하지 마세요.'];
 
   var css =
     '#jwGuide{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;' +

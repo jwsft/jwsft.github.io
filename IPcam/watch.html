@@ -27,6 +27,9 @@ button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.top-note span{animation:none}}
 /* 열린 지 3분 후: 노란색 블링크 안내문 -> 회색 non-블링크 (발열 감소) */
 body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9099!important}
+#pw{width:100%;font:700 18px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
+#cno{font:inherit;font-size:16px;padding:6px 10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--line2)}
+label.rem{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}
 </style>
 </head>
 <body>
@@ -41,6 +44,10 @@ body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9
     <label for="cid">카메라 ID</label>
     <input type="text" id="cid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="01012345678 또는 abcde" maxlength="20">
     <div class="hint">촬영하는 휴대폰의 IP cam [촬영] 화면에 나온 카메라 ID(전화번호 또는 영문 ID)를 입력하세요.</div>
+    <div id="cnoRow" style="display:none"><label for="cno">카메라 번호</label> <select id="cno"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select> <span class="hint">(한 전화번호로 여러 대를 쓸 때)</span></div>
+    <label for="pw">비밀번호</label>
+    <input type="password" id="pw" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="카메라에 정한 비밀번호">
+    <label class="rem"><input type="checkbox" id="rem"> 이 기기에 기억하기 (내 기기일 때만)</label>
     <label>주소 조합</label>
     <div class="lnk" id="addr"></div>
     <button id="go">시 청</button>
@@ -58,7 +65,8 @@ function norm(raw){
   if(!raw)return{err:'카메라 ID를 입력하세요.'};
   if(/^[\d\s-]+$/.test(raw)){
     const t=raw.replace(/\D/g,'');
-    return /^01[016789]\d{7,8}$/.test(t)?{id:t}:{err:'휴대폰 번호를 정확히 입력하세요. 예: 01012345678'};
+    if(!/^01[016789]\d{7,8}$/.test(t))return {err:'휴대폰 번호를 정확히 입력하세요. 예: 01012345678'};
+    const n=+$('cno').value||1;return{id:n>1?t+'-'+n:t};   // 카메라 번호 2~9 → 01012345678-2
   }
   if(!/^[a-z0-9-]{4,20}$/.test(raw))return{err:'영문 ID는 영문 소문자·숫자·하이픈(-) 4~20자로 입력하세요.'};
   if(!/[a-z]/.test(raw)||/^-|-$|--/.test(raw))return{err:'영문 ID는 영문을 1자 이상 넣고, 하이픈(-)으로 시작·끝나거나 연달아 쓸 수 없습니다.'};
@@ -66,13 +74,19 @@ function norm(raw){
 }
 function showAddr(){
   const raw=$('cid').value.trim().toLowerCase(),r=norm(raw);
+  $('cnoRow').style.display=raw&&/^[\d\s-]+$/.test(raw)?'':'none';
   $('addr').textContent=BASE+(r.id||raw||'카메라ID');
 }
 $('cid').addEventListener('input',()=>{showAddr();$('res').textContent=''});
 $('cid').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('cno').addEventListener('change',showAddr);
 $('go').onclick=()=>{
   const r=norm($('cid').value);
   if(!r.id){$('res').textContent=r.err;$('cid').focus();return}
+  const pw=$('pw').value;let known=false;try{known=!!localStorage.getItem('jwipcam.key.'+r.id)}catch(e){}   // 이 기기가 비밀번호를 기억한 카메라면 비워 둬도 됨
+  if(!pw&&!known){$('res').textContent='비밀번호를 넣으세요.';$('pw').focus();return}
+  if(pw)try{sessionStorage.setItem('jwipcam.pw',pw);sessionStorage.setItem('jwipcam.rem',$('rem').checked?'1':'0')}catch(e){}   // 시청 화면이 한 번 쓰고 지움
   location.href=BASE+r.id;   // https://jwsft.github.io/IPcam/카메라ID → 시청 화면(view.html)으로 연결
 };
 showAddr();

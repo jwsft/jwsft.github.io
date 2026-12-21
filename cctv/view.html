@@ -35,7 +35,7 @@
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
-<div id="bar"><span id="live"></span><span style="color:#8a97a6;font-weight:500">CCTV 원격 보기 v47 · <a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></span></div>
+<div id="bar"><span id="live"></span><span style="color:#8a97a6;font-weight:500">CCTV 원격 보기 v48 · <a href="https://jwsft.github.io/" target="_blank">정우소프트웨어</a></span></div>
 <div id="msg">중계 서버 연결 중…</div>
 <div id="diag" style="position:fixed;left:0;right:0;bottom:8px;z-index:3;text-align:center;font-size:12px;color:#8a97a6"></div>
 <button id="logBtn" style="position:fixed;right:8px;bottom:6px;z-index:4;font-size:12px;background:#222;color:#ccc;border:1px solid #444;border-radius:6px;padding:4px 8px">기록 복사</button>
@@ -94,7 +94,20 @@ function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VL
   const live = t => { $('live').innerHTML = t; };
   const diag = t => { $('diag').textContent = t; vlog(t); };
   let waitCam = false, pending = false, gotStream = false, conn = null, retry = 0, giveUp = false;
-  let shown = '', camOffSince = 0;
+  let shown = '', camOffSince = 0, curCall = null, lastT = -1, lastMove = 0;
+  // 영상이 끊긴 것을 알아챔: 화면이 보이는데 영상이 6초 넘게 안 움직이면 끊김으로 보고 다시 연결
+  function lostStream(why) {
+    if (!gotStream) return;
+    gotStream = false; live(''); $('v').srcObject = null; msg(why); retry = 0;
+    const c = curCall; curCall = null; try { c && c.close(); } catch (e) {}
+    scheduleRetry();
+  }
+  setInterval(() => {
+    if (!gotStream || document.visibilityState !== 'visible') { lastMove = Date.now(); return; }
+    const t = $('v').currentTime;
+    if (t !== lastT) { lastT = t; lastMove = Date.now(); return; }
+    if (Date.now() - lastMove > 6000) lostStream('영상이 멈췄습니다 · 다시 연결 중…');
+  }, 2000);
 
   // ---------- 안내 팝업: 원인별로 무엇을 하면 되는지 ----------
   const HELP = {
@@ -222,6 +235,11 @@ function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VL
       }
       else if (d === 'busy') { giveUp = true; msg('보는 사람이 너무 많습니다'); help('busy'); }
       else if (d === 'locked') { giveUp = true; msg('이 링크는 잠겼습니다'); help('locked'); }
+      else if (d === 'end') {   // CCTV가 감시를 끝냄 → 이 링크는 더 이상 쓸 수 없음 (다시 시작하면 새 링크)
+        giveUp = true; gotStream = false; live(''); $('v').srcObject = null;
+        const k = curCall; curCall = null; try { k && k.close(); } catch (e) {}
+        msg('CCTV가 감시를 끝냈습니다\n다시 보려면 CCTV에서 감시를 다시 시작하고 새 링크를 받으세요.');
+      }
     });
     c.on('close', () => { if (c === conn && !gotStream) { scheduleRetry(waitCam); waitCam = false; } });
     c.on('error', () => { if (c === conn) scheduleRetry(); });
@@ -237,15 +255,28 @@ function vlog(t) { const d = new Date(), p = n => String(n).padStart(2, '0'); VL
   }
 
   peer.on('call', call => {
+    if (giveUp) { try { call.close(); } catch (e) {} return; }
+    try { if (curCall && curCall !== call) curCall.close(); } catch (e) {}
+    curCall = call;
     call.answer();   // 영상은 받기만 함
+    const cpc = call.peerConnection; let dT = null;
+    if (cpc) cpc.addEventListener('iceconnectionstatechange', () => {   // 연결이 5초 넘게 끊기면 다시 연결
+      const st = cpc.iceConnectionState; clearTimeout(dT);
+      if (call !== curCall) return;
+      if (st === 'failed' || st === 'closed') lostStream('연결이 끊겼습니다 · 다시 연결 중…');
+      else if (st === 'disconnected') dT = setTimeout(() => { if (call === curCall && cpc.iceConnectionState === 'disconnected') lostStream('연결이 끊겼습니다 · 다시 연결 중…'); }, 5000);
+    });
     diag('③ 영상 받는 중…');
     call.on('stream', s => {
+      if (call !== curCall) return;
       $('v').srcObject = s;
-      gotStream = true; camOffSince = 0; retry = 0;
+      gotStream = true; camOffSince = 0; retry = 0; lastT = -1; lastMove = Date.now();
       msg(''); diag(''); hideHelp();
       live('<span class="dot">●</span> LIVE');
     });
     call.on('close', () => {
+      if (call !== curCall) return;   // 이미 다른 영상 연결로 바뀜
+      curCall = null; if (giveUp) return;
       gotStream = false; live(''); msg('다시 연결 중…'); retry = 0; scheduleRetry();
       setTimeout(() => { if (!gotStream && !shown) help('lost'); }, 20000);
     });

@@ -9,7 +9,8 @@
 :root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;touch-action:none}
+#zoomTip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:none;max-width:calc(100vw - 48px);padding:8px 16px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font:700 18px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}
 #bar{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:2;font-size:13px}
 #live{font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(20,20,20,.7);border:1px solid var(--line2)}
 #live.on{background:rgba(61,220,151,.92);color:#06150e;border-color:transparent}
@@ -29,13 +30,21 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 #camFlip:disabled{opacity:.6}
 #tip{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);z-index:3;padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.8);font-size:15px;font-weight:600;text-align:center;display:none}
 #wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
+#pwBox{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}#pwBox.show{display:flex}
+#pwForm{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;background:#15181d;border:1px solid var(--line2);border-radius:16px;padding:20px}
+.pwT{font-size:20px;font-weight:800;text-align:center}.pwH{font-size:14px;color:#c9ced8;text-align:center;word-break:keep-all}
+#pwIn{width:100%;font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:#0a0b0e;color:var(--ink);text-align:center}
+.pwR{display:flex;gap:6px;justify-content:center;align-items:center;font-size:13px;color:#c9ced8}
+#pwE{color:#ff8a80;font-size:14px;text-align:center;min-height:18px;white-space:pre-line}
 </style>
 </head>
 <body>
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live">연결 중</span><span id="name"></span><a href="https://jwsft.github.io/">정우소프트웨어</a></div>
 <a id="wm" href="https://jwsft.github.io/">정우 소프트웨어 , https://jwsft.github.io</a>
-<div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button></div>
+<div id="pwBox"><form id="pwForm" autocomplete="off"><div class="pwT">🔒 비밀번호</div><div class="pwH">IP cam <b id="pwId"></b> 의 비밀번호를 넣으세요.</div><input type="password" id="pwIn" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="비밀번호"><label class="pwR"><input type="checkbox" id="pwRem"> 이 기기에 기억하기 (내 기기일 때만)</label><div id="pwE"></div><button class="pri" id="pwGo">보 기</button></form></div>
+<div id="zoomTip"></div>
+<div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button><button id="pwAgain">비밀번호 다시 입력</button></div>
 <div id="tip"></div>
 <div id="tools"><button id="camFlip">🔄 전면/후면</button><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
 
@@ -53,6 +62,49 @@ const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'');
 $('name').textContent=ID?('IP cam · '+ID):'IP cam';
 if(ID)document.title='IP cam '+ID+' - 정우소프트웨어';
 
+// 녹화 파일 길이 바로잡기: 브라우저 녹화(MediaRecorder) MP4 는 '조각 MP4' 라 머리에 전체 길이가 0 으로 적힘
+//  → 갤러리·동영상 앱에서 0:00, 앞뒤로 넘기기 안 됨. 머리(moov)의 길이 칸(mvhd·tkhd·mdhd)에 실제 녹화 길이를 적고,
+//    조각 정보(mvex)에 전체 길이(mehd)를 넣음. 영상 데이터는 건드리지 않음. 모르는 형식이면 받은 그대로 돌려줌
+function jwFixVideo(blob,ms){
+  if(!blob||!/mp4/i.test(blob.type)||!(ms>0)||!blob.arrayBuffer)return Promise.resolve(blob);
+  return blob.arrayBuffer().then(function(ab){
+    var b=new Uint8Array(ab),dv=new DataView(ab);
+    function typ(o){return String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7])}
+    function kids(s,e){var r=[],o=s;while(o+8<=e){var n=dv.getUint32(o);if(n<8||o+n>e)break;r.push({o:o,n:n,t:typ(o)});o+=n}return r}
+    function find(l,t){for(var i=0;i<l.length;i++)if(l[i].t===t)return l[i];return null}
+    function put(o,v,big){if(big){dv.setUint32(o,Math.floor(v/4294967296));dv.setUint32(o+4,v%4294967296)}else dv.setUint32(o,Math.min(v,4294967295))}
+    var top=kids(0,b.length),moov=find(top,'moov');if(!moov)return blob;
+    // 조각의 데이터 위치가 파일 처음부터 센 값(base-data-offset)이면 앞에 상자를 넣을 수 없음 → 길이 칸만 고침
+    var canInsert=true;
+    top.forEach(function(x){if(x.t!=='moof')return;kids(x.o+8,x.o+x.n).forEach(function(t){if(t.t!=='traf')return;var h=find(kids(t.o+8,t.o+t.n),'tfhd');if(h&&(dv.getUint32(h.o+8)&1))canInsert=false})});
+    var mk=kids(moov.o+8,moov.o+moov.n),mvhd=find(mk,'mvhd');if(!mvhd)return blob;
+    // 실제 길이: 조각마다 (시작 시각 tfdt + 프레임 길이 합) 의 최댓값 (트랙 시간 단위). 못 구하면 녹화 시간(ms)
+    var mts0=0,trexDur=0,real=0;
+    mk.forEach(function(t){if(t.t!=='trak'||mts0)return;var md=find(kids(t.o+8,t.o+t.n),'mdia');if(!md)return;var d=find(kids(md.o+8,md.o+md.n),'mdhd');if(d)mts0=dv.getUint32(d.o+(b[d.o+8]===1?28:20))});
+    var mx0=find(mk,'mvex');if(mx0){var tx=find(kids(mx0.o+8,mx0.o+mx0.n),'trex');if(tx)trexDur=dv.getUint32(tx.o+20)}
+    try{top.forEach(function(x){if(x.t!=='moof')return;kids(x.o+8,x.o+x.n).forEach(function(t){if(t.t!=='traf')return;var tk=kids(t.o+8,t.o+t.n);
+      var h=find(tk,'tfhd'),fd=find(tk,'tfdt'),base=0,def=trexDur;
+      if(h){var fl=dv.getUint32(h.o+8)&0xffffff,q=h.o+16;if(fl&1)q+=8;if(fl&2)q+=4;if(fl&8)def=dv.getUint32(q)}
+      if(fd)base=b[fd.o+8]===1?dv.getUint32(fd.o+12)*4294967296+dv.getUint32(fd.o+16):dv.getUint32(fd.o+12);
+      tk.forEach(function(r){if(r.t!=='trun')return;var fl=dv.getUint32(r.o+8)&0xffffff,cnt=dv.getUint32(r.o+12),q=r.o+16,sum=0;
+        if(fl&1)q+=4;if(fl&4)q+=4;
+        var per=((fl&0x100)?4:0)+((fl&0x200)?4:0)+((fl&0x400)?4:0)+((fl&0x800)?4:0);
+        for(var i=0;i<cnt;i++){sum+=(fl&0x100)?dv.getUint32(q+i*per):def}
+        if(base+sum>real)real=base+sum})})})}catch(e){real=0}
+    if(real>0&&mts0)ms=real*1000/mts0;
+    var v1=b[mvhd.o+8]===1,ts=dv.getUint32(mvhd.o+(v1?28:20)),dur=Math.round(ms*ts/1000);
+    put(mvhd.o+(v1?32:24),dur,v1);
+    mk.forEach(function(t){if(t.t!=='trak')return;var tk=kids(t.o+8,t.o+t.n);
+      var h=find(tk,'tkhd');if(h){var w=b[h.o+8]===1;put(h.o+(w?36:28),dur,w)}
+      var md=find(tk,'mdia');if(md){var d=find(kids(md.o+8,md.o+md.n),'mdhd');if(d){var x=b[d.o+8]===1,mts=dv.getUint32(d.o+(x?28:20));put(d.o+(x?32:24),Math.round(ms*mts/1000),x)}}});
+    var mvex=find(mk,'mvex');
+    if(!mvex||!canInsert||find(kids(mvex.o+8,mvex.o+mvex.n),'mehd'))return new Blob([b],{type:blob.type});
+    var me=new Uint8Array(16),mv=new DataView(me.buffer);   // mehd: 전체 길이 (영화 시간 단위)
+    mv.setUint32(0,16);me.set([109,101,104,100],4);mv.setUint32(8,0);mv.setUint32(12,Math.min(dur,4294967295));
+    dv.setUint32(moov.o,moov.n+16);dv.setUint32(mvex.o,mvex.n+16);
+    return new Blob([b.subarray(0,mvex.o+8),me,b.subarray(mvex.o+8)],{type:blob.type});
+  }).catch(function(){return blob});
+}
 let peer=null,conn=null,call=null,got=false,retryT=null,openT=null,giveUp=false;
 function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textContent=t;$('msgW').textContent=w||'';$('retry').style.display=showRetry?'inline-block':'none'}
 function live(on){$('live').classList.toggle('on',on);$('live').textContent=on?'● 실시간':'연결 중'}
@@ -61,6 +113,104 @@ function retry(ms,t,w){clearTimeout(retryT);live(false);if(t)msg(t,w,true);retry
 if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('주소가 올바르지 않습니다','예: jwsft.github.io/IPcam/abcde\n휴대폰 IP cam 화면에 나온 주소를 그대로 여세요.');return}
 if(typeof Peer==='undefined'){msg('페이지를 불러오지 못했습니다','인터넷 연결을 확인하고 새로고침하세요.',true);$('retry').onclick=()=>location.reload();return}
 if(typeof RTCPeerConnection==='undefined'){msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.');return}
+const SL={connecting:'카메라에 연결하는 중…',checking:'비밀번호 확인 중…',pwEmpty:'비밀번호를 넣으세요',
+  bad:l=>'비밀번호가 틀렸습니다'+(l>0?' (남은 기회 '+l+'번)':''),changed:'카메라의 비밀번호가 바뀌었습니다. 새 비밀번호를 넣으세요.',
+  lockedT:'잠시 접속이 막혔습니다',lockedW:m=>'비밀번호가 여러 번 틀려 촬영 휴대폰이 약 '+m+'분 동안 접속을 막았습니다.\n그 뒤에 자동으로 다시 시도합니다.',
+  manualT:'촬영 휴대폰의 허용을 기다리는 중…',manualW:'⚠️ 비밀번호를 확인할 수 없는 아주 오래된 휴대폰입니다.\n촬영 휴대폰에서 [허용]을 누르면 영상이 나옵니다.',
+  denyT:'촬영 휴대폰에서 거절했습니다',
+  nfT:'카메라를 찾을 수 없습니다',nfW:'촬영 휴대폰에서 IP cam 화면이 켜져 있는지,\n카메라 ID('+ID+')와 비밀번호가 맞는지 확인하세요. (비밀번호가 바뀌었을 수도 있습니다)\n자동으로 다시 시도합니다.',
+  pwShort:'',pwLong:'',pwEasy:'',pwId:''};
+// ---- 비밀번호 (IP cam v11) ------------------------------------------------------------------
+//  카메라 주소(중계 서버 ID) = 카메라 ID + 비밀번호로 만든 값 → ID 가 같아도 비밀번호가 다르면 서로 다른 카메라 (겹침·가로채기 없음)
+//  비밀번호 자체는 어디로도 보내지 않음: 카메라가 접속마다 새 난수를 보내면, 보는 쪽은 그 난수에 대한 증명값(HMAC)만 돌려줌
+//  계산은 순수 자바스크립트 (브라우저 암호 기능이 없는 구형 휴대폰도 같은 결과)
+//    PBKDF2-HMAC-SHA256(비밀번호, 'jwsft-ipcam|카메라ID', 10만 번) 48바이트: 앞 13바이트 → 주소 'jwcam-'+20글자, 16~47 → 증명 열쇠
+const jwSec=(()=>{
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const IV=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W=new Int32Array(64);
+  function blk(H,M){   // SHA-256 한 블록: H(8) 를 M(16 단어)로 갱신
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){
+      let w;
+      if(i<16)w=M[i];
+      else{const x=W[i-15],y=W[i-2];w=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+W[i-16])|0}
+      W[i]=w;
+      const t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+w)|0;
+      const t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  const M=new Int32Array(16);
+  function run(H,buf){for(let o=0;o<buf.length;o+=64){for(let j=0;j<16;j++){const p=o+j*4;M[j]=buf[p]<<24|buf[p+1]<<16|buf[p+2]<<8|buf[p+3]}blk(H,M)}return H}
+  function fin(st,data,pre){   // 상태 st 에서 data 를 이어 처리하고 마무리 (pre: 앞서 처리한 바이트 수)
+    const H=new Int32Array(st),len=data.length,pl=Math.ceil((len+9)/64)*64,b=new Uint8Array(pl);
+    for(let i=0;i<len;i++)b[i]=data[i];
+    b[len]=128;const bits=(pre+len)*8;b[pl-4]=bits>>>24&255;b[pl-3]=bits>>>16&255;b[pl-2]=bits>>>8&255;b[pl-1]=bits&255;
+    return run(H,b);
+  }
+  function out(H){const o=[];for(let i=0;i<8;i++)o.push(H[i]>>>24&255,H[i]>>>16&255,H[i]>>>8&255,H[i]&255);return o}
+  function bytes(s){const u=unescape(encodeURIComponent(s)),o=[];for(let i=0;i<u.length;i++)o.push(u.charCodeAt(i));return o}
+  function hkey(key){
+    if(key.length>64)key=out(fin(IV,key,0));
+    const ip=new Uint8Array(64),op=new Uint8Array(64);
+    for(let i=0;i<64;i++){const k=key[i]||0;ip[i]=k^54;op[i]=k^92}
+    return{i:run(new Int32Array(IV),ip),o:run(new Int32Array(IV),op)};
+  }
+  function hmac(hk,msg){return fin(hk.o,out(fin(hk.i,msg,64)),64)}
+  function pbkdf2(pw,salt,iter,nb){
+    const hk=hkey(bytes(pw)),Hi=new Int32Array(8),Ho=new Int32Array(8);let res=[];
+    for(let j=1;j<=nb;j++){
+      const U=hmac(hk,salt.concat([j>>>24&255,j>>>16&255,j>>>8&255,j&255])),T=new Int32Array(U);
+      for(let r=1;r<iter;r++){   // 32바이트를 넣는 HMAC 은 안쪽·바깥쪽 각각 한 블록 (빠른 길)
+        Hi.set(hk.i);for(let x=0;x<8;x++)M[x]=U[x];M[8]=-2147483648;for(let x=9;x<15;x++)M[x]=0;M[15]=768;blk(Hi,M);
+        Ho.set(hk.o);for(let x=0;x<8;x++)M[x]=Hi[x];M[8]=-2147483648;for(let x=9;x<15;x++)M[x]=0;M[15]=768;blk(Ho,M);
+        for(let x=0;x<8;x++){U[x]=Ho[x];T[x]^=Ho[x]}
+      }
+      res=res.concat(out(T));
+    }
+    return res;
+  }
+  function hex(a){let s='';for(let i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
+  const ABC='abcdefghijkmnpqrstuvwxyz23456789';
+  function keys(id,pw){   // → {addr: 중계 서버 주소, k: 증명 열쇠(hex)}
+    const b=pbkdf2(pw,bytes('jwsft-ipcam|'+id),100000,2);let a='',acc=0,n=0;
+    for(let i=0;i<13;i++){acc=(acc<<8)|b[i];n+=8;while(n>=5){n-=5;a+=ABC[(acc>>>n)&31]}acc&=(1<<n)-1}
+    return{addr:'jwcam-'+a.slice(0,20),k:hex(b.slice(16,48))};
+  }
+  function proof(kHex,nonce){const k=[];for(let i=0;i<kHex.length;i+=2)k.push(parseInt(kHex.substr(i,2),16));return hex(out(hmac(hkey(k),bytes(String(nonce)))))}
+  const COMMON=['password','password1','qwerty','qwerty123','iloveyou','abc123','abcd1234','1q2w3e','1q2w3e4r','1q2w3e4r5t','qwe123','asdasd','asdf1234','admin','admin123','letmein','welcome','sarang','saranghae','love1234','ipcam1','ipcam123'];
+  const SEQ=['01234567890','09876543210','abcdefghijklmnopqrstuvwxyz','zyxwvutsrqponmlkjihgfedcba','qwertyuiop','asdfghjkl','zxcvbnm'];
+  function weak(pw,id){   // 문제가 있으면 안내 문구, 괜찮으면 ''
+    if(pw.length<6)return SL.pwShort;
+    if(pw.length>32)return SL.pwLong;
+    const s=pw.toLowerCase(),d=s.replace(/[\s-]/g,'');
+    if(/^(.)\1+$/.test(s)||/^(..)\1+$/.test(s)||/^(...)\1+$/.test(s)||COMMON.indexOf(s)>=0)return SL.pwEasy;
+    for(let i=0;i<SEQ.length;i++)if(SEQ[i].indexOf(s)>=0)return SL.pwEasy;
+    if(id){const i=String(id).toLowerCase(),p=i.split('-')[0];   // 카메라 ID 와 같거나, 전화번호(뒤 8자리)가 들어간 비밀번호는 안 됨
+      if(d===i.replace(/[\s-]/g,'')||/^\d{8,}$/.test(p)&&d.indexOf(p.slice(-8))>=0)return SL.pwId}
+    return '';
+  }
+  return{keys,proof,weak};
+})();
+let ADDR='',KEY='',MTRY=false,fresh=false,keyRem=false;   // ADDR: 카메라 주소, KEY: 증명 열쇠 (비밀번호 자체는 저장하지 않음)
+const KS='jwipcam.key.'+ID;
+function keyLoad(){const ss=[localStorage,sessionStorage];for(let i=0;i<2;i++){try{const o=JSON.parse(ss[i].getItem(KS)||'null');if(o&&o.a&&o.k){ADDR=o.a;KEY=o.k;return true}}catch(e){}}return false}
+function keyDrop(){try{localStorage.removeItem(KS)}catch(e){}try{sessionStorage.removeItem(KS)}catch(e){}}
+function keyKeep(){if(!fresh)return;fresh=false;const v=JSON.stringify({a:ADDR,k:KEY});keyDrop();try{(keyRem?localStorage:sessionStorage).setItem(KS,v)}catch(e){}}   // 영상이 나온 뒤에만 기억
+function pwAsk(t){giveUp=true;clearTimeout(retryT);clearTimeout(openT);try{conn&&conn.close()}catch(e){}conn=null;
+  $('msg').classList.add('hide');$('pwE').textContent=t||'';$('pwBox').classList.add('show');setTimeout(()=>$('pwIn').focus(),50)}
+function usePw(pw,rem){$('pwE').textContent=SL.checking;$('pwGo').disabled=true;
+  setTimeout(()=>{try{const r=jwSec.keys(ID,pw);ADDR=r.addr;KEY=r.k}catch(e){ADDR='';KEY=''}
+    keyRem=rem;fresh=true;MTRY=false;$('pwGo').disabled=false;$('pwIn').value='';$('pwBox').classList.remove('show');giveUp=false;msg(SL.connecting,'');connect()},60)}
+$('pwId').textContent=ID;
+$('pwForm').onsubmit=e=>{e.preventDefault();const pw=$('pwIn').value;if(!pw){$('pwE').textContent=SL.pwEmpty;return}usePw(pw,$('pwRem').checked)};
+$('pwAgain').onclick=()=>{keyDrop();pwAsk('')};
+
 
 // 시청자가 전면/후면 바꾸기: 휴대폰에서 허용했을 때만 버튼이 보임
 let ctlT=null,tipT=null;
@@ -80,19 +230,45 @@ $('camFlip').onclick=()=>{
   try{conn.send('flip')}catch(e){ctl('fail:cam')}
 };
 
+// ---- 두 손가락 확대·축소 → 촬영 휴대폰의 카메라를 확대 (휴대폰이 알려 준 최대 배율까지). PC 는 마우스 휠, 두 번 누르면 원래 크기
+let zCam=1,zMax=1,zPinch=null,zSent=0,zLast=0,zShowT=null,zTold=false,zWait=null;
+function zShow(t){const e=$('zoomTip');e.textContent=t||('🔍 '+zCam.toFixed(1)+'×');e.style.display='block';clearTimeout(zShowT);zShowT=setTimeout(()=>{e.style.display='none'},t?3000:1200)}
+function zSend(z){
+  zCam=Math.min(zMax,Math.max(1,z));zLast=Date.now();zShow();
+  const now=Date.now();clearTimeout(zWait);if(now-zSent<100){zWait=setTimeout(()=>zSend(zCam),100);return}
+  zSent=now;try{conn&&conn.open&&conn.send('zoom:'+zCam.toFixed(2))}catch(e){}
+}
+function zRecv(t){const p=t.split(':');zMax=parseFloat(p[1])||1;if(Date.now()-zLast>800)zCam=parseFloat(p[0])||1;
+  if(zMax>1&&!zTold){zTold=true;setTimeout(()=>zShow(document.documentElement.lang==='en'?'Pinch with two fingers to zoom the camera':'두 손가락으로 벌리면 카메라가 확대됩니다'),1500)}}
+const zDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+document.addEventListener('touchstart',e=>{if(e.touches.length===2&&zMax>1&&got){zPinch={d:zDist(e.touches)||1,z:zCam};e.preventDefault()}},{passive:false});
+document.addEventListener('touchmove',e=>{if(zPinch&&e.touches.length===2){e.preventDefault();zSend(zPinch.z*zDist(e.touches)/zPinch.d)}},{passive:false});
+document.addEventListener('touchend',e=>{if(e.touches.length<2)zPinch=null});
+document.addEventListener('wheel',e=>{if(zMax>1&&got&&e.target===$('v')){e.preventDefault();zSend(zCam*(e.deltaY<0?1.1:1/1.1))}},{passive:false});
+$('v').addEventListener('dblclick',()=>{if(zMax>1&&got)zSend(1)});
 function connect(){
   clearTimeout(retryT);clearTimeout(openT);
-  if(giveUp)return;
+  if(giveUp||!ADDR)return;
   if(!peer||peer.destroyed){startPeer();return}
   if(peer.disconnected){try{peer.reconnect()}catch(e){}retryT=setTimeout(connect,2000);return}
   if(!peer.open){retryT=setTimeout(connect,1000);return}
   try{conn&&conn.close()}catch(e){}
+  if(call){const o=call;call=null;got=false;try{o.close()}catch(e){}}   // 다시 연결할 때 옛 영상 연결은 먼저 버림: 카메라가 옛 연결을 닫았다는 소식이 늦게 와도 '끊김'으로 보지 않게 (카메라 전환 뒤 끊김·재연결이 계속 반복되던 문제)
   if(!got)msg('휴대폰에 연결하는 중…','');
-  const c=conn=peer.connect('jwcam-'+ID,{reliable:true});
+  const c=conn=peer.connect(MTRY?'jwcaml-'+ID:ADDR,{reliable:true});   // MTRY: 비밀번호를 확인 못 하는 구형 휴대폰 주소
   openT=setTimeout(()=>{if(c===conn&&!got)retry(3000,'휴대폰이 응답하지 않습니다','휴대폰에서 IP cam 화면이 켜져 있는지 확인하세요.\n자동으로 다시 시도합니다.')},15000);
   c.on('open',()=>{c.send({hello:1})});
   c.on('data',d=>{
     if(c!==conn)return;
+    if(d&&typeof d==='object'&&d.pw){clearTimeout(openT);   // 비밀번호 확인 (카메라 → 난수, 보는 쪽 → 증명값)
+      if(d.pw==='need'){try{c.send({auth:jwSec.proof(KEY,d.n)})}catch(e){}return}
+      if(d.pw==='bad'){keyDrop();pwAsk(fresh?SL.bad(d.left):SL.changed);return}
+      if(d.pw==='changed'){keyDrop();got=false;try{call&&call.close()}catch(e){}v.srcObject=null;live(false);pwAsk(SL.changed);return}   // 카메라가 비밀번호를 바꿈
+      if(d.pw==='locked'){giveUp=true;try{c.close()}catch(e){}msg(SL.lockedT,SL.lockedW(Math.ceil(d.sec/60)),false);setTimeout(()=>{giveUp=false;connect()},d.sec*1000+1000);return}
+      if(d.pw==='manual'){msg(SL.manualT,SL.manualW,false);try{c.send({req:1})}catch(e){}return}
+      return}
+    if(typeof d==='string'&&d.indexOf('zoom:')===0){zRecv(d.slice(5));return}   // 휴대폰이 알려 준 지금·최대 배율
+    if(d==='deny'){giveUp=true;clearTimeout(openT);msg(SL.denyT,'',true);return}
     if(d==='busy'){clearTimeout(openT);retry(10000,'볼 수 있는 인원이 가득 찼습니다','이 IP cam 의 최대 동시 연결 수만큼 이미 보고 있습니다.\n자리가 나면 자동으로 이어집니다.')}
     else if(d==='nocam'){clearTimeout(openT);retry(4000,'휴대폰 카메라가 꺼져 있습니다','휴대폰에서 카메라를 켜면 자동으로 이어집니다.')}
     else if(typeof d==='string'&&d.indexOf('ctl:')===0)ctl(d.slice(4));
@@ -111,7 +287,7 @@ function startPeer(){
     cl.on('stream',s=>{
       if(call!==cl)return;
       clearTimeout(openT);got=true;v.srcObject=s;v.play().catch(()=>{});
-      $('msg').classList.add('hide');live(true);
+      $('msg').classList.add('hide');live(true);keyKeep();
     });
     const lost=()=>{if(call!==cl)return;call=null;got=false;v.srcObject=null;retry(2000,'연결이 끊겼습니다','다시 연결하는 중입니다…')};
     cl.on('close',lost);cl.on('error',lost);
@@ -123,7 +299,7 @@ function startPeer(){
   p.on('error',e=>{
     if(p!==peer)return;
     const t=e&&e.type;
-    if(t==='peer-unavailable')retry(4000,'휴대폰을 찾을 수 없습니다','휴대폰에서 jwsft.github.io/IPcam 화면이 켜져 있는지,\n주소('+ID+')가 맞는지 확인하세요. 자동으로 다시 시도합니다.');
+    if(t==='peer-unavailable'){if(!MTRY){MTRY=true;clearTimeout(retryT);retryT=setTimeout(connect,200);return}MTRY=false;retry(4000,SL.nfT,SL.nfW)}
     else if(['network','server-error','socket-error','socket-closed'].includes(t))retry(5000,'중계 서버에 연결하지 못했습니다','인터넷 연결을 확인하세요. 자동으로 다시 시도합니다.');
     else if(t==='browser-incompatible'){giveUp=true;msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.')}
   });
@@ -187,15 +363,20 @@ $('rec').onclick=()=>{
     $('rec').textContent='동영상 저장';$('rec').classList.remove('on');
     if(!chunks.length)return;
     const type=r.mimeType||mime||'video/webm',d=new Date();
+    jwFixVideo(new Blob(chunks,{type}),Date.now()-t0).then(fx=>{chunks.length=0;chunks.push(fx);   // 녹화 파일 머리에 실제 길이를 적음 (fixdur)
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type}));
     a.download='ipcam_'+ID+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+(/mp4/.test(type)?'.mp4':'.webm');
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    });
   };
   rec=r;draw();recDraw=setInterval(draw,1000/30);r.start(1000);
   const t0=Date.now();
   const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='■ 녹화 끝·저장 '+pad(Math.floor(s/60))+':'+pad(s%60)};
   tick();recTick=setInterval(tick,1000);$('rec').classList.add('on');
 };
+(()=>{let pw='',rem=false;   // ID 입력 화면에서 넘겨준 비밀번호 (한 번 쓰고 지움) → 없으면 기억한 열쇠 → 없으면 물어봄
+  try{pw=sessionStorage.getItem('jwipcam.pw')||'';rem=sessionStorage.getItem('jwipcam.rem')==='1';sessionStorage.removeItem('jwipcam.pw');sessionStorage.removeItem('jwipcam.rem')}catch(e){}
+  if(pw)usePw(pw,rem);else if(!keyLoad())pwAsk('')})();
 startPeer();
 })();
 </script>

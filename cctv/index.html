@@ -1139,11 +1139,57 @@
     }, SEG_MS);
   }
 
+// 녹화 파일 길이 바로잡기: 브라우저 녹화(MediaRecorder) MP4 는 '조각 MP4' 라 머리에 전체 길이가 0 으로 적힘
+  //  → 갤러리·동영상 앱에서 0:00, 앞뒤로 넘기기 안 됨. 머리(moov)의 길이 칸(mvhd·tkhd·mdhd)에 실제 녹화 길이를 적고,
+  //    조각 정보(mvex)에 전체 길이(mehd)를 넣음. 영상 데이터는 건드리지 않음. 모르는 형식이면 받은 그대로 돌려줌
+  function jwFixVideo(blob,ms){
+    if(!blob||!/mp4/i.test(blob.type)||!(ms>0)||!blob.arrayBuffer)return Promise.resolve(blob);
+    return blob.arrayBuffer().then(function(ab){
+      var b=new Uint8Array(ab),dv=new DataView(ab);
+      function typ(o){return String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7])}
+      function kids(s,e){var r=[],o=s;while(o+8<=e){var n=dv.getUint32(o);if(n<8||o+n>e)break;r.push({o:o,n:n,t:typ(o)});o+=n}return r}
+      function find(l,t){for(var i=0;i<l.length;i++)if(l[i].t===t)return l[i];return null}
+      function put(o,v,big){if(big){dv.setUint32(o,Math.floor(v/4294967296));dv.setUint32(o+4,v%4294967296)}else dv.setUint32(o,Math.min(v,4294967295))}
+      var top=kids(0,b.length),moov=find(top,'moov');if(!moov)return blob;
+      // 조각의 데이터 위치가 파일 처음부터 센 값(base-data-offset)이면 앞에 상자를 넣을 수 없음 → 길이 칸만 고침
+      var canInsert=true;
+      top.forEach(function(x){if(x.t!=='moof')return;kids(x.o+8,x.o+x.n).forEach(function(t){if(t.t!=='traf')return;var h=find(kids(t.o+8,t.o+t.n),'tfhd');if(h&&(dv.getUint32(h.o+8)&1))canInsert=false})});
+      var mk=kids(moov.o+8,moov.o+moov.n),mvhd=find(mk,'mvhd');if(!mvhd)return blob;
+      // 실제 길이: 조각마다 (시작 시각 tfdt + 프레임 길이 합) 의 최댓값 (트랙 시간 단위). 못 구하면 녹화 시간(ms)
+      var mts0=0,trexDur=0,real=0;
+      mk.forEach(function(t){if(t.t!=='trak'||mts0)return;var md=find(kids(t.o+8,t.o+t.n),'mdia');if(!md)return;var d=find(kids(md.o+8,md.o+md.n),'mdhd');if(d)mts0=dv.getUint32(d.o+(b[d.o+8]===1?28:20))});
+      var mx0=find(mk,'mvex');if(mx0){var tx=find(kids(mx0.o+8,mx0.o+mx0.n),'trex');if(tx)trexDur=dv.getUint32(tx.o+20)}
+      try{top.forEach(function(x){if(x.t!=='moof')return;kids(x.o+8,x.o+x.n).forEach(function(t){if(t.t!=='traf')return;var tk=kids(t.o+8,t.o+t.n);
+        var h=find(tk,'tfhd'),fd=find(tk,'tfdt'),base=0,def=trexDur;
+        if(h){var fl=dv.getUint32(h.o+8)&0xffffff,q=h.o+16;if(fl&1)q+=8;if(fl&2)q+=4;if(fl&8)def=dv.getUint32(q)}
+        if(fd)base=b[fd.o+8]===1?dv.getUint32(fd.o+12)*4294967296+dv.getUint32(fd.o+16):dv.getUint32(fd.o+12);
+        tk.forEach(function(r){if(r.t!=='trun')return;var fl=dv.getUint32(r.o+8)&0xffffff,cnt=dv.getUint32(r.o+12),q=r.o+16,sum=0;
+          if(fl&1)q+=4;if(fl&4)q+=4;
+          var per=((fl&0x100)?4:0)+((fl&0x200)?4:0)+((fl&0x400)?4:0)+((fl&0x800)?4:0);
+          for(var i=0;i<cnt;i++){sum+=(fl&0x100)?dv.getUint32(q+i*per):def}
+          if(base+sum>real)real=base+sum})})})}catch(e){real=0}
+      if(real>0&&mts0)ms=real*1000/mts0;
+      var v1=b[mvhd.o+8]===1,ts=dv.getUint32(mvhd.o+(v1?28:20)),dur=Math.round(ms*ts/1000);
+      put(mvhd.o+(v1?32:24),dur,v1);
+      mk.forEach(function(t){if(t.t!=='trak')return;var tk=kids(t.o+8,t.o+t.n);
+        var h=find(tk,'tkhd');if(h){var w=b[h.o+8]===1;put(h.o+(w?36:28),dur,w)}
+        var md=find(tk,'mdia');if(md){var d=find(kids(md.o+8,md.o+md.n),'mdhd');if(d){var x=b[d.o+8]===1,mts=dv.getUint32(d.o+(x?28:20));put(d.o+(x?32:24),Math.round(ms*mts/1000),x)}}});
+      var mvex=find(mk,'mvex');
+      if(!mvex||!canInsert||find(kids(mvex.o+8,mvex.o+mvex.n),'mehd'))return new Blob([b],{type:blob.type});
+      var me=new Uint8Array(16),mv=new DataView(me.buffer);   // mehd: 전체 길이 (영화 시간 단위)
+      mv.setUint32(0,16);me.set([109,101,104,100],4);mv.setUint32(8,0);mv.setUint32(12,Math.min(dur,4294967295));
+      dv.setUint32(moov.o,moov.n+16);dv.setUint32(mvex.o,mvex.n+16);
+      return new Blob([b.subarray(0,mvex.o+8),me,b.subarray(mvex.o+8)],{type:blob.type});
+    }).catch(function(){return blob});
+  }
+
   // 침입이 감지된 구간과 그 직전 30초만 저장 (조용한 구간은 버림)
   function saveVideo(chunks, began) {
     if (!chunks.length) return;
     const type = (recMime || 'video/webm').split(';')[0];
-    const blob = new Blob(chunks, { type });
+    jwFixVideo(new Blob(chunks, { type }), Date.now() - began).then(blob => saveVideo2(blob, began));   // 녹화 파일 머리에 실제 길이를 적음 (fixdur)
+  }
+  function saveVideo2(blob, began) {
     if (!alarmHappened) { prevSeg = { blob, began }; return; }   // 아직 침입 없음: 직전 구간으로만 보관
     if (prevSeg) { const pv = prevSeg; prevSeg = null; downloadVideo(pv.blob, pv.began, false, '_before'); }
     downloadVideo(blob, began, true, '_ALARM');
@@ -1520,6 +1566,7 @@
   const RV_MAX_BAD = 5, RV_MAX_VIEWERS = 2;   // 비밀번호 오입력 허용 횟수 / 동시 시청 인원
   let rvBad = 0, rvLocked = false;
   const rvViewers = new Set();
+  const rvConns = new Set();   // 원격 보기 데이터 연결 (감시를 끝낼 때 'end' 를 알리려고)
   function rvMakeKey(n) {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';   // 헷갈리는 0/O/1/l/I 제외
     const r = crypto.getRandomValues(new Uint32Array(n));
@@ -1544,6 +1591,7 @@
     ] } });
     rvPeer.on('open', id => { rvId = id; rvStarting = false; cb && cb(); });
     rvPeer.on('connection', conn => {
+      rvConns.add(conn); conn.on('close', () => rvConns.delete(conn)); conn.on('error', () => rvConns.delete(conn));
       conn.on('data', d => {
         if (rvLocked) { try { conn.send('locked'); } catch (e) {} setTimeout(() => conn.close(), 600); return; }
         const pin = (d && d.pin != null) ? String(d.pin) : '';
@@ -1617,7 +1665,13 @@
   });
 
   function rvStop() {
-    if (rvPeer) { try { rvPeer.destroy(); } catch (e) {} }
+    // 보고 있는 사람에게 '끝났음'을 먼저 알리고 닫음 (안 알리면 보는 쪽은 멈춘 화면에 LIVE 가 계속 남음)
+    if (rvPeer) {
+      const p = rvPeer;
+      rvConns.forEach(c => { try { if (c.open) c.send('end'); } catch (e) {} });
+      rvConns.clear();
+      setTimeout(() => { try { p.destroy(); } catch (e) {} }, 400);
+    }
     rvPeer = null; rvId = ''; rvPin = ''; rvStarting = false;
     $('rvBox').classList.remove('open');
   }

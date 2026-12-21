@@ -30,6 +30,9 @@ button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.top-note span{animation:none}}
 /* 열린 지 3분 후: 노란색 블링크 안내문 -> 회색 non-블링크 (발열 감소) */
 body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9099!important}
+#pw{width:100%;font:700 18px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
+#cno{font:inherit;font-size:16px;padding:6px 10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid var(--line2)}
+label.rem{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}
 </style>
 </head>
 <body>
@@ -44,6 +47,10 @@ body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9
     <label for="cid">Camera ID</label>
     <input type="text" id="cid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="abcde or 01012345678" maxlength="20">
     <div class="hint">Enter the camera ID (text ID or phone number) shown on the IP cam [Camera] screen of the phone that is filming.</div>
+    <div id="cnoRow" style="display:none"><label for="cno">Camera number</label> <select id="cno"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select> <span class="hint">(when one phone number has several cameras)</span></div>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Password set on the camera">
+    <label class="rem"><input type="checkbox" id="rem"> Remember on this device (only if it is yours)</label>
     <label>Resulting address</label>
     <div class="lnk" id="addr"></div>
     <button id="go">Watch</button>
@@ -61,7 +68,8 @@ function norm(raw){
   if(!raw)return{err:'Enter a camera ID.'};
   if(/^[\d\s-]+$/.test(raw)){
     const t=raw.replace(/\D/g,'');
-    return /^01[016789]\d{7,8}$/.test(t)?{id:t}:{err:'Enter a valid Korean mobile number. e.g. 01012345678'};
+    if(!/^01[016789]\d{7,8}$/.test(t))return {err:'Enter a valid Korean mobile number. e.g. 01012345678'};
+    const n=+$('cno').value||1;return{id:n>1?t+'-'+n:t};   // 카메라 번호 2~9 → 01012345678-2
   }
   if(!/^[a-z0-9-]{4,20}$/.test(raw))return{err:'A text ID must be 4–20 characters of lowercase letters, digits and hyphens (-).'};
   if(!/[a-z]/.test(raw)||/^-|-$|--/.test(raw))return{err:'A text ID needs at least 1 letter, and cannot start or end with a hyphen (-) or have two in a row.'};
@@ -69,13 +77,19 @@ function norm(raw){
 }
 function showAddr(){
   const raw=$('cid').value.trim().toLowerCase(),r=norm(raw);
+  $('cnoRow').style.display=raw&&/^[\d\s-]+$/.test(raw)?'':'none';
   $('addr').textContent=BASE+(r.id||raw||'cameraID');
 }
 $('cid').addEventListener('input',()=>{showAddr();$('res').textContent=''});
 $('cid').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('cno').addEventListener('change',showAddr);
 $('go').onclick=()=>{
   const r=norm($('cid').value);
   if(!r.id){$('res').textContent=r.err;$('cid').focus();return}
+  const pw=$('pw').value;let known=false;try{known=!!localStorage.getItem('jwipcam.key.'+r.id)}catch(e){}   // 이 기기가 비밀번호를 기억한 카메라면 비워 둬도 됨
+  if(!pw&&!known){$('res').textContent='Enter the password.';$('pw').focus();return}
+  if(pw)try{sessionStorage.setItem('jwipcam.pw',pw);sessionStorage.setItem('jwipcam.rem',$('rem').checked?'1':'0')}catch(e){}   // 시청 화면이 한 번 쓰고 지움
   location.href=BASE+r.id;   // https://jwsft.github.io/IPcam/카메라ID → 시청 화면(view.html)으로 연결
 };
 showAddr();

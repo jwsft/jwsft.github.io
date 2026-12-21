@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v10 - 정우소프트웨어</title>
+<title>IP cam v11 - 정우소프트웨어</title>
 <meta name="description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <link rel="canonical" href="https://jwsft.github.io/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정우소프트웨어">
-<meta property="og:title" content="IP cam v10 - 정우소프트웨어">
+<meta property="og:title" content="IP cam v11 - 정우소프트웨어">
 <meta property="og:description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <meta property="og:url" content="https://jwsft.github.io/IPcam/">
 <meta property="og:locale" content="ko_KR">
@@ -34,7 +34,7 @@ main{padding:0 12px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom));di
 #stage{position:relative;background:#000;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;aspect-ratio:3/4;max-height:58vh;max-height:58dvh;display:flex;align-items:center;justify-content:center}
 video{width:100%;height:100%;object-fit:contain;background:#000}
 #badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(10,11,14,.6);border:1px solid var(--line2)}
-#badge.on{background:rgba(61,220,151,.92);color:#06150e;border-color:transparent}
+#badge.on{background:rgba(214,40,40,.92);color:#fff;border-color:transparent}
 #msg{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#c9ced8;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%);white-space:pre-line}
 #msg.hide{display:none}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -62,6 +62,10 @@ button:active{transform:scale(.98)}
 #telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
 #telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
 #tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
+#pw{flex:1;min-width:0;font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:11px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);letter-spacing:.04em}
+#pwShow{flex:none}
+#askBox{display:none;border:1px solid #ffb454;border-radius:12px;padding:10px 12px;background:rgba(255,180,84,.1);color:#ffd8a8;font-weight:600}#askBox.show{display:block}#askBox .row{margin-top:8px}
+#recBar{display:none;position:sticky;top:0;z-index:60;margin:0 0 8px;padding:9px 12px;background:#c62828;color:#fff;font-size:14px;font-weight:700;text-align:center;word-break:keep-all}#recBar.on{display:block}
 #onBox{display:flex;flex-direction:column;gap:10px}#onBox.hide{display:none}
 .res{font-size:13px;color:var(--warn);min-height:18px}
 /* 맨 위 안내문: 노란색 블링크 (시청 페이지 watch.html 과 같은 모양). 시작할 때 ID 칸으로 화면이 내려가도 보이게 맨 위에 붙임 */
@@ -101,14 +105,14 @@ body.pc main{display:none}body.pc #pc{display:block}
 </style>
 </head>
 <body>
-<script>var jwLegacy=true,jwBuild='2026-12-21 12:40 (KST)';</script>
+<script>var jwLegacy=true,jwBuild='2026-12-21 17:46 (KST)';</script>
 <!-- 주의사항 (정적 HTML). 촬영 화면 우상단 [주의사항] 버튼으로 열고, 맨 위·맨 아래 [확인 · 돌아가기] 버튼으로 닫음 -->
 <div id="jwGuide"><div class="g-in"><div class="g-card">
 <button type="button" onclick="jwGuideClose()">확인 · 돌아가기</button>
 <h2>📱 주의사항 · 꼭 읽어 주세요</h2>
 <p>안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.</p>
 <ol>
-<li><b>보안 키 없음</b> — 접속 주소를 아는 사람은 누구나 이 카메라 영상을 볼 수 있습니다. 타인이 짐작하기 어려운 아이디를 쓰고, 다른 사람의 동의 없이 촬영하지 마세요.</li>
+<li><b>비밀번호</b> — 카메라 ID와 비밀번호를 아는 사람만 이 카메라 영상을 볼 수 있습니다. 남이 짐작하기 어려운 비밀번호를 쓰고, 알려 줄 사람에게만 알려 주세요. 다른 사람의 동의 없이 촬영하지 마세요.</li>
 <li class="warn"><b>배터리 안전</b> — 24시간 충전기에 꽂아 두면 오래된 배터리가 부풀 수 있습니다. 충전 제한(예: 80%) 기능이 있으면 켜 두세요. 배터리가 부풀었거나 뒷면이 들뜬 휴대폰은 쓰지 마세요. 뜨거워지지 않는 곳, 불에 타기 쉬운 물건과 떨어진 곳에 두세요. 만져서 뜨거우면 바로 충전기를 뽑고 사용을 멈추세요.</li>
 <li><b>오래된 휴대폰</b> — 너무 오래된 스마트폰은 업데이트가 중단되어 실시간 영상이 안 될 수 있습니다. 크롬(안드로이드)·사파리(아이폰)를 최신 버전으로 업데이트하세요.</li>
 <li><b>화면은 켜 둔 채로</b> — 이 페이지는 다른 앱의 방해를 받지 않고 이 화면이 켜져 있어야 정상 작동합니다. 송출 중 [🌙 절전 화면]을 누르면 화면을 까맣게 덮어 배터리와 화면 수명을 늘리는 데 도움이 됩니다. 안드로이드에서는 송출 영상이 작은 창(PIP)으로 떠 있으면 다른 앱을 쓰는 동안에도 송출이 계속됩니다. 작은 창을 닫지 마세요.</li>
@@ -271,7 +275,7 @@ jwStart();
 </script>
 <p class="top-note"><span>이 페이지는 [IP cam 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
 <header>
-  <h1>📡 IP cam <span id="ver">v10</span></h1>
+  <h1>📡 IP cam <span id="ver">v11</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -286,6 +290,7 @@ jwStart();
   </div>
 </div>
 
+<div id="recBar">🔴 이 휴대폰은 지금 촬영 중입니다 · 카메라 영상이 인터넷으로 실시간 전송되고 있습니다</div>
 <main>
   <div id="stage">
     <video id="v" autoplay playsinline muted></video>
@@ -295,9 +300,12 @@ jwStart();
   </div>
   <div class="card ic">
     <div id="telBox">
-      <div id="telTitle">카메라 ID를 생성하세요. (전화번호 또는 영문 ID를 입력하세요)</div>
-      <div class="hint">입력한 값으로 접속 주소를 만듭니다.<br>예: jwsft.github.io/IPcam/01012345678 · jwsft.github.io/IPcam/abcde <br>영문 ID: 영문 소문자·숫자·하이픈(-) 4~20자, 영문 1자 이상. 남이 짐작하기 어려운 이름을 쓰세요.</div>
-      <input type="text" id="tel" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="01012345678 또는 abcde" maxlength="20">
+      <div id="telTitle">카메라 ID(영문)와 비밀번호를 정하세요.</div>
+      <div class="hint">입력한 ID로 접속 주소를 만듭니다. 예: jwsft.github.io/IPcam/abcde<br>영문 ID: 영문 소문자·숫자·하이픈(-) 4~20자, 영문 1자 이상. (전화번호는 캠마스타 앱 전용)</div>
+      <input type="text" id="tel" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="abcde" maxlength="20">
+      <label for="pw">🔒 비밀번호 (꼭 정하세요)</label>
+      <div class="row"><input type="password" id="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="6~32자"><button type="button" id="pwShow">보기</button></div>
+      <div class="hint">보는 사람은 카메라 ID와 이 비밀번호를 넣어야 볼 수 있습니다. 비밀번호는 어디로도 보내지 않고, 바꾸면 보던 사람은 모두 끊깁니다.</div>
       <label for="maxv">최대 동시 연결 수 (1~10명)</label>
       <input type="number" id="maxv" inputmode="numeric" min="1" max="10" step="1" value="1">
       <div class="hint">한 번에 볼 수 있는 사람 수입니다. 보는 사람마다 영상을 따로 보내므로 많을수록 휴대폰 데이터·배터리를 더 씁니다. (gsHomeDowoomi 도 1명으로 셉니다)</div>
@@ -309,14 +317,15 @@ jwStart();
       <div class="row"><button class="pri" id="telSave">확 인</button><button id="telCancel">취소</button></div>
     </div>
     <div id="onBox">
+    <div id="askBox"><div id="askTxt"></div><div class="row"><button class="pri" id="askYes">허용</button><button id="askNo">거절</button></div></div>
     <div id="state">준비 중…</div>
     <div class="kv"><span id="cidLbl">전화번호</span><b id="cid">-</b></div>
     <div class="kv"><span>최대 동시 연결</span><b id="cmax">1명</b></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">카메라 주소 복사</button><button id="shareBtn">카메라 공유 하기</button></div>
-    <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열어 보세요<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 보안 키 없이 누구나 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
+    <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열어 보세요<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 카메라 ID와 비밀번호를 아는 사람만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
     <div class="row"><button id="flipBtn">후면 카메라</button><button id="telEdit">주소·인원 변경</button></div>
-    <div class="row"><button id="hiBtn">고해상도: 꺼짐 (640x480 15fps)</button></div>
+    <div class="row"><button id="hiBtn">고해상도: 꺼짐 (720p)</button></div>
     <div class="row"><button id="ctlBtn">시청자가 전면/후면 바꾸기: 꺼짐</button></div>
     <div class="hint" id="ctlHint"></div>
     <div class="row"><button id="sleepBtn">🌙 절전 화면</button></div>
@@ -329,20 +338,21 @@ jwStart();
 <p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">PC에서 보기</a></p>
 <div id="diagInfo" style="display:none;margin:0 12px 12px;padding:8px;border:1px solid #2a2d33;color:#e5c07b;font-size:12px;text-align:left;word-break:break-all"></div>
 <pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
-<script src="legacy-polyfill.js?v=mxv625ni"></script>
-<script src="peerjs.legacy.js?v=mxv625ni"></script>
+<script src="legacy-polyfill.js?v=mxx16dfp"></script>
+<script src="peerjs.legacy.js?v=mxx16dfp"></script>
 <script src="qrcode.js"></script>
 <script>
-function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e.return; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u) { var r = _n.return; if (null != r && (r = r.call(_n), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ipcamMain() {
   var $ = function $(id) {
     return document.getElementById(id);
@@ -364,7 +374,7 @@ function ipcamMain() {
       } catch (e) {}
     }
   };
-  for (var _i = 0, _arr = ['tel', 'maxv', 'facing']; _i < _arr.length; _i++) {
+  for (var _i = 0, _arr = ['tel', 'pw', 'maxv', 'facing']; _i < _arr.length; _i++) {
     var k = _arr[_i];
     try {
       localStorage.removeItem('jwipcam.' + k);
@@ -402,7 +412,365 @@ function ipcamMain() {
   }
   var PAGE_URL = 'https://jwsft.github.io/IPcam/';
   var TEL = store.get('tel') || '',
-    ID = TEL ? 'jwcam-' + TEL : '';
+    ID = '';
+  var SL = {
+    pwShort: '비밀번호는 6자 이상으로 정하세요.',
+    pwLong: '비밀번호는 32자까지 쓸 수 있습니다.',
+    pwEasy: '너무 쉬운 비밀번호입니다. 남이 짐작하기 어렵게 정하세요.',
+    pwId: '비밀번호는 카메라 ID와 다르게 정하세요.',
+    noPhone: '전화번호는 캠마스타 앱에서만 카메라 ID로 쓸 수 있습니다. 영문 ID를 정하세요.',
+    needPhone: '카메라 ID는 이 휴대폰(또는 내 휴대폰)의 전화번호로 정하세요. 예: 01012345678',
+    checking: '비밀번호 확인 중… (오래된 휴대폰은 몇 초 걸립니다)',
+    lockedCam: function lockedCam(m) {
+      return '⚠️ 비밀번호가 5번 틀려 ' + m + '분 동안 접속을 막았습니다.';
+    },
+    askTxt: '👤 누군가 이 카메라를 보려고 합니다. 이 휴대폰은 비밀번호를 확인할 수 없어 직접 허용해야 합니다. 허용할까요?',
+    manualNote: ' · ⚠️ 이 휴대폰은 비밀번호를 확인할 수 없어, 보는 사람마다 [허용]을 눌러야 합니다',
+    badge: '촬영 중',
+    shareNote: '🔒 비밀번호는 카메라 주인에게 물어보세요'
+  };
+  var jwSec = function () {
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Int32Array(64);
+    function blk(H, M) {
+      var a = H[0],
+        b = H[1],
+        c = H[2],
+        d = H[3],
+        e = H[4],
+        f = H[5],
+        g = H[6],
+        h = H[7];
+      for (var i = 0; i < 64; i++) {
+        var w = void 0;
+        if (i < 16) w = M[i];else {
+          var x = W[i - 15],
+            y = W[i - 2];
+          w = ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + W[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10) + W[i - 16] | 0;
+        }
+        W[i] = w;
+        var t1 = h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + K[i] + w | 0;
+        var t2 = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b ^ a & c ^ b & c) | 0;
+        h = g;
+        g = f;
+        f = e;
+        e = d + t1 | 0;
+        d = c;
+        c = b;
+        b = a;
+        a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0;
+      H[1] = H[1] + b | 0;
+      H[2] = H[2] + c | 0;
+      H[3] = H[3] + d | 0;
+      H[4] = H[4] + e | 0;
+      H[5] = H[5] + f | 0;
+      H[6] = H[6] + g | 0;
+      H[7] = H[7] + h | 0;
+    }
+    var M = new Int32Array(16);
+    function run(H, buf) {
+      for (var o = 0; o < buf.length; o += 64) {
+        for (var j = 0; j < 16; j++) {
+          var p = o + j * 4;
+          M[j] = buf[p] << 24 | buf[p + 1] << 16 | buf[p + 2] << 8 | buf[p + 3];
+        }
+        blk(H, M);
+      }
+      return H;
+    }
+    function fin(st, data, pre) {
+      var H = new Int32Array(st),
+        len = data.length,
+        pl = Math.ceil((len + 9) / 64) * 64,
+        b = new Uint8Array(pl);
+      for (var i = 0; i < len; i++) b[i] = data[i];
+      b[len] = 128;
+      var bits = (pre + len) * 8;
+      b[pl - 4] = bits >>> 24 & 255;
+      b[pl - 3] = bits >>> 16 & 255;
+      b[pl - 2] = bits >>> 8 & 255;
+      b[pl - 1] = bits & 255;
+      return run(H, b);
+    }
+    function out(H) {
+      var o = [];
+      for (var i = 0; i < 8; i++) o.push(H[i] >>> 24 & 255, H[i] >>> 16 & 255, H[i] >>> 8 & 255, H[i] & 255);
+      return o;
+    }
+    function bytes(s) {
+      var u = unescape(encodeURIComponent(s)),
+        o = [];
+      for (var i = 0; i < u.length; i++) o.push(u.charCodeAt(i));
+      return o;
+    }
+    function hkey(key) {
+      if (key.length > 64) key = out(fin(IV, key, 0));
+      var ip = new Uint8Array(64),
+        op = new Uint8Array(64);
+      for (var i = 0; i < 64; i++) {
+        var _k = key[i] || 0;
+        ip[i] = _k ^ 54;
+        op[i] = _k ^ 92;
+      }
+      return {
+        i: run(new Int32Array(IV), ip),
+        o: run(new Int32Array(IV), op)
+      };
+    }
+    function hmac(hk, msg) {
+      return fin(hk.o, out(fin(hk.i, msg, 64)), 64);
+    }
+    function pbkdf2(pw, salt, iter, nb) {
+      var hk = hkey(bytes(pw)),
+        Hi = new Int32Array(8),
+        Ho = new Int32Array(8);
+      var res = [];
+      for (var j = 1; j <= nb; j++) {
+        var U = hmac(hk, salt.concat([j >>> 24 & 255, j >>> 16 & 255, j >>> 8 & 255, j & 255])),
+          T = new Int32Array(U);
+        for (var r = 1; r < iter; r++) {
+          Hi.set(hk.i);
+          for (var x = 0; x < 8; x++) M[x] = U[x];
+          M[8] = -2147483648;
+          for (var _x = 9; _x < 15; _x++) M[_x] = 0;
+          M[15] = 768;
+          blk(Hi, M);
+          Ho.set(hk.o);
+          for (var _x2 = 0; _x2 < 8; _x2++) M[_x2] = Hi[_x2];
+          M[8] = -2147483648;
+          for (var _x3 = 9; _x3 < 15; _x3++) M[_x3] = 0;
+          M[15] = 768;
+          blk(Ho, M);
+          for (var _x4 = 0; _x4 < 8; _x4++) {
+            U[_x4] = Ho[_x4];
+            T[_x4] ^= Ho[_x4];
+          }
+        }
+        res = res.concat(out(T));
+      }
+      return res;
+    }
+    function hex(a) {
+      var s = '';
+      for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+      return s;
+    }
+    var ABC = 'abcdefghijkmnpqrstuvwxyz23456789';
+    function keys(id, pw) {
+      var b = pbkdf2(pw, bytes('jwsft-ipcam|' + id), 100000, 2);
+      var a = '',
+        acc = 0,
+        n = 0;
+      for (var i = 0; i < 13; i++) {
+        acc = acc << 8 | b[i];
+        n += 8;
+        while (n >= 5) {
+          n -= 5;
+          a += ABC[acc >>> n & 31];
+        }
+        acc &= (1 << n) - 1;
+      }
+      return {
+        addr: 'jwcam-' + a.slice(0, 20),
+        k: hex(b.slice(16, 48))
+      };
+    }
+    function proof(kHex, nonce) {
+      var k = [];
+      for (var i = 0; i < kHex.length; i += 2) k.push(parseInt(kHex.substr(i, 2), 16));
+      return hex(out(hmac(hkey(k), bytes(String(nonce)))));
+    }
+    var COMMON = ['password', 'password1', 'qwerty', 'qwerty123', 'iloveyou', 'abc123', 'abcd1234', '1q2w3e', '1q2w3e4r', '1q2w3e4r5t', 'qwe123', 'asdasd', 'asdf1234', 'admin', 'admin123', 'letmein', 'welcome', 'sarang', 'saranghae', 'love1234', 'ipcam1', 'ipcam123'];
+    var SEQ = ['01234567890', '09876543210', 'abcdefghijklmnopqrstuvwxyz', 'zyxwvutsrqponmlkjihgfedcba', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    function weak(pw, id) {
+      if (pw.length < 6) return SL.pwShort;
+      if (pw.length > 32) return SL.pwLong;
+      var s = pw.toLowerCase(),
+        d = s.replace(/[\s-]/g, '');
+      if (/^(.)\1+$/.test(s) || /^(..)\1+$/.test(s) || /^(...)\1+$/.test(s) || COMMON.indexOf(s) >= 0) return SL.pwEasy;
+      for (var i = 0; i < SEQ.length; i++) if (SEQ[i].indexOf(s) >= 0) return SL.pwEasy;
+      if (id) {
+        var _i2 = String(id).toLowerCase(),
+          p = _i2.split('-')[0];
+        if (d === _i2.replace(/[\s-]/g, '') || /^\d{8,}$/.test(p) && d.indexOf(p.slice(-8)) >= 0) return SL.pwId;
+      }
+      return '';
+    }
+    return {
+      keys: keys,
+      proof: proof,
+      weak: weak
+    };
+  }();
+  var PW = store.get('pw') || '',
+    KEY = '',
+    MANUAL = false;
+  var ID_KIND = 'text';
+  function camKeys() {
+    try {
+      var r = jwSec.keys(TEL, PW);
+      ID = r.addr;
+      KEY = r.k;
+      MANUAL = false;
+    } catch (e) {
+      ID = 'jwcaml-' + TEL;
+      KEY = '';
+      MANUAL = true;
+    }
+  }
+  var pwFail = 0,
+    lockUntil = 0,
+    lockN = 0;
+  var askQ = [],
+    authed = [];
+  function kickAll() {
+    var _loop = function _loop() {
+      var c = authed[i];
+      try {
+        c.send({
+          pw: 'changed'
+        });
+      } catch (e) {}
+      setTimeout(function () {
+        try {
+          c.close();
+        } catch (e) {}
+      }, 500);
+    };
+    for (var i = 0; i < authed.length; i++) {
+      _loop();
+    }
+    authed.length = 0;
+  }
+  function askNext() {
+    var a = askQ[0];
+    $('askBox').classList.toggle('show', !!a);
+    if (a) $('askTxt').textContent = SL.askTxt;
+  }
+  function askEnd(ok) {
+    var a = askQ.shift();
+    if (a) {
+      if (ok && a.conn.open) {
+        a.ok();
+        a.go({
+          hello: 1
+        });
+      } else {
+        try {
+          a.conn.send('deny');
+        } catch (e) {}
+        setTimeout(function () {
+          try {
+            a.conn.close();
+          } catch (e) {}
+        }, 600);
+      }
+    }
+    askNext();
+  }
+  function jwGate(conn, onMsg) {
+    conn._ok = false;
+    var n = '';
+    var okd = function okd() {
+      conn._ok = true;
+      authed.push(conn);
+      conn.on('close', function () {
+        var i = authed.indexOf(conn);
+        if (i >= 0) authed.splice(i, 1);
+      });
+    };
+    var ask = function ask() {
+      var left = Math.ceil((lockUntil - Date.now()) / 1000);
+      if (left > 0) {
+        n = '';
+        try {
+          conn.send({
+            pw: 'locked',
+            sec: left
+          });
+        } catch (e) {}
+        setTimeout(function () {
+          try {
+            conn.close();
+          } catch (e) {}
+        }, 1500);
+        return;
+      }
+      if (MANUAL) {
+        try {
+          conn.send({
+            pw: 'manual'
+          });
+        } catch (e) {}
+        return;
+      }
+      n = rand(16);
+      try {
+        conn.send({
+          pw: 'need',
+          n: n,
+          left: 5 - pwFail
+        });
+      } catch (e) {}
+    };
+    conn.on('open', ask);
+    conn.on('data', function (d) {
+      if (conn._ok) {
+        onMsg(d);
+        return;
+      }
+      if (d && _typeof(d) === 'object' && typeof d.auth === 'string' && n && !MANUAL) {
+        var ok = d.auth === jwSec.proof(KEY, n);
+        n = '';
+        if (ok) {
+          okd();
+          pwFail = 0;
+          onMsg({
+            hello: 1
+          });
+          return;
+        }
+        if (++pwFail >= 5) {
+          pwFail = 0;
+          lockN++;
+          var m = Math.min(30, Math.pow(2, lockN - 1));
+          lockUntil = Date.now() + m * 60000;
+          $('res').textContent = SL.lockedCam(m);
+          ask();
+          return;
+        }
+        try {
+          conn.send({
+            pw: 'bad',
+            left: 5 - pwFail
+          });
+        } catch (e) {}
+        ask();
+        return;
+      }
+      if (MANUAL && d && _typeof(d) === 'object' && d.req) {
+        for (var i = 0; i < askQ.length; i++) if (askQ[i].conn === conn) return;
+        askQ.push({
+          conn: conn,
+          go: onMsg,
+          ok: okd
+        });
+        conn.on('close', function () {
+          for (var _i3 = 0; _i3 < askQ.length; _i3++) if (askQ[_i3].conn === conn) {
+            askQ.splice(_i3, 1);
+            askNext();
+            break;
+          }
+        });
+        askNext();
+        return;
+      }
+      if (!n) ask();
+    });
+  }
   var link = function link() {
     return PAGE_URL + TEL;
   };
@@ -414,6 +782,8 @@ function ipcamMain() {
     $('onBox').classList.add('hide');
     $('telCancel').style.display = edit && TEL ? '' : 'none';
     $('tel').value = TEL;
+    $('pw').value = PW;
+    $('pw').type = 'password';
     $('maxv').value = MAX_VIEWERS;
     $('wmUser').value = WM_USER;
     document.querySelector('input[name=wmPos][value=' + WM_POS + ']').checked = true;
@@ -430,12 +800,22 @@ function ipcamMain() {
     var raw = $('tel').value.trim().toLowerCase();
     var t;
     if (/^[\d\s-]+$/.test(raw)) {
+      if (ID_KIND !== 'phone') {
+        $('res').textContent = SL.noPhone;
+        return;
+      }
       t = raw.replace(/\D/g, '');
       if (!/^01[016789]\d{7,8}$/.test(t)) {
         $('res').textContent = '휴대폰 번호를 정확히 입력하세요. 예: 01012345678';
         return;
       }
+      var cn = $('camNo') ? +$('camNo').value || 1 : 1;
+      if (cn > 1) t += '-' + cn;
     } else {
+      if (ID_KIND === 'phone') {
+        $('res').textContent = SL.needPhone;
+        return;
+      }
       t = raw;
       if (!/^[a-z0-9-]{4,20}$/.test(t)) {
         $('res').textContent = '영문 ID는 영문 소문자·숫자·하이픈(-)으로 4~20자로 입력하세요.';
@@ -446,6 +826,13 @@ function ipcamMain() {
         return;
       }
     }
+    var pw = $('pw').value,
+      pwe = jwSec.weak(pw, t);
+    if (pwe) {
+      $('res').textContent = pwe;
+      $('pw').focus();
+      return;
+    }
     var mv = Number($('maxv').value);
     if (!Number.isInteger(mv) || mv < 1 || mv > 10) {
       $('res').textContent = '최대 동시 연결 수는 1~10 사이의 숫자로 입력하세요.';
@@ -453,24 +840,50 @@ function ipcamMain() {
     }
     var wu = $('wmUser').value.trim().slice(0, 30),
       wp = document.querySelector('input[name=wmPos]:checked').value;
-    var changed = t !== TEL,
+    var changed = t !== TEL || pw !== PW,
       mvChanged = mv !== MAX_VIEWERS,
       wmChanged = wu !== WM_USER || wp !== WM_POS;
     TEL = t;
-    ID = 'jwcam-' + t;
+    PW = pw;
     store.set('tel', t);
+    store.set('pw', pw);
     MAX_VIEWERS = mv;
     store.set('maxv', String(mv));
     WM_USER = wu;
     WM_POS = wp;
     telDone();
-    if (changed || !peer || peer.destroyed) startPeer();
+    if (changed) {
+      kickAll();
+      ID = '';
+      ui(SL.checking);
+      setTimeout(function () {
+        camKeys();
+        startPeer();
+        ui();
+      }, 60);
+    } else if (!ID || !peer || peer.destroyed) {
+      camKeys();
+      startPeer();
+    }
     ui();
     $('res').textContent = changed ? '접속 주소를 만들었습니다.' : mvChanged ? '최대 동시 연결 수를 ' + mv + '명으로 바꿨습니다. (지금 보고 있는 사람은 그대로)' : wmChanged ? '워터마크를 바꿨습니다.' : '';
   };
   $('tel').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') $('telSave').click();
   });
+  $('pw').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('telSave').click();
+  });
+  $('pwShow').onclick = function () {
+    var p = $('pw');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  };
+  $('askYes').onclick = function () {
+    return askEnd(true);
+  };
+  $('askNo').onclick = function () {
+    return askEnd(false);
+  };
   $('maxv').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') $('telSave').click();
   });
@@ -570,7 +983,7 @@ function ipcamMain() {
       });
     };
   }
-  function toJpeg(_x, _x2) {
+  function toJpeg(_x5, _x6) {
     return _toJpeg.apply(this, arguments);
   }
   function _toJpeg() {
@@ -655,6 +1068,69 @@ function ipcamMain() {
   var wmFs = 0,
     wmKey = '';
   var WM_SCALE = 0.75;
+  var ZOOM = 1,
+    zHw = null,
+    zT = null;
+  var zConns = new Set(),
+    ZMAX_DIG = 4;
+  function zoomMax() {
+    return zHw ? Math.max(1, Math.min(10, zHw.max / (zHw.min || 1))) : ZMAX_DIG;
+  }
+  function zoomMsg() {
+    return 'zoom:' + ZOOM.toFixed(2) + ':' + zoomMax().toFixed(1);
+  }
+  function zoomAll() {
+    zConns.forEach(function (c) {
+      try {
+        if (c.open) c.send(zoomMsg());
+      } catch (e) {}
+    });
+  }
+  function zoomHello(conn) {
+    zConns.add(conn);
+    conn.on('close', function () {
+      return zConns.delete(conn);
+    });
+    try {
+      conn.send(zoomMsg());
+    } catch (e) {}
+  }
+  function zoomApply() {
+    if (!zHw) return;
+    var t = stream && stream.getVideoTracks()[0];
+    if (!t) return;
+    var z = Math.min(zHw.max, Math.max(zHw.min, (zHw.min || 1) * ZOOM));
+    if (zHw.step) z = Math.round(z / zHw.step) * zHw.step;
+    t.applyConstraints({
+      advanced: [{
+        zoom: z
+      }]
+    }).catch(function (e) {
+      jwLog('카메라 줌 실패 → 화면 잘라 확대: ' + (e && (e.message || e)));
+      zHw = null;
+      zoomAll();
+    });
+  }
+  function zoomCam() {
+    zHw = null;
+    try {
+      var t = stream && stream.getVideoTracks()[0],
+        c = t && t.getCapabilities && t.getCapabilities();
+      if (c && c.zoom && c.zoom.max > c.zoom.min) zHw = c.zoom;
+    } catch (e) {}
+    if (ZOOM > zoomMax()) ZOOM = zoomMax();
+    zoomApply();
+    zoomAll();
+  }
+  function zoomSet(z) {
+    if (!(z > 0)) return;
+    ZOOM = Math.min(zoomMax(), Math.max(1, z));
+    if (!zT) zT = setTimeout(function () {
+      zT = null;
+      zoomApply();
+      zoomAll();
+    }, 80);
+  }
   function wmDraw() {
     if (!viewers.size) return;
     var w = v.videoWidth,
@@ -664,7 +1140,11 @@ function ipcamMain() {
       wc.width = w;
       wc.height = h;
     }
-    wx.drawImage(v, 0, 0, w, h);
+    if (!zHw && ZOOM > 1.01) {
+      var cw = w / ZOOM,
+        ch = h / ZOOM;
+      wx.drawImage(v, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, w, h);
+    } else wx.drawImage(v, 0, 0, w, h);
     if (wmKey !== w + 'x' + h) {
       var fs = Math.max(9, Math.round(h * 0.035 * WM_SCALE));
       wx.font = '700 ' + fs + 'px ' + WM_FONT;
@@ -714,7 +1194,7 @@ function ipcamMain() {
       wx.fillText(WM_USER, w / 2, uy);
     }
   }
-  every(wmDraw, 67);
+  every(wmDraw, 42);
   function ui(t) {
     if (t) last = t;
     if (!TEL) return;
@@ -731,11 +1211,13 @@ function ipcamMain() {
     $('state').textContent = st;
     var on = ready && !!stream;
     $('badge').classList.toggle('on', on);
+    $('recBar').classList.toggle('on', !!stream && !!ID);
+    if (MANUAL && ready) $('state').textContent += SL.manualNote;
     if (on && !pipAuto) {
       pipAuto = true;
       enterPip();
     }
-    $('badge').textContent = on ? '📡 IP cam' + (viewers.size ? ' · 👁 ' + viewers.size : '') : '📡 준비 중';
+    $('badge').textContent = on ? '🔴 ' + SL.badge + (viewers.size ? ' · 👁 ' + viewers.size : '') : '📡 준비 중';
   }
   function showMsg(t) {
     $('msg').classList.remove('hide');
@@ -743,16 +1225,27 @@ function ipcamMain() {
     $('startBtn').textContent = '다시 시도';
   }
   function camVideo() {
-    var c = HIRES ? {} : {
+    var c = HIRES ? {
       width: {
-        ideal: 640
+        ideal: 1920
       },
       height: {
-        ideal: 480
+        ideal: 1080
       },
       frameRate: {
-        ideal: 15,
-        max: 15
+        ideal: 30,
+        max: 30
+      }
+    } : {
+      width: {
+        ideal: 1280
+      },
+      height: {
+        ideal: 720
+      },
+      frameRate: {
+        ideal: 24,
+        max: 30
       }
     };
     if (facing) c.facingMode = {
@@ -790,6 +1283,7 @@ function ipcamMain() {
             });
           case 3:
             stream = _context5.v;
+            zoomCam();
             try {
               fm = stream.getVideoTracks()[0].getSettings().facingMode;
               if (fm === 'user' || fm === 'environment') facing = fm;
@@ -945,7 +1439,7 @@ function ipcamMain() {
       conn.on('close', function () {
         return dbg('데이터 연결 닫힘');
       });
-      conn.on('data', function (d) {
+      var onMsg = function onMsg(d) {
         dbg('받은 데이터: ' + (typeof d === 'string' ? d.slice(0, 30) : Object.prototype.toString.call(d)));
         var wantJpeg = false,
           txt = '';
@@ -959,6 +1453,10 @@ function ipcamMain() {
         }
         if (txt === 'flip') {
           viewerFlip(conn);
+          return;
+        }
+        if (typeof d === 'string' && d.indexOf('zoom:') === 0) {
+          zoomSet(parseFloat(d.slice(5)));
           return;
         }
         if (!stream) {
@@ -978,6 +1476,7 @@ function ipcamMain() {
           var call = p.call(conn.peer, outStream);
           viewers.set(conn.peer, call);
           ui();
+          zoomHello(conn);
           ctlAdd(conn);
           dbg('영상 연결 시작 (영상 트랙 ' + outStream.getVideoTracks().length + '개)');
           var bye = function bye() {
@@ -1015,7 +1514,8 @@ function ipcamMain() {
         } catch (e) {
           dbg('call 실패: ' + (e && (e.message || e)));
         }
-      });
+      };
+      jwGate(conn, onMsg);
     });
     p.on('disconnected', function () {
       if (p !== peer || p._taken) return;
@@ -1034,7 +1534,7 @@ function ipcamMain() {
       if (t === 'unavailable-id') {
         p._taken = true;
         ready = false;
-        ui('이 주소를 지금 다른 기기가 쓰고 있습니다 (방금 닫은 창일 수도 있음) · 5초 뒤 다시 시도 · 계속되면 [주소 변경]으로 다른 이름을 쓰세요');
+        ui('같은 카메라 ID와 비밀번호를 쓰는 다른 카메라가 지금 켜져 있습니다 (방금 닫은 창일 수도 있음) · 5초 뒤 다시 시도 · 계속되면 [주소·인원 변경]에서 비밀번호를 바꾸세요');
         retryT = setTimeout(startPeer, 5000);
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(t)) {
         ready = false;
@@ -1083,9 +1583,9 @@ function ipcamMain() {
   function ctlUi() {
     $('ctlBtn').textContent = '시청자가 전면/후면 바꾸기: ' + (CTL ? '허용' : '꺼짐');
     $('ctlBtn').classList.toggle('pri', CTL);
-    $('ctlHint').textContent = CTL ? '주소를 아는 사람은 누구나 이 휴대폰의 카메라를 전면/후면으로 바꿀 수 있습니다.' : '켜면 시청 화면에 [전면/후면] 버튼이 나타납니다.';
+    $('ctlHint').textContent = CTL ? '보고 있는 사람은 누구나 이 휴대폰의 카메라를 전면/후면으로 바꿀 수 있습니다.' : '켜면 시청 화면에 [전면/후면] 버튼이 나타납니다.';
   }
-  function viewerFlip(_x3) {
+  function viewerFlip(_x7) {
     return _viewerFlip.apply(this, arguments);
   }
   function _viewerFlip() {
@@ -1415,7 +1915,7 @@ function ipcamMain() {
     }
   });
   var copyTxt = function () {
-    var _ref = _asyncToGenerator(_regenerator().m(function _callee(t) {
+    var _copyTxt = _asyncToGenerator(_regenerator().m(function _callee(t) {
       var a, _t;
       return _regenerator().w(function (_context) {
         while (1) switch (_context.p = _context.n) {
@@ -1440,9 +1940,10 @@ function ipcamMain() {
         }
       }, _callee, null, [[0, 2]]);
     }));
-    return function copyTxt(_x4) {
-      return _ref.apply(this, arguments);
-    };
+    function copyTxt(_x8) {
+      return _copyTxt.apply(this, arguments);
+    }
+    return copyTxt;
   }();
   $('startBtn').onclick = function () {
     startCam();
@@ -1466,7 +1967,7 @@ function ipcamMain() {
     return _regenerator().w(function (_context3) {
       while (1) switch (_context3.p = _context3.n) {
         case 0:
-          text = '📡 IP cam 실시간 보기\n' + link();
+          text = '📡 IP cam 실시간 보기\n' + link() + '\n' + SL.shareNote;
           if (!navigator.share) {
             _context3.n = 4;
             break;
@@ -1516,8 +2017,8 @@ function ipcamMain() {
   function sleepUi() {
     if (!$('sleep').classList.contains('on')) return;
     var ok = ready && !!stream;
-    $('sleepTxt').textContent = ok ? '송출 중' + (viewers.size ? ' · 시청 ' + viewers.size + '명' : '') + ' · 두드리면 돌아옵니다' : '송출이 멈췄습니다 · 두드려서 확인하세요';
-    $('sleepTxt').style.color = ok ? '#2c2c2c' : '#5a2a2a';
+    $('sleepTxt').textContent = ok ? '● 촬영·송출 중' + (viewers.size ? ' · 시청 ' + viewers.size + '명' : '') + ' · 두드리면 돌아옵니다' : '송출이 멈췄습니다 · 두드려서 확인하세요';
+    $('sleepTxt').style.color = ok ? '#7a2a2a' : '#5a2a2a';
   }
   function sleepMove() {
     var t = $('sleepTxt');
@@ -1545,7 +2046,7 @@ function ipcamMain() {
   }
   $('hiBtn').onclick = function () {
     HIRES = !HIRES;
-    $('hiBtn').textContent = HIRES ? '고해상도: 켜짐' : '고해상도: 꺼짐 (640x480 15fps)';
+    $('hiBtn').textContent = HIRES ? '고해상도: 켜짐 (1080p)' : '고해상도: 꺼짐 (720p)';
     $('hiBtn').classList.toggle('pri', HIRES);
     startCam();
   };
@@ -1559,9 +2060,13 @@ function ipcamMain() {
   }, 180000);
   $('sleep').onclick = sleepOff;
   setInterval(sleepUi, 2000);
-  if (TEL) {
-    ui();
-    startPeer();
+  if (TEL && PW && !jwSec.weak(PW, TEL)) {
+    ui(SL.checking);
+    setTimeout(function () {
+      camKeys();
+      startPeer();
+      ui();
+    }, 60);
   } else telAsk(false);
   startCam();
   keepAwake();
