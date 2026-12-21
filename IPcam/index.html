@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v9 - 정우소프트웨어</title>
+<title>IP cam v10 - 정우소프트웨어</title>
 <meta name="description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <link rel="canonical" href="https://jwsft.github.io/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정우소프트웨어">
-<meta property="og:title" content="IP cam v9 - 정우소프트웨어">
+<meta property="og:title" content="IP cam v10 - 정우소프트웨어">
 <meta property="og:description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <meta property="og:url" content="https://jwsft.github.io/IPcam/">
 <meta property="og:locale" content="ko_KR">
@@ -84,7 +84,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 #sleep.on{display:block}
 #sleepTxt{position:absolute;transform:translate(-50%,-50%);color:#2c2c2c;font-size:13px;font-weight:600;white-space:nowrap;transition:left 2s,top 2s}
 /* 시작 안내 (정적 HTML, 오래된 폰용: inset·gap·변수·max() 안 씀) */
-#jwGuide{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#eef0f4;font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:left}
+#jwGuide{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#eef0f4;font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:left}
 #jwGuide .g-in{max-width:560px;margin:0 auto;padding:16px 14px 24px}
 #jwGuide .g-card{background:#111318;border:1px solid #2a2d33;border-radius:16px;padding:18px}
 #jwGuide h2{margin:0 0 12px;font-size:19px;font-weight:700;color:#eef0f4}
@@ -94,14 +94,17 @@ body.pc main{display:none}body.pc #pc{display:block}
 #jwGuide li b{color:#eef0f4}#jwGuide li.warn{color:#ffd8a8}#jwGuide li.warn b{color:#ffb454}
 #jwGuide button{display:block;width:100%;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;border-radius:12px;background:#eef0f4;color:#0a0b0e;border:0;margin:0 0 12px}
 #jwGuide button.last{margin:4px 0 0}
+#jwGuide.on{display:block}
+/* 촬영 화면 우상단 [주의사항] 버튼 */
+#noteBtn{position:absolute;top:8px;right:8px;z-index:5;flex:none;min-height:0;padding:5px 12px;font-size:12px;font-weight:700;border-radius:20px;background:rgba(10,11,14,.6);border:1px solid #ffb454;color:#ffd8a8}
 #oldMsg{display:none;margin:12px;padding:14px;border:1px solid #ffb454;border-radius:12px;color:#ffd8a8;font-size:14px}
 </style>
 </head>
 <body>
-<!-- 시작 전 안내 (정적 HTML). 확인 버튼은 맨 위·맨 아래 두 개 -->
+<!-- 주의사항 (정적 HTML). 촬영 화면 우상단 [주의사항] 버튼으로 열고, 맨 위·맨 아래 [확인 · 돌아가기] 버튼으로 닫음 -->
 <div id="jwGuide"><div class="g-in"><div class="g-card">
-<button type="button" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
-<h2>📱 시작하기 전에 꼭 읽어 주세요</h2>
+<button type="button" onclick="jwGuideClose()">확인 · 돌아가기</button>
+<h2>📱 주의사항 · 꼭 읽어 주세요</h2>
 <p>안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.</p>
 <ol>
 <li><b>보안 키 없음</b> — 접속 주소를 아는 사람은 누구나 이 카메라 영상을 볼 수 있습니다. 타인이 짐작하기 어려운 아이디를 쓰고, 다른 사람의 동의 없이 촬영하지 마세요.</li>
@@ -111,11 +114,11 @@ body.pc main{display:none}body.pc #pc{display:block}
 <li><b>끊김 복구</b> — 와이파이가 잠깐 끊기면 자동으로 다시 연결합니다. 하지만 휴대폰이 꺼지거나 다시 켜지면 이 페이지를 다시 실행해야 합니다. 휴대폰 설정에서 [화면 자동 꺼짐] 시간을 가장 길게 설정하세요.</li>
 <li><b>절전 모드 끄기</b> — 이 휴대폰의 [절전 모드]는 꺼 두세요. 절전 모드가 켜지면 이 화면이 멈출 수 있습니다.</li>
 </ol>
-<button type="button" class="last" onclick="jwGuideOk()">확인했습니다 · 시작하기</button>
+<button type="button" class="last" onclick="jwGuideClose()">확인 · 돌아가기</button>
 </div></div></div>
 <div id="oldMsg">이 브라우저는 촬영 기능을 지원하지 않습니다(삼성 인터넷 구버전 등). 크롬(안드로이드)·사파리(아이폰)로 이 주소를 열어 주세요. 크롬은 최신 버전으로 업데이트하면 더 좋습니다.</div>
 <script>
-/* 구형 문법만 사용 (ES5). 안내를 닫으면 촬영 프로그램(ipcamMain)을 시작한다 */
+/* 구형 문법만 사용 (ES5). 페이지가 열리면 촬영 프로그램(ipcamMain)을 시작한다 */
 var jwT0=new Date().getTime(),jwErr=[],jwSdp=[],jwPcs=[],jwWss=[];
 /* ---- 진단 로그: 시간(초.밀리초)과 함께 최근 400줄 보관 ---- */
 function jwLog(m){try{var d=new Date().getTime()-jwT0;m=String(m);if(m.length>300)m=m.slice(0,300)+'…';jwErr.push('['+Math.floor(d/1000)+'.'+('00'+(d%1000)).slice(-3)+'] '+m);if(jwErr.length>400)jwErr.shift()}catch(e){}}
@@ -247,11 +250,14 @@ function jwPcDiag(a){var code='';try{code=localStorage.getItem('jwDiagCode')||''
   next()}
 /* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
 setInterval(jwShowDiag,2000);
+/* 주의사항 열기·닫기 (닫으면 원래 화면 위치로 돌아옴) */
+var jwGuideY=0;
+function jwGuideOpen(){var g=document.getElementById('jwGuide');if(!g)return;jwGuideY=window.pageYOffset||0;g.scrollTop=0;g.className='on'}
+function jwGuideClose(){var g=document.getElementById('jwGuide');if(g)g.className='';window.scrollTo(0,jwGuideY)}
+/* 페이지가 열리면 바로 촬영 프로그램 시작 (주의사항은 [주의사항] 버튼으로 언제든 확인) */
 var jwStarted=false;
-function jwGuideOk(){
+function jwStart(){
   if(jwStarted)return;jwStarted=true;
-  var g=document.getElementById('jwGuide');if(g)g.style.display='none';
-  window.scrollTo(0,0);
   function go(){
     /* 카메라(getUserMedia)와 영상 송출(captureStream)을 못 쓰는 브라우저는 시작하지 않고 안내만 보여 줌 */
     var ok=typeof ipcamMain==='function'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;
@@ -260,10 +266,11 @@ function jwGuideOk(){
   }
   if(document.readyState==='complete')go();else window.addEventListener('load',go);
 }
+jwStart();
 </script>
 <p class="top-note"><span>이 페이지는 [IP cam 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
 <header>
-  <h1>📡 IP cam <span id="ver">v9</span></h1>
+  <h1>📡 IP cam <span id="ver">v10</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -282,6 +289,7 @@ function jwGuideOk(){
   <div id="stage">
     <video id="v" autoplay playsinline muted></video>
     <span id="badge">📡 준비 중</span>
+    <button type="button" id="noteBtn" onclick="jwGuideOpen()">⚠ 주의사항</button>
     <div id="msg"><div id="msgTxt">카메라를 켜는 중입니다…</div><button class="pri" id="startBtn" style="flex:none;padding:12px 28px;border-radius:30px">카메라 켜기</button></div>
   </div>
   <div class="card ic">
@@ -323,7 +331,7 @@ function jwGuideOk(){
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script>
-function ipcamMain(){   // 처음 안내를 확인한 뒤 시작 (PC 브라우저 확인도 그다음)
+function ipcamMain(){   // 페이지가 열리면 바로 시작 (PC 브라우저면 안내만)
 const $=id=>document.getElementById(id);
 let MAX_VIEWERS=1;   // 최대 동시 연결 수 (화면에서 입력, 기본 1. 저장값은 store 다음 줄에서 읽음)
 let WM_USER='',WM_POS='top';   // 사용자 워터마크 문구와 위치 (top=상, mid=중). 저장하지 않음 → 접속할 때마다 처음부터
@@ -333,7 +341,7 @@ MAX_VIEWERS=Math.min(10,Math.max(1,parseInt(store.get('maxv'),10)||1));
 function qrImg(box,text,cell){box.textContent='';box.classList.remove('show');if(typeof qrcode==='undefined')return;
   try{const q=qrcode(0,'M');q.addData(text);q.make();const img=document.createElement('img');img.src=q.createDataURL(cell||5,2);img.alt='QR 코드';box.appendChild(img);box.classList.add('show')}catch(e){}}
 
-// ---- 기기 확인 (안내 다음): PC 브라우저면 안내만 하고 실행하지 않음
+// ---- 기기 확인: PC 브라우저면 안내만 하고 실행하지 않음
 const ua=navigator.userAgent||'';
 const mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 if(!mobile){document.body.classList.add('pc');qrImg($('pcQr'),'https://jwsft.github.io/IPcam/',6);return}
@@ -688,7 +696,7 @@ setInterval(sleepUi,2000);
 if(TEL){ui();startPeer()}else telAsk(false);
 startCam();keepAwake();
 }
-// ---- 시작은 위쪽 정적 안내의 [확인했습니다 · 시작하기] 버튼(jwGuideOk)이 ipcamMain 을 호출
+// ---- 시작은 위쪽 jwStart() 가 페이지 로드 후 ipcamMain 을 호출
 </script>
 <script>setTimeout(function(){document.body.classList.add('calm')},180000);</script>
 </body>
