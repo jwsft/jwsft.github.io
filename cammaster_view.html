@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP캠 보기 - 캠마스타</title>
+<meta name="description" content="캠마스타 IP캠 실시간 보기 (시청 비밀번호 지원)">
+<script>
+/* Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. */
+// app-bridge.js - CamMaster(캠마스타) 앱 안에서 페이지가 앱 기능을 쓰게 해 주는 연결 (window.CamMasterApp = AppBridge.kt)
+//  WebView 는 <a download>(파일 저장), navigator.share, 전체 화면, PIP 를 직접 못 하므로 앱에 부탁함.
+//  앱 밖(일반 브라우저)에서 열면 원래 브라우저 방식으로 동작.
+//  각 페이지 <head> 에서 다른 스크립트보다 먼저 불러야 함 (requestFullscreen 을 바꿔 두기 때문).
+(function () {
+  var A = window.CamMasterApp;
+  window.jwInApp = !!A;
+
+  // ---- 파일 저장: 앱 → 갤러리 (사진 Pictures/CamMaster, 동영상 Movies/CamMaster). 768KB 씩 나눠 넘김
+  window.jwSaveBlob = function (blob, name, quiet) {
+    return new Promise(function (res) {
+      if (!A) {   // 브라우저: 다운로드
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+        res(true); return;
+      }
+      var id = A.saveBegin(name, blob.type || 'application/octet-stream');
+      if (!id) { A.toast('저장하지 못했습니다: ' + name); res(false); return; }
+      var CH = 768 * 1024, pos = 0;
+      function next() {
+        if (pos >= blob.size) {
+          var where = A.saveEnd(id);
+          if (!where) A.toast('저장하지 못했습니다: ' + name);
+          else if (!quiet) A.toast('저장했습니다: ' + where);
+          res(!!where); return;
+        }
+        var fr = new FileReader();
+        fr.onload = function () {
+          var s = String(fr.result); s = s.slice(s.indexOf(',') + 1);
+          if (!A.saveChunk(id, s)) { A.toast('저장하지 못했습니다: ' + name); res(false); return; }
+          pos += CH; next();
+        };
+        fr.onerror = function () { A.saveAbort(id); A.toast('저장하지 못했습니다: ' + name); res(false); };
+        fr.readAsDataURL(blob.slice(pos, pos + CH));
+      }
+      next();
+    });
+  };
+  window.jwSaveDataUrl = function (url, name, quiet) {
+    return fetch(url).then(function (r) { return r.blob(); }).then(function (b) { return window.jwSaveBlob(b, name, quiet); });
+  };
+
+  // ---- 복사 · 공유
+  window.jwCopy = function (text) {
+    if (A) { A.copyText(text); return Promise.resolve(true); }
+    return (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(function () {
+      var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {} t.remove();
+    });
+  };
+  window.jwShare = function (title, text, url) {
+    if (A) { A.shareText(title, text); return Promise.resolve(true); }
+    if (navigator.share) return navigator.share({ title: title, text: text, url: url });
+    return window.jwCopy(text);
+  };
+
+  // ---- 송출·감시·시청 중인지 앱에 알림 (중이면 홈 버튼 → 작은 창 PIP 로 계속)
+  window.jwActive = function (on) { if (A) A.setActive(!!on); };
+  // 작은 창(PIP)이 되면 앱이 부름 → <html class="pip"> 로 영상만 보이게 (페이지 CSS)
+  window.jwPip = function (on) {
+    document.documentElement.classList.toggle('pip', !!on);
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  };
+
+  // ---- 전체 화면: 앱이 상태 표시줄·내비게이션 바를 숨김 (WebView 의 requestFullscreen 대신)
+  if (A) {
+    var fsEl = null;
+    var fire = function () { try { document.dispatchEvent(new Event('fullscreenchange')); } catch (e) {} };
+    try { Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: function () { return fsEl; } }); } catch (e) {}
+    Element.prototype.requestFullscreen = function () { fsEl = this; A.setFullscreen(true); fire(); return Promise.resolve(); };
+    Element.prototype.webkitRequestFullscreen = Element.prototype.requestFullscreen;
+    document.exitFullscreen = function () { fsEl = null; A.setFullscreen(false); fire(); return Promise.resolve(); };
+    // 앱의 [뒤로] 버튼이 전체 화면을 끝냈을 때
+    window.jwExitFullscreen = function () { fsEl = null; fire(); };
+  }
+})();
+</script>
+<style>
+:root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:2;font-size:13px}
+#live{font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(20,20,20,.7);border:1px solid var(--line2)}
+#live.on{background:rgba(61,220,151,.92);color:#06150e;border-color:transparent}
+#name{color:#c9ced8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar a{margin-left:auto;color:var(--dim);text-decoration:none;white-space:nowrap}
+#msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:1;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}
+#msg.hide{display:none}
+#msgT{font-size:18px;font-weight:700}
+#msgW{color:var(--dim);font-size:14px;max-width:460px;white-space:pre-line}
+#tools{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 24px);z-index:2}
+#tools button{padding:8px 10px;font-size:13px}
+#rec.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
+button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
+button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
+#retry,#camFlip{display:none}
+#camFlip{background:#00707a;border-color:#4fb3bd;color:#fff}
+#camFlip:disabled{opacity:.6}
+#tip{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);z-index:3;padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.8);font-size:15px;font-weight:600;text-align:center;display:none}
+#wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
+/* 앱: 작은 창(PIP)에서는 영상만 */
+html.pip #bar,html.pip #tools,html.pip #wm,html.pip #tip{display:none!important}
+#pwBox{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)}
+#pwBox.show{display:flex}
+#pwForm{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;background:#15181d;border:1px solid var(--line2);border-radius:16px;padding:20px}
+#pwT{font-size:18px;font-weight:800;text-align:center}
+#pwE{color:#ff8a80;font-size:14px;text-align:center;min-height:1em}
+#pwE:empty{display:none}
+#pwIn{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:#000;color:var(--ink);text-align:center}
+#pwRemL{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9ced8}
+#idBox{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}
+#idBox.show{display:flex}
+#idIn{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:#000;color:var(--ink);text-align:center}
+#pwHint,.idHint{font-size:12.5px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<video id="v" autoplay playsinline muted></video>
+<div id="bar"><span id="live">연결 중</span><span id="name"></span><a href="https://jwsft.github.io/">정우소프트웨어</a></div>
+<a id="wm" href="https://jwsft.github.io/">정우 소프트웨어 , https://jwsft.github.io</a>
+<div id="msg"><div id="msgT">휴대폰에 연결하는 중…</div><div id="msgW"></div><button class="pri" id="retry">다시 연결</button></div>
+<div id="tip"></div>
+<div id="idBox"><form id="idForm" class="pwF" autocomplete="off" style="width:min(380px,100%);display:flex;flex-direction:column;gap:12px;background:#15181d;border:1px solid var(--line2);border-radius:16px;padding:20px"><div style="font-size:20px;font-weight:800;text-align:center">📡 캠마스타 IP캠 보기</div><div class="idHint">촬영 휴대폰의 IP캠 화면에 나온 카메라 ID를 입력하세요.<br>비밀번호가 걸려 있으면 다음 화면에서 묻습니다.</div><input type="text" id="idIn" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="01012345678 또는 abcde"><div id="idE" style="color:#ff8a80;font-size:14px;text-align:center"></div><button class="pri">보 기</button></form></div>
+<div id="pwBox"><form id="pwForm" autocomplete="off"><div id="pwT">🔒 시청 비밀번호</div><div id="pwE"></div><input type="password" id="pwIn" maxlength="32" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="비밀번호"><label id="pwRemL"><input type="checkbox" id="pwRem"> 이 컴퓨터에 기억하기 (내 컴퓨터일 때만)</label><button class="pri" id="pwOk">확인</button><div id="pwHint">비밀번호는 촬영 휴대폰 주인에게 물어보세요.<br>비밀번호 자체는 어디로도 보내지 않습니다.</div></form></div>
+<div id="tools"><button id="camFlip">🔄 전면/후면</button><button id="flipV">상하 뒤집기</button><button id="flipH">좌우 뒤집기</button><button id="rotR">우로 90도 회전</button><button id="rotL">좌로 90도 회전</button><button id="shot">사진 저장</button><button id="rec">동영상 저장</button><button id="fs">전체 화면</button></div>
+
+<script src="IPcam/peerjs.min.js"></script>
+<script>
+// IP cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
+// 휴대폰(IPcam/index.html)은 중계 서버에 "jwcam-아이디" 로 등록되어 있음.
+// 규약: 데이터 연결을 열고 아무 메시지나 보내면 휴대폰이 영상 통화(call)를 걸어 옴 → answer()로 받기만 함.
+//       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐) / ctl:… (시청자가 전면/후면 바꾸기)
+(()=>{
+const $=id=>document.getElementById(id);
+const v=$('v');
+const q=new URLSearchParams(location.search);
+const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'');
+$('name').textContent=ID?('IP cam · '+ID):'IP cam';
+if(ID)document.title='IP cam '+ID+' - 정우소프트웨어';
+
+let peer=null,conn=null,call=null,got=false,retryT=null,openT=null,giveUp=false;
+// ---- IP캠 시청 비밀번호 (캠마스타): 비밀번호 자체는 보내지 않고, 난수에 대한 증명값만 주고받음
+function jwHex(b){return Array.from(new Uint8Array(b),x=>(x<16?'0':'')+x.toString(16)).join('')}
+function jwUnhex(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+async function jwPwKey(id,pw){const e=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
+  return jwHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('cammaster-ipcam|'+id),iterations:100000},k,256))}
+async function jwPwProof(keyHex,n){
+  const k=await crypto.subtle.importKey('raw',jwUnhex(keyHex),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return jwHex(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(String(n))))}
+const PWK='cm.pwk.'+ID;let pwMem='',pwConn=null,pwNonce='',pwWait=0;
+const pwSaved=()=>{try{return localStorage.getItem(PWK)||''}catch(e){return ''}};
+function pwShow(err){const b=$('pwBox'),was=b.classList.contains('show');b.classList.add('show');$('pwE').textContent=err||'';if(!was||err){$('pwIn').value='';setTimeout(()=>$('pwIn').focus(),50)}}
+function pwHide(){$('pwBox').classList.remove('show');$('pwIn').blur()}
+async function pwSend(k){const c=pwConn,n=pwNonce;if(!c||!c.open||!n){connect();return}pwNonce='';msg('비밀번호 확인 중…','');try{c.send({auth:await jwPwProof(k,n)})}catch(e){}}
+function pwNeed(c,d){   // 휴대폰이 비밀번호를 물어봄
+  if(d.pw==='locked'){pwHide();pwWait=Date.now()+(d.sec||60)*1000+500;retry((d.sec||60)*1000+500,'비밀번호를 여러 번 틀렸습니다','촬영 휴대폰이 잠시 접속을 막았습니다.\n'+Math.ceil((d.sec||60)/60)+'분 뒤에 자동으로 다시 연결합니다.');return}
+  pwConn=c;pwNonce=String(d.n||'');
+  if(!(window.crypto&&crypto.subtle)){giveUp=true;msg('이 브라우저는 비밀번호 확인을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.');return}
+  if(d.pw==='bad'){pwMem='';try{localStorage.removeItem(PWK)}catch(e){}msg('🔒 비밀번호가 필요합니다','');pwShow('비밀번호가 틀렸습니다'+(d.left>0?' (남은 기회 '+d.left+'번)':''));return}
+  const k=pwMem||pwSaved();if(k){pwMem=k;pwSend(k);return}
+  msg('🔒 비밀번호가 필요합니다','');pwShow('');
+}
+$('pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('pwIn').value;if(!pw){$('pwIn').focus();return}
+  $('pwOk').disabled=true;let k='';try{k=await jwPwKey(ID,pw)}catch(er){}$('pwOk').disabled=false;if(!k){$('pwE').textContent='확인하지 못했습니다';return}
+  pwMem=k;try{if($('pwRem').checked)localStorage.setItem(PWK,k);else localStorage.removeItem(PWK)}catch(er){}
+  pwHide();pwSend(k)};
+
+function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textContent=t;$('msgW').textContent=w||'';$('retry').style.display=showRetry?'inline-block':'none'}
+function live(on){$('live').classList.toggle('on',on);$('live').textContent=on?'● 실시간':'연결 중'}
+function retry(ms,t,w){clearTimeout(retryT);live(false);if(t)msg(t,w,true);retryT=setTimeout(connect,ms||4000)}
+
+$('idForm').onsubmit=e=>{e.preventDefault();let t=$('idIn').value.trim().toLowerCase();if(/^[\d\s-]+$/.test(t))t=t.replace(/\D/g,'');
+  if(!/^[a-z0-9-]{4,20}$/.test(t)){$('idE').textContent='카메라 ID를 확인하세요 (전화번호 또는 영문 소문자·숫자·하이픈 4~20자)';return}
+  location.search='?id='+encodeURIComponent(t)};
+if(!ID){$('idBox').classList.add('show');$('msg').classList.add('hide');setTimeout(()=>$('idIn').focus(),50);return}
+if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('주소가 올바르지 않습니다','예: jwsft.github.io/cammaster_view.html?id=abcde\n휴대폰 IP캠 화면에 나온 주소를 그대로 여세요.');return}
+if(typeof Peer==='undefined'){msg('페이지를 불러오지 못했습니다','인터넷 연결을 확인하고 새로고침하세요.',true);$('retry').onclick=()=>location.reload();return}
+if(typeof RTCPeerConnection==='undefined'){msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.');return}
+
+// 시청자가 전면/후면 바꾸기: 휴대폰에서 허용했을 때만 버튼이 보임
+let ctlT=null,tipT=null;
+function tip(t,ms){clearTimeout(tipT);$('tip').textContent=t;$('tip').style.display=t?'block':'none';if(ms)tipT=setTimeout(()=>tip(''),ms)}
+function ctl(s){
+  const b=$('camFlip'),p=s.split(':');
+  if(p[0]==='fail'){clearTimeout(ctlT);b.disabled=false;
+    tip({wait:'방금 바뀌었습니다. 3초 뒤에 다시 누르세요',one:'이 휴대폰은 카메라가 하나뿐입니다',hidden:'휴대폰에서 다른 앱이 열려 있어 바꿀 수 없습니다'}[p[1]]||'카메라를 바꾸지 못했습니다',3000);return}
+  if(b.disabled){clearTimeout(ctlT);b.disabled=false;if($('tip').textContent==='카메라를 바꾸는 중…')tip('')}
+  b.style.display=p[0]==='1'?'inline-block':'none';
+  if(p[0]==='1')b.textContent=p[1]==='environment'?'🔄 전면 카메라로':'🔄 후면 카메라로';
+}
+$('camFlip').onclick=()=>{
+  if(!conn||!conn.open)return;
+  $('camFlip').disabled=true;tip('카메라를 바꾸는 중…');
+  clearTimeout(ctlT);ctlT=setTimeout(()=>{$('camFlip').disabled=false;tip('휴대폰이 응답하지 않습니다',3000)},15000);
+  try{conn.send('flip')}catch(e){ctl('fail:cam')}
+};
+
+function connect(){
+  clearTimeout(retryT);clearTimeout(openT);
+  if(giveUp)return;
+  if(!peer||peer.destroyed){startPeer();return}
+  if(peer.disconnected){try{peer.reconnect()}catch(e){}retryT=setTimeout(connect,2000);return}
+  if(!peer.open){retryT=setTimeout(connect,1000);return}
+  try{conn&&conn.close()}catch(e){}
+  if(!got)msg('휴대폰에 연결하는 중…','');
+  const c=conn=peer.connect('jwcam-'+ID,{reliable:true});
+  openT=setTimeout(()=>{if(c===conn&&!got)retry(3000,'휴대폰이 응답하지 않습니다','촬영 휴대폰에서 IP캠 화면이 켜져 있는지 확인하세요.\n자동으로 다시 시도합니다.')},15000);
+  c.on('open',()=>{c.send({hello:1})});
+  c.on('data',d=>{
+    if(c!==conn)return;
+    if(d&&typeof d==='object'&&!(d instanceof ArrayBuffer)&&d.pw){clearTimeout(openT);pwNeed(c,d);return}   // 앱: 비밀번호
+    if(d==='busy'){clearTimeout(openT);retry(10000,'볼 수 있는 인원이 가득 찼습니다','이 IP cam 의 최대 동시 연결 수만큼 이미 보고 있습니다.\n자리가 나면 자동으로 이어집니다.')}
+    else if(d==='nocam'){clearTimeout(openT);retry(4000,'휴대폰 카메라가 꺼져 있습니다','휴대폰에서 카메라를 켜면 자동으로 이어집니다.')}
+    else if(typeof d==='string'&&d.indexOf('ctl:')===0)ctl(d.slice(4));
+  });
+  c.on('close',()=>{if(c===conn)ctl('0')});
+  c.on('close',()=>{if(c===conn&&!got)retry(Math.max(3000,pwWait-Date.now()))});   // 앱: 잠겨 있으면 풀릴 때까지 기다림
+}
+function startPeer(){
+  try{peer&&peer.destroy()}catch(e){}
+  const p=peer=new Peer({config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+  p.on('open',()=>{if(p===peer)connect()});
+  p.on('call',cl=>{
+    if(p!==peer){try{cl.close()}catch(e){}return}
+    try{call&&call!==cl&&call.close()}catch(e){}
+    call=cl;cl.answer();   // 영상은 받기만 함
+    cl.on('stream',s=>{
+      if(call!==cl)return;
+      clearTimeout(openT);got=true;v.srcObject=s;v.play().catch(()=>{});
+      $('msg').classList.add('hide');pwHide();live(true);jwActive(true);
+    });
+    const lost=()=>{if(call!==cl)return;call=null;got=false;jwActive(false);v.srcObject=null;retry(2000,'연결이 끊겼습니다','다시 연결하는 중입니다…')};
+    cl.on('close',lost);cl.on('error',lost);
+    const pc=cl.peerConnection;let dT=null;
+    if(pc)pc.addEventListener('iceconnectionstatechange',()=>{const st=pc.iceConnectionState;clearTimeout(dT);
+      if(st==='failed'){try{cl.close()}catch(e){}lost()}
+      else if(st==='disconnected')dT=setTimeout(()=>{if(pc.iceConnectionState==='disconnected'){try{cl.close()}catch(e){}lost()}},5000)});
+  });
+  p.on('error',e=>{
+    if(p!==peer)return;
+    const t=e&&e.type;
+    if(t==='peer-unavailable')retry(4000,'휴대폰을 찾을 수 없습니다','촬영 휴대폰에서 IP캠 화면(캠마스타 앱 또는 jwsft.github.io/IPcam)이 켜져 있는지,\n카메라 ID('+ID+')가 맞는지 확인하세요. 자동으로 다시 시도합니다.');
+    else if(['network','server-error','socket-error','socket-closed'].includes(t))retry(5000,'중계 서버에 연결하지 못했습니다','인터넷 연결을 확인하세요. 자동으로 다시 시도합니다.');
+    else if(t==='browser-incompatible'){giveUp=true;msg('이 브라우저는 실시간 영상을 지원하지 않습니다','Chrome, Edge, Safari 최신 버전으로 열어 주세요.')}
+  });
+  p.on('disconnected',()=>{if(p===peer)setTimeout(()=>{try{!p.destroyed&&p.reconnect()}catch(e){}},2000)});
+}
+// 창이 가려져도 중계 서버에 '살아 있음' 신호
+setInterval(()=>{if(peer&&!peer.destroyed&&!peer.disconnected){try{peer.socket&&peer.socket.send({type:'HEARTBEAT'})}catch(e){}}},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!got)connect()});
+
+$('retry').onclick=()=>{giveUp=false;connect()};
+$('fs').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+$('shot').onclick=()=>{
+  if(!v.videoWidth){msg('아직 영상이 없습니다','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
+  const W=v.videoWidth,H=v.videoHeight,odd=rot%180!==0;   // 보이는 모양대로 저장 (뒤집기·회전 반영)
+  const c=document.createElement('canvas');c.width=odd?H:W;c.height=odd?W:H;
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.scale(fx,fy);x.rotate(rot*Math.PI/180);x.drawImage(v,-W/2,-H/2);
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const nm='ipcam_'+ID+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';
+  jwSaveDataUrl(c.toDataURL('image/jpeg',0.92),nm);   // 앱: 갤러리 Pictures/CamMaster
+};
+// 화면 뒤집기·돌리기 (보는 화면만 바뀜, 모두 화면 기준: 90도 돌린 뒤에도 '좌우'는 화면의 좌우)
+let rot=0,fx=1,fy=1;
+function applyView(){
+  const odd=rot%180!==0;
+  v.style.inset='auto';v.style.left='50%';v.style.top='50%';
+  v.style.width=odd?innerHeight+'px':'100%';v.style.height=odd?innerWidth+'px':'100%';
+  v.style.transform='translate(-50%,-50%) scale('+fx+','+fy+') rotate('+rot+'deg)';
+}
+$('flipV').onclick=()=>{fy=-fy;applyView()};
+$('flipH').onclick=()=>{fx=-fx;applyView()};
+$('rotR').onclick=()=>{rot=(rot+90)%360;applyView()};
+$('rotL').onclick=()=>{rot=(rot+270)%360;applyView()};
+addEventListener('resize',applyView);
+
+// 동영상 저장: 누르면 녹화 시작, 다시 누르면 끝내고 파일로 저장. 화면에 보이는 모양(뒤집기·회전 반영) 그대로, 소리는 없음
+let rec=null,recDraw=null,recTick=null;
+$('rec').onclick=()=>{
+  if(rec){if(rec.state!=='inactive')rec.stop();return}
+  if(!v.videoWidth){msg('아직 영상이 없습니다','',false);setTimeout(()=>{if(got)$('msg').classList.add('hide')},1200);return}
+  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){alert('이 브라우저는 동영상 저장을 지원하지 않습니다.');return}
+  const pad=n=>String(n).padStart(2,'0');
+  const odd=rot%180!==0,cv=document.createElement('canvas');
+  cv.width=(odd?v.videoHeight:v.videoWidth)&~1;cv.height=(odd?v.videoWidth:v.videoHeight)&~1;   // 시작할 때의 방향으로 크기를 정함
+  const x=cv.getContext('2d');
+  const draw=()=>{
+    const W=v.videoWidth,H=v.videoHeight;if(!W)return;
+    const o=rot%180!==0,k=Math.min(cv.width/(o?H:W),cv.height/(o?W:H));
+    x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+    x.save();x.translate(cv.width/2,cv.height/2);x.scale(fx*k,fy*k);x.rotate(rot*Math.PI/180);
+    x.drawImage(v,-W/2,-H/2,W,H);x.restore();
+  };
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let r;
+  try{r=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}
+  catch(e){alert('동영상 저장을 시작하지 못했습니다: '+e.message);return}
+  const chunks=[];
+  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.onstop=()=>{
+    clearInterval(recDraw);clearInterval(recTick);rec=null;
+    $('rec').textContent='동영상 저장';$('rec').classList.remove('on');
+    if(!chunks.length)return;
+    const type=r.mimeType||mime||'video/webm',d=new Date();
+    const nm='ipcam_'+ID+'_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+(/mp4/.test(type)?'.mp4':'.webm');
+    jwSaveBlob(new Blob(chunks,{type}),nm);   // 앱: 갤러리 Movies/CamMaster
+  };
+  rec=r;draw();recDraw=setInterval(draw,1000/30);r.start(1000);
+  const t0=Date.now();
+  const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='■ 녹화 끝·저장 '+pad(Math.floor(s/60))+':'+pad(s%60)};
+  tick();recTick=setInterval(tick,1000);$('rec').classList.add('on');
+};
+startPeer();
+})();
+</script>
+</body>
+</html>
