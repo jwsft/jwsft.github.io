@@ -4,13 +4,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam v11 - 정우소프트웨어</title>
-<meta name="description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
+<title>홈캠 v12 - 정우소프트웨어</title>
+<meta name="description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <link rel="canonical" href="https://jwsft.github.io/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정우소프트웨어">
-<meta property="og:title" content="IP cam v11 - 정우소프트웨어">
-<meta property="og:description" content="IP cam - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
+<meta property="og:title" content="홈캠 v12 - 정우소프트웨어">
+<meta property="og:description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <meta property="og:url" content="https://jwsft.github.io/IPcam/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://jwsft.github.io/og-image.png">
@@ -55,7 +55,6 @@ button{font:inherit;color:var(--ink);flex:1;min-height:44px;background:var(--s2)
 button.pri{background:var(--ink);border-color:var(--ink);color:#0a0b0e}
 button:active{transform:scale(.98)}
 .hint{font-size:12.5px;color:var(--dim)}
-#maxv{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label{font-size:13px;font-weight:600;color:#c9ced8;margin-bottom:-4px}
 #wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
@@ -109,7 +108,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 <div id="jwGuide"><div class="g-in"><div class="g-card">
 <button type="button" onclick="jwGuideClose()">확인 · 돌아가기</button>
 <h2>📱 주의사항 · 꼭 읽어 주세요</h2>
-<p>안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.</p>
+<p>안 쓰는 휴대폰을 CCTV 또는 홈캠 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.</p>
 <ol>
 <li><b>비밀번호</b> — 카메라 ID와 비밀번호를 아는 사람만 이 카메라 영상을 볼 수 있습니다. 남이 짐작하기 어려운 비밀번호를 쓰고, 알려 줄 사람에게만 알려 주세요. 다른 사람의 동의 없이 촬영하지 마세요.</li>
 <li class="warn"><b>배터리 안전</b> — 24시간 충전기에 꽂아 두면 오래된 배터리가 부풀 수 있습니다. 충전 제한(예: 80%) 기능이 있으면 켜 두세요. 배터리가 부풀었거나 뒷면이 들뜬 휴대폰은 쓰지 마세요. 뜨거워지지 않는 곳, 불에 타기 쉬운 물건과 떨어진 곳에 두세요. 만져서 뜨거우면 바로 충전기를 뽑고 사용을 멈추세요.</li>
@@ -230,13 +229,13 @@ function jwDiag(){
 function jwShowDiag(){var d=document.getElementById('diag');if(!d)return;d.textContent=jwDiag();d.style.display='block'}
 function jwCopyDiag(a){var t=document.createElement('textarea'),ok=false;t.value=jwDiag();t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);a.textContent=ok?'복사됨':'복사 실패'}
 /* 진단 정보 메일 보내기: 공유 기능이 되면 파일로 첨부해 메일 앱을 열고, 안 되면 파일 저장 + 메일 본문에 앞부분 넣기 */
-function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='jungwoosw@naver.com',sub='IP cam 진단 정보 ('+(window.jwBuild||'')+')';
+function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='jungwoosw@naver.com',sub='홈캠 진단 정보 ('+(window.jwBuild||'')+')';
   function fallback(){var done=false;
     try{var b=new Blob([t],{type:'text/plain'}),u=(window.URL||window.webkitURL).createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;l.style.display='none';document.body.appendChild(l);l.click();document.body.removeChild(l);done=true}catch(e){}
     a.textContent=done?'파일 저장됨 - 메일에 첨부하세요':'메일 본문에 넣었습니다';
     setTimeout(function(){location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent((done?'(저장된 '+fn+' 파일을 첨부해 주세요)\n\n':'')+t.slice(0,1200))},700)}
   try{if(window.File&&navigator.canShare&&navigator.share){var f=new File([t],fn,{type:'text/plain'});
-      if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:sub,text:'IP cam 진단 정보 ('+to+')'}).then(function(){a.textContent='공유함'},function(e){if(e&&e.name!=='AbortError')fallback()});return}}}catch(e){}
+      if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:sub,text:'홈캠 진단 정보 ('+to+')'}).then(function(){a.textContent='공유함'},function(e){if(e&&e.name!=='AbortError')fallback()});return}}}catch(e){}
   fallback()}
 /* 진단 정보를 PC에서 보기: ntfy.sh(무료 공개 서비스)에 코드별 비밀 주소로 나눠 올리고, PC에서 diag.html 에 코드를 넣어 읽음 */
 function jwPcDiag(a){var code='';try{code=localStorage.getItem('jwDiagCode')||''}catch(e){}
@@ -272,16 +271,16 @@ function jwStart(){
 }
 jwStart();
 </script>
-<p class="top-note"><span>이 페이지는 [IP cam 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
+<p class="top-note"><span>이 페이지는 [홈캠 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
 <header>
-  <h1>📡 IP cam <span id="ver">v11</span></h1>
+  <h1>📡 홈캠 <span id="ver">v12</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
 <div id="pc">
   <div class="card">
     <h2>📱 휴대폰 전용 기능입니다</h2>
-    <p>IP cam은 휴대폰의 카메라를 다른 기기에서 실시간으로 볼 수 있게 해 주는 기능입니다.<br>PC 브라우저에서는 실행되지 않습니다.</p>
+    <p>홈캠은 휴대폰의 카메라를 다른 기기에서 실시간으로 볼 수 있게 해 주는 기능입니다.<br>PC 브라우저에서는 실행되지 않습니다.</p>
     <p>휴대폰 브라우저로 아래 주소를 열거나 QR 코드를 찍으세요.</p>
     <div id="pcQr"></div>
     <div class="lnk" id="pcUrl">https://jwsft.github.io/IPcam/</div>
@@ -299,15 +298,12 @@ jwStart();
   </div>
   <div class="card ic">
     <div id="telBox">
-      <div id="telTitle">카메라 ID(영문)와 비밀번호를 정하세요.</div>
-      <div class="hint">입력한 ID로 접속 주소를 만듭니다. 예: jwsft.github.io/IPcam/abcde<br>영문 ID: 영문 소문자·숫자·하이픈(-) 4~20자, 영문 1자 이상. (전화번호는 캠마스타 앱 전용)</div>
-      <input type="text" id="tel" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="abcde" maxlength="20">
+      <div id="telTitle">카메라 ID와 비밀번호를 정하세요. 이 ID는 촬영이 끝나면 즉시 자동으로 해지됩니다. 촬영 할 때마다 다시 등록하여야 합니다</div>
+      <div class="hint">· 반드시 영어 알파벳과 숫자를 조합<br>· 최소 8자리 이상 (최대 20자)<br>· 특수문자는 '-'만 입력할 수 있고, 실제 ID에서는 빠집니다 (예: my-cam-2024 → mycam2024)</div>
+      <input type="text" id="tel" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="예: mycam2024" maxlength="20">
       <label for="pw">🔒 비밀번호 (꼭 정하세요)</label>
       <div class="row"><input type="password" id="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="6~32자"><button type="button" id="pwShow">보기</button></div>
       <div class="hint">보는 사람은 카메라 ID와 이 비밀번호를 넣어야 볼 수 있습니다. 비밀번호는 어디로도 보내지 않고, 바꾸면 보던 사람은 모두 끊깁니다.</div>
-      <label for="maxv">최대 동시 연결 수 (1~10명)</label>
-      <input type="number" id="maxv" inputmode="numeric" min="1" max="10" step="1" value="1">
-      <div class="hint">한 번에 볼 수 있는 사람 수입니다. 보는 사람마다 영상을 따로 보내므로 많을수록 휴대폰 데이터·배터리를 더 씁니다. (gsHomeDowoomi 도 1명으로 셉니다)</div>
       <label for="wmUser">사용자 워터마크 문구 (비워 두면 없음)</label>
       <input type="text" id="wmUser" autocomplete="off" spellcheck="false" maxlength="30" placeholder="예: 우리집 현관">
       <label>워터마크 위치</label>
@@ -318,12 +314,11 @@ jwStart();
     <div id="onBox">
     <div id="askBox"><div id="askTxt"></div><div class="row"><button class="pri" id="askYes">허용</button><button id="askNo">거절</button></div></div>
     <div id="state">준비 중…</div>
-    <div class="kv"><span id="cidLbl">전화번호</span><b id="cid">-</b></div>
-    <div class="kv"><span>최대 동시 연결</span><b id="cmax">1명</b></div>
+    <div class="kv"><span id="cidLbl">카메라ID</span><b id="cid">-</b></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">카메라 주소 복사</button><button id="shareBtn">카메라 공유 하기</button></div>
-    <div class="hint" id="note">· PC (또는 다른 휴대폰)에서 위 주소를 열어 보세요<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 카메라 ID와 비밀번호를 아는 사람만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
-    <div class="row"><button id="flipBtn">후면 카메라</button><button id="telEdit">주소·인원 변경</button></div>
+    <div class="hint" id="note">· 보는 폰: 캠마스타 [뷰어]에 위 카메라 ID와 비밀번호 입력<br>· PC·브라우저: 위 주소를 열고 비밀번호 입력 (또는 [카메라 공유 하기])<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 카메라 ID와 비밀번호를 아는 사람만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
+    <div class="row"><button id="flipBtn">후면 카메라</button><button id="telEdit">설정 변경</button></div>
     <div class="row"><button id="hiBtn">고해상도: 꺼짐 (720p)</button></div>
     <div class="row"><button id="ctlBtn">시청자가 전면/후면 바꾸기: 꺼짐</button></div>
     <div class="hint" id="ctlHint"></div>
@@ -342,11 +337,10 @@ jwStart();
 <script>
 function ipcamMain(){   // 페이지가 열리면 바로 시작 (PC 브라우저면 안내만)
 const $=id=>document.getElementById(id);
-let MAX_VIEWERS=1;   // 최대 동시 연결 수 (화면에서 입력, 기본 1. 저장값은 store 다음 줄에서 읽음)
+const MAX_VIEWERS=10;   // 최대 인원 설정 없음 (휴대폰 보호용 내부 제한 10명, 앱과 같음)
 let WM_USER='',WM_POS='top';   // 사용자 워터마크 문구와 위치 (top=상, mid=중). 저장하지 않음 → 접속할 때마다 처음부터
 const store={get(k){try{return localStorage.getItem('jwipcam.'+k)}catch(e){return null}},set(k,x){try{localStorage.setItem('jwipcam.'+k,x)}catch(e){}}};
-for(const k of ['tel','pw','maxv','facing']){try{localStorage.removeItem('jwipcam.'+k)}catch(e){}}   // 접속할 때마다 저장된 데이터를 지우고 처음부터 시작
-MAX_VIEWERS=Math.min(10,Math.max(1,parseInt(store.get('maxv'),10)||1));
+for(const k of ['tel','pw','maxv']){try{localStorage.removeItem('jwipcam.'+k)}catch(e){}}   // 접속할 때마다 저장된 데이터를 지우고 처음부터 시작
 function qrImg(box,text,cell){box.textContent='';box.classList.remove('show');if(typeof qrcode==='undefined')return;
   try{const q=qrcode(0,'M');q.addData(text);q.make();const img=document.createElement('img');img.src=q.createDataURL(cell||5,2);img.alt='QR 코드';box.appendChild(img);box.classList.add('show')}catch(e){}}
 
@@ -369,7 +363,7 @@ const SL={pwShort:'비밀번호는 6자 이상으로 정하세요.',pwLong:'비�
   askTxt:'👤 누군가 이 카메라를 보려고 합니다. 이 휴대폰은 비밀번호를 확인할 수 없어 직접 허용해야 합니다. 허용할까요?',
   manualNote:' · ⚠️ 이 휴대폰은 비밀번호를 확인할 수 없어, 보는 사람마다 [허용]을 눌러야 합니다',
   badge:'촬영 중',shareNote:'🔒 비밀번호는 카메라 주인에게 물어보세요'};
-// ---- 비밀번호 (IP cam v11) ------------------------------------------------------------------
+// ---- 비밀번호 (홈캠 v12) ------------------------------------------------------------------
 //  카메라 주소(중계 서버 ID) = 카메라 ID + 비밀번호로 만든 값 → ID 가 같아도 비밀번호가 다르면 서로 다른 카메라 (겹침·가로채기 없음)
 //  비밀번호 자체는 어디로도 보내지 않음: 카메라가 접속마다 새 난수를 보내면, 보는 쪽은 그 난수에 대한 증명값(HMAC)만 돌려줌
 //  계산은 순수 자바스크립트 (브라우저 암호 기능이 없는 구형 휴대폰도 같은 결과)
@@ -491,29 +485,20 @@ const link=()=>PAGE_URL+TEL;
 const telFmt=t=>t.length===11?t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7):t.length===10?t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6):t;
 function telAsk(edit){
   $('telBox').classList.add('show');$('onBox').classList.add('hide');
-  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('maxv').value=MAX_VIEWERS;$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;$('res').textContent='';
+  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;$('res').textContent='';
   setTimeout(()=>$('tel').focus(),100);
 }
 function telDone(){$('telBox').classList.remove('show');$('onBox').classList.remove('hide')}
 $('telSave').onclick=()=>{
-  const raw=$('tel').value.trim().toLowerCase();let t;
-  if(/^[\d\s-]+$/.test(raw)){   // 숫자만 → 전화번호 (캠마스타 앱 전용)
-    if(ID_KIND!=='phone'){$('res').textContent=SL.noPhone;return}
-    t=raw.replace(/\D/g,'');
-    if(!/^01[016789]\d{7,8}$/.test(t)){$('res').textContent='휴대폰 번호를 정확히 입력하세요. 예: 01012345678';return}
-    const cn=$('camNo')?(+$('camNo').value||1):1;if(cn>1)t+='-'+cn;   // 앱: 카메라 번호 (같은 전화번호로 여러 대)
-  }else{   // 영문 ID
-    if(ID_KIND==='phone'){$('res').textContent=SL.needPhone;return}
-    t=raw;
-    if(!/^[a-z0-9-]{4,20}$/.test(t)){$('res').textContent='영문 ID는 영문 소문자·숫자·하이픈(-)으로 4~20자로 입력하세요.';return}
-    if(!/[a-z]/.test(t)||/^-|-$|--/.test(t)){$('res').textContent='영문 ID는 영문을 1자 이상 넣고, 하이픈(-)으로 시작·끝나거나 연달아 쓸 수 없습니다.';return}
-  }
+  const raw=$('tel').value.trim().toLowerCase(),t=raw.replace(/-/g,'');   // '-' 는 입력만 허용하고 실제 ID 에서는 뺌 (앱과 같음)
+  if(!/^[a-z0-9-]+$/.test(raw)){$('res').textContent='카메라 ID는 영어 알파벳과 숫자로 입력하세요. (특수문자는 - 만 쓸 수 있고, 실제 ID에서는 빠집니다)';return}
+  if(t.length<8||t.length>20){$('res').textContent='카메라 ID는 8~20자로 입력하세요. (- 는 세지 않습니다)';return}
+  if(!/[a-z]/.test(t)||!/\d/.test(t)){$('res').textContent='카메라 ID는 영어 알파벳과 숫자를 반드시 함께 넣으세요. 예: mycam2024';return}
   const pw=$('pw').value,pwe=jwSec.weak(pw,t);if(pwe){$('res').textContent=pwe;$('pw').focus();return}
-  const mv=Number($('maxv').value);
-  if(!Number.isInteger(mv)||mv<1||mv>10){$('res').textContent='최대 동시 연결 수는 1~10 사이의 숫자로 입력하세요.';return}
+  const mv=MAX_VIEWERS;
   const wu=$('wmUser').value.trim().slice(0,30),wp=document.querySelector('input[name=wmPos]:checked').value;
   const changed=t!==TEL||pw!==PW,mvChanged=mv!==MAX_VIEWERS,wmChanged=wu!==WM_USER||wp!==WM_POS;
-  TEL=t;PW=pw;store.set('tel',t);store.set('pw',pw);MAX_VIEWERS=mv;store.set('maxv',String(mv));WM_USER=wu;WM_POS=wp;telDone();
+  TEL=t;PW=pw;   /* ID·비밀번호는 저장하지 않음 (앱과 같음) */ WM_USER=wu;WM_POS=wp;telDone();
   if(changed){kickAll();ID='';ui(SL.checking);setTimeout(()=>{camKeys();startPeer();ui()},60)}   // 계산이 끝나면 새 주소로 다시 등록 (보던 사람은 끊김)
   else if(!ID||!peer||peer.destroyed){camKeys();startPeer()}
   ui();
@@ -523,7 +508,6 @@ $('tel').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()}
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
 $('pwShow').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password'};
 $('askYes').onclick=()=>askEnd(true);$('askNo').onclick=()=>askEnd(false);
-$('maxv').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
 $('wmUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('telSave').click()});
 $('telCancel').onclick=()=>{telDone();$('res').textContent=''};
 $('telEdit').onclick=()=>telAsk(true);
@@ -618,25 +602,31 @@ function wmDraw(){
   wx.strokeText(WM_TXT,m,y1);wx.fillText(WM_TXT,m,y1);
   wx.strokeText(t2,m,y2);wx.fillText(t2,m,y2);
   if(TEL){const t3='ID:'+TEL;wx.strokeText(t3,m,y3);wx.fillText(t3,m,y3)}
+  let cy=-1;   // 접속자 수 줄의 위치 (사용자 워터마크 밑, 없으면 그 자리)
   if(WM_USER){   // 사용자 워터마크: 위쪽(상) 또는 가운데(중), 가로 가운데. 길면 글자를 줄여 화면 안에 맞춤
     let ufs=Math.round(wmFs*1.5/WM_SCALE);wx.font='700 '+ufs+'px '+WM_FONT;
     const uw=wx.measureText(WM_USER).width;if(uw>w*0.94){ufs=Math.max(8,Math.floor(ufs*w*0.94/uw));wx.font='700 '+ufs+'px '+WM_FONT}
     wx.textAlign='center';wx.textBaseline=WM_POS==='mid'?'middle':'top';wx.lineWidth=Math.max(2,ufs/5);
     const uy=WM_POS==='mid'?h/2:m;
     wx.strokeText(WM_USER,w/2,uy);wx.fillText(WM_USER,w/2,uy);
+    cy=WM_POS==='mid'?uy+ufs*0.5+Math.round(ufs*0.3):uy+Math.round(ufs*1.3);
   }
+  {const cfs=Math.max(9,Math.round(wmFs*1.3)),ct='현재 접속자 수 : '+viewers.size;
+   wx.font='700 '+cfs+'px '+WM_FONT;wx.textAlign='center';wx.textBaseline='top';wx.lineWidth=Math.max(2,cfs/5);
+   if(cy<0)cy=WM_POS==='mid'?Math.round(h/2-cfs/2):m;
+   wx.strokeText(ct,w/2,cy);wx.fillText(ct,w/2,cy)}
 }
 every(wmDraw,42);   // 약 24fps (720p 기본 화질에 맞춤)
 
 function ui(t){
   if(t)last=t;
   if(!TEL)return;
-  const isTel=/^\d+$/.test(TEL);$('cidLbl').textContent=isTel?'전화번호':'카메라ID';$('flipBtn').textContent=facing==='environment'?'전면 카메라':'후면 카메라';$('cid').textContent=isTel?telFmt(TEL):TEL;$('cmax').textContent=MAX_VIEWERS+'명';
+  const isTel=/^\d+$/.test(TEL);$('cidLbl').textContent=isTel?'전화번호':'카메라ID';$('flipBtn').textContent=facing==='environment'?'전면 카메라':'후면 카메라';$('cid').textContent=isTel?telFmt(TEL):TEL;
   if($('link').textContent!==link()){$('link').textContent=link()}
   let st;
   if(!ready)st='⏳ '+(last||'중계 서버 연결 중…');
   else if(!stream)st='⚠️ 카메라가 꺼져 있습니다 · 카메라를 켜야 송출됩니다';
-  else st='🟢 송출 중 · '+(viewers.size?'👁 '+viewers.size+'/'+MAX_VIEWERS+'명 시청 중'+(viewers.size>=MAX_VIEWERS?' (가득 참)':''):'접속 기다리는 중 (최대 '+MAX_VIEWERS+'명)');
+  else st='🟢 송출 중 · '+(viewers.size?'👁 '+viewers.size+'명 시청 중'+(viewers.size>=MAX_VIEWERS?' (가득 참)':''):'접속 기다리는 중');
   $('state').textContent=st;
   const on=ready&&!!stream;$('badge').classList.toggle('on',on);
   $('recBar').classList.toggle('on',!!stream&&!!ID);   // 촬영 중 표시 (카메라가 켜져 있고 송출 주소가 있으면)
@@ -730,7 +720,7 @@ function startPeer(){
     if(p!==peer)return;
     dbg('peer 오류: '+(e&&(e.type||e.message)));
     const t=e&&e.type;
-    if(t==='unavailable-id'){p._taken=true;ready=false;ui('같은 카메라 ID와 비밀번호를 쓰는 다른 카메라가 지금 켜져 있습니다 (방금 닫은 창일 수도 있음) · 5초 뒤 다시 시도 · 계속되면 [주소·인원 변경]에서 비밀번호를 바꾸세요');retryT=setTimeout(startPeer,5000)}
+    if(t==='unavailable-id'){p._taken=true;ready=false;ui('같은 카메라 ID와 비밀번호를 쓰는 다른 카메라가 지금 켜져 있습니다 (방금 닫은 창일 수도 있음) · 5초 뒤 다시 시도 · 계속되면 [설정 변경]에서 비밀번호를 바꾸세요');retryT=setTimeout(startPeer,5000)}
     else if(['network','server-error','socket-error','socket-closed'].includes(t)){ready=false;ui('중계 서버 연결 오류 · 다시 시도 중… (인터넷 확인)');retryT=setTimeout(startPeer,5000)}
     else if(t==='browser-incompatible'){ui('이 브라우저는 실시간 영상 연결(WebRTC)을 지원하지 않습니다')}
   });
@@ -825,8 +815,8 @@ const copyTxt=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){cons
 $('startBtn').onclick=()=>{startCam();keepAwake()};
 $('copyBtn').onclick=async()=>{await copyTxt(link());$('res').textContent='링크를 복사했습니다.'};
 $('shareBtn').onclick=async()=>{
-  const text='📡 IP cam 실시간 보기\n'+link()+'\n'+SL.shareNote;
-  if(navigator.share){try{await navigator.share({title:'IP cam',text,url:link()});return}catch(e){if(e.name==='AbortError')return}}
+  const text='📡 홈캠 실시간 보기\n'+link()+'\n'+SL.shareNote;
+  if(navigator.share){try{await navigator.share({title:'홈캠',text,url:link()});return}catch(e){if(e.name==='AbortError')return}}
   await copyTxt(text);$('res').textContent='링크를 복사했습니다.';
 };
 $('flipBtn').onclick=()=>{facing=facing==='environment'?'user':'environment';store.set('facing',facing);$('res').textContent=facing==='environment'?'후면 카메라':'전면 카메라';ctlGo();startCam().then(ctlAll)};

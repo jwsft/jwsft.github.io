@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. */
-// guide.js - 휴대폰 CCTV / IP cam 페이지 공통 '시작하기 전에 꼭 읽어 주세요' 안내 (정우소프트웨어)
-// 쓰는 곳: IPcam/ (IP cam 원격CCTV), camera/ (공유 카메라), cctv/ (단독 CCTV)
+// guide.js - 휴대폰 CCTV / 홈캠 페이지 공통 '시작하기 전에 꼭 읽어 주세요' 안내 (정우소프트웨어)
+// 쓰는 곳: IPcam/ (홈캠 원격CCTV), camera/ (공유 카메라), cctv/ (단독 CCTV)
 // 페이지를 열 때마다 맨 처음에 화면 전체를 덮고 보이며, [확인했습니다 · 시작하기]를 눌러야 닫힌다.
 // 페이지는 window.jwGuide.ready (Promise) 가 끝난 뒤에 카메라를 켜는 등 다음 일을 시작한다.
 //   <script src="../guide.js" data-sleep="1"></script>   data-sleep="1": [🌙 절전 화면] 버튼이 있는 페이지, data-pip="1": 송출 영상을 작은 창(PIP)으로 띄우는 페이지
@@ -10,7 +10,7 @@
   var hasSleep = !!(me && me.getAttribute('data-sleep') === '1');
   var hasPip = !!(me && me.getAttribute('data-pip') === '1');
   var en = document.documentElement.lang === 'en';
-  var pwPage = !!(me && me.getAttribute('data-pw') === '1');   // 비밀번호가 있는 페이지 (IP cam v10~)   // 영어 페이지(/en/)면 영어 안내
+  var pwPage = !!(me && me.getAttribute('data-pw') === '1');   // 비밀번호가 있는 페이지 (홈캠 v10~)   // 영어 페이지(/en/)면 영어 안내
 
   var items = en ? [
     ['No security key', 'Anyone who knows the access address can watch this camera. Use an ID that others cannot easily guess, and do not film anyone without their consent.'],
@@ -70,7 +70,7 @@
     box.innerHTML =
       '<div class="g-in"><div class="g-card">' +
       '<h2>' + (en ? '📱 Please read before you start' : '📱 시작하기 전에 꼭 읽어 주세요') + '</h2>' +
-      '<p class="g-lead">' + (en ? 'To use a spare phone as a CCTV or IP cam for a long time, please check the items below first.' : '안 쓰는 휴대폰을 CCTV 또는 IP cam 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.') + '</p>' +
+      '<p class="g-lead">' + (en ? 'To use a spare phone as a CCTV or Home Cam for a long time, please check the items below first.' : '안 쓰는 휴대폰을 CCTV 또는 홈캠 으로 오래 쓰려면 아래 내용을 먼저 확인해 주세요.') + '</p>' +
       '<ol>' + items.map(function (it) {
         return '<li' + (it[2] ? ' class="' + it[2] + '"' : '') + '><b>' + esc(it[0]) + '</b> — ' + esc(it[1]) + '</li>';
       }).join('') + '</ol>' +

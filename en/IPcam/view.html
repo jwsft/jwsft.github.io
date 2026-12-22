@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IP cam Viewer v7 - JungWoo Software</title>
+<title>Home Cam Viewer v7 - JungWoo Software</title>
 <style>
 :root{--bg:#000;--ink:#eef0f4;--dim:#8d94a1;--line2:rgba(255,255,255,.14);--ok:#3ddc97}
 *{box-sizing:border-box}
@@ -25,7 +25,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #rec.on{background:#d32f2f;border-color:#d32f2f;color:#fff}
 button{font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:rgba(20,20,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer}
 button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
-#retry{display:none}
+#retry,#camFlip{display:none}
+#camFlip{background:#00707a;border-color:#4fb3bd;color:#fff}
+#camFlip:disabled{opacity:.6}
+#tip{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 48px);z-index:3;padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.8);font-size:15px;font-weight:600;text-align:center;display:none}
 #wm{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 38px);z-index:2;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);text-decoration:none;text-shadow:0 1px 3px #000,0 0 2px #000}
 #pwBox{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%)}#pwBox.show{display:flex}
 #pwForm{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;background:#15181d;border:1px solid var(--line2);border-radius:16px;padding:20px}
@@ -39,14 +42,15 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 <video id="v" autoplay playsinline muted></video>
 <div id="bar"><span id="live">Connecting</span><span id="name"></span><a href="https://jwsft.github.io/en/">JungWoo Software</a></div>
 <a id="wm" href="https://jwsft.github.io/en/">JungWoo Software , https://jwsft.github.io</a>
-<div id="pwBox"><form id="pwForm" autocomplete="off"><div class="pwT">🔒 Password</div><div class="pwH">Enter the password of IP cam <b id="pwId"></b>.</div><input type="password" id="pwIn" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Password"><label class="pwR"><input type="checkbox" id="pwRem"> Remember on this device (only if it is yours)</label><div id="pwE"></div><button class="pri" id="pwGo">Watch</button></form></div>
+<div id="pwBox"><form id="pwForm" autocomplete="off"><div class="pwT">🔒 Password</div><div class="pwH">Enter the password of Home Cam <b id="pwId"></b>.</div><input type="password" id="pwIn" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="Password"><label class="pwR"><input type="checkbox" id="pwRem" checked> Remember on this device (only if it is yours)</label><div id="pwE"></div><button class="pri" id="pwGo">Watch</button></form></div>
 <div id="zoomTip"></div>
+<div id="tip"></div>
 <div id="msg"><div id="msgT">Connecting to the phone…</div><div id="msgW"></div><button class="pri" id="retry">Reconnect</button><button id="pwAgain">Enter password again</button></div>
-<div id="tools"><button id="flipV">Flip vertical</button><button id="flipH">Flip horizontal</button><button id="rotR">Rotate right 90°</button><button id="rotL">Rotate left 90°</button><button id="shot">Save photo</button><button id="rec">Save video</button><button id="fs">Fullscreen</button></div>
+<div id="tools"><button id="camFlip">🔄 Front/Rear</button><button id="flipV">Flip vertical</button><button id="flipH">Flip horizontal</button><button id="rotR">Rotate right 90°</button><button id="rotL">Rotate left 90°</button><button id="shot">Save photo</button><button id="rec">Save video</button><button id="fs">Fullscreen</button></div>
 
 <script src="../../IPcam/peerjs.min.js"></script>
 <script>
-// IP cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
+// Home Cam 보기: jwsft.github.io/IPcam/아이디 → (404.html) → IPcam/view.html?id=아이디
 // 휴대폰(IPcam/index.html)은 중계 서버에 "jwcam-아이디" 로 등록되어 있음.
 // 규약: 데이터 연결을 열고 아무 메시지나 보내면 휴대폰이 영상 통화(call)를 걸어 옴 → answer()로 받기만 함.
 //       휴대폰이 보내는 글: busy (최대 동시 연결 수만큼 보는 중) / nocam (카메라 꺼짐)
@@ -54,9 +58,9 @@ button.pri{background:var(--ink);color:#000;border-color:var(--ink)}
 const $=id=>document.getElementById(id);
 const v=$('v');
 const q=new URLSearchParams(location.search);
-const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'');
-$('name').textContent=ID?('IP cam · '+ID):'IP cam';
-if(ID)document.title='IP cam '+ID+' - JungWoo Software';
+const ID=(q.get('id')||'').trim().toLowerCase().replace(/^jwcam-/,'').replace(/-/g,'');
+$('name').textContent=ID?('Home Cam · '+ID):'Home Cam';
+if(ID)document.title='Home Cam '+ID+' - JungWoo Software';
 
 // 녹화 파일 길이 바로잡기: 브라우저 녹화(MediaRecorder) MP4 는 '조각 MP4' 라 머리에 전체 길이가 0 으로 적힘
 //  → 갤러리·동영상 앱에서 0:00, 앞뒤로 넘기기 안 됨. 머리(moov)의 길이 칸(mvhd·tkhd·mdhd)에 실제 녹화 길이를 적고,
@@ -106,7 +110,7 @@ function msg(t,w,showRetry){$('msg').classList.remove('hide');$('msgT').textCont
 function live(on){$('live').classList.toggle('on',on);$('live').textContent=on?'● LIVE':'Connecting'}
 function retry(ms,t,w){clearTimeout(retryT);live(false);if(t)msg(t,w,true);retryT=setTimeout(connect,ms||4000)}
 
-if(!/^[a-z0-9-]{4,20}$/.test(ID)){msg('The address is not valid','e.g. jwsft.github.io/en/IPcam/abcde\nOpen the address exactly as shown on the IP cam screen of the phone.');return}
+if(!/^[a-z0-9]{8,20}$/.test(ID)){msg('The address is not valid','e.g. jwsft.github.io/en/IPcam/mycam2024\nOpen the address exactly as shown on the Home Cam screen of the phone.');return}
 if(typeof Peer==='undefined'){msg('Could not load the page','Check your internet connection and refresh.',true);$('retry').onclick=()=>location.reload();return}
 if(typeof RTCPeerConnection==='undefined'){msg('This browser does not support live video','Please open this page in the latest version of Chrome, Edge or Safari.');return}
 const SL={connecting:'Connecting to the camera…',checking:'Checking the password…',pwEmpty:'Enter the password',
@@ -114,9 +118,9 @@ const SL={connecting:'Connecting to the camera…',checking:'Checking the passwo
   lockedT:'Access is blocked for a while',lockedW:m=>'The password was wrong too many times, so the phone blocked access for about '+m+' min.\nIt will retry automatically after that.',
   manualT:'Waiting for the filming phone to allow…',manualW:'⚠️ This is a very old phone that cannot check passwords.\nThe video appears when [Allow] is tapped on the filming phone.',
   denyT:'The filming phone denied access',
-  nfT:'Cannot find the camera',nfW:'Check that the IP cam screen is on in the filming phone,\nand that the camera ID ('+ID+') and password are correct. (The password may have changed)\nRetrying automatically.',
+  nfT:'Cannot find the camera',nfW:'Check that the Home Cam screen is on in the filming phone,\nand that the camera ID ('+ID+') and password are correct. (The password may have changed)\nRetrying automatically.',
   pwShort:'',pwLong:'',pwEasy:'',pwId:''};
-// ---- 비밀번호 (IP cam v11) ------------------------------------------------------------------
+// ---- 비밀번호 (Home Cam v11) ------------------------------------------------------------------
 //  카메라 주소(중계 서버 ID) = 카메라 ID + 비밀번호로 만든 값 → ID 가 같아도 비밀번호가 다르면 서로 다른 카메라 (겹침·가로채기 없음)
 //  비밀번호 자체는 어디로도 보내지 않음: 카메라가 접속마다 새 난수를 보내면, 보는 쪽은 그 난수에 대한 증명값(HMAC)만 돌려줌
 //  계산은 순수 자바스크립트 (브라우저 암호 기능이 없는 구형 휴대폰도 같은 결과)
@@ -208,6 +212,24 @@ $('pwForm').onsubmit=e=>{e.preventDefault();const pw=$('pwIn').value;if(!pw){$('
 $('pwAgain').onclick=()=>{keyDrop();pwAsk('')};
 
 
+// 시청자가 전면/후면 바꾸기: 휴대폰에서 허용했을 때만 버튼이 보임
+let ctlT=null,tipT=null;
+function tip(t,ms){clearTimeout(tipT);$('tip').textContent=t;$('tip').style.display=t?'block':'none';if(ms)tipT=setTimeout(()=>tip(''),ms)}
+function ctl(s){
+  const b=$('camFlip'),p=s.split(':');
+  if(p[0]==='fail'){clearTimeout(ctlT);b.disabled=false;
+    tip({wait:'Just switched. Try again in 3 seconds',one:'This phone has only one camera',hidden:'Cannot switch while another app is open on the phone'}[p[1]]||'Could not switch the camera',3000);return}
+  if(b.disabled){clearTimeout(ctlT);b.disabled=false;if($('tip').textContent==='Switching the camera…')tip('')}
+  b.style.display=p[0]==='1'?'inline-block':'none';
+  if(p[0]==='1')b.textContent=p[1]==='environment'?'🔄 To front camera':'🔄 To rear camera';
+}
+$('camFlip').onclick=()=>{
+  if(!conn||!conn.open)return;
+  $('camFlip').disabled=true;tip('Switching the camera…');
+  clearTimeout(ctlT);ctlT=setTimeout(()=>{$('camFlip').disabled=false;tip('The phone is not responding',3000)},15000);
+  try{conn.send('flip')}catch(e){ctl('fail:cam')}
+};
+
 // ---- 두 손가락 확대·축소 → 촬영 휴대폰의 카메라를 확대 (휴대폰이 알려 준 최대 배율까지). PC 는 마우스 휠, 두 번 누르면 원래 크기
 let zCam=1,zMax=1,zPinch=null,zSent=0,zLast=0,zShowT=null,zTold=false,zWait=null;
 function zShow(t){const e=$('zoomTip');e.textContent=t||('🔍 '+zCam.toFixed(1)+'×');e.style.display='block';clearTimeout(zShowT);zShowT=setTimeout(()=>{e.style.display='none'},t?3000:1200)}
@@ -228,13 +250,13 @@ function connect(){
   clearTimeout(retryT);clearTimeout(openT);
   if(giveUp||!ADDR)return;
   if(!peer||peer.destroyed){startPeer();return}
-  if(peer.disconnected){try{peer.reconnect()}catch(e){}retryT=setTimeout(connect,2000);return}
-  if(!peer.open){retryT=setTimeout(connect,1000);return}
+  if(peer.disconnected||!peer.open){if(!peer._w)peer._w=Date.now();if(Date.now()-peer._w>10000){startPeer();return}if(peer.disconnected){try{peer.reconnect()}catch(e){}}retryT=setTimeout(connect,1000);return}
+  peer._w=0;
   try{conn&&conn.close()}catch(e){}
   if(call){const o=call;call=null;got=false;try{o.close()}catch(e){}}   // 다시 연결할 때 옛 영상 연결은 먼저 버림: 카메라가 옛 연결을 닫았다는 소식이 늦게 와도 '끊김'으로 보지 않게 (카메라 전환 뒤 끊김·재연결이 계속 반복되던 문제)
   if(!got)msg('Connecting to the phone…','');
   const c=conn=peer.connect(MTRY?'jwcaml-'+ID:ADDR,{reliable:true});   // MTRY: 비밀번호를 확인 못 하는 구형 휴대폰 주소
-  openT=setTimeout(()=>{if(c===conn&&!got)retry(3000,'The phone is not responding','Check that the IP cam screen is on in the phone.\nRetrying automatically.')},15000);
+  openT=setTimeout(()=>{if(c===conn&&!got)retry(3000,'The phone is not responding','Check that the Home Cam screen is on in the phone.\nRetrying automatically.')},15000);
   c.on('open',()=>{c.send({hello:1})});
   c.on('data',d=>{
     if(c!==conn)return;
@@ -247,9 +269,11 @@ function connect(){
       return}
     if(typeof d==='string'&&d.indexOf('zoom:')===0){zRecv(d.slice(5));return}   // 휴대폰이 알려 준 지금·최대 배율
     if(d==='deny'){giveUp=true;clearTimeout(openT);msg(SL.denyT,'',true);return}
-    if(d==='busy'){clearTimeout(openT);retry(10000,'The viewer limit has been reached','As many people as this IP cam allows are already watching.\nIt will connect automatically when a spot opens.')}
+    if(d==='busy'){clearTimeout(openT);retry(10000,'The viewer limit has been reached','The maximum number of viewers are already watching.\nIt will connect automatically when a spot opens.')}
     else if(d==='nocam'){clearTimeout(openT);retry(4000,'The phone camera is off','It will connect automatically when the camera is turned on.')}
+    else if(typeof d==='string'&&d.indexOf('ctl:')===0)ctl(d.slice(4));
   });
+  c.on('close',()=>{if(c===conn)ctl('0')});
   c.on('close',()=>{if(c===conn&&!got)retry(3000)});
 }
 function startPeer(){
