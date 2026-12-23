@@ -75,14 +75,14 @@ const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
 const apply = (m, v) => { const p = m.transformPoint(new DOMPoint(...v, 0)); return [p.x, p.y, p.z]; };
 
-let cubies, queue, history, busy, count, start, elapsed, armed, gen = 0;
+let cubies, queue, history, busy, count, gen = 0;
 let rx = -8, ry = -35;
 
 function build() {
   gen++;
   $('cube').textContent = '';
   cubies = []; queue = []; history = []; busy = false;
-  count = 0; start = 0; elapsed = 0; armed = false;
+  count = 0;
   for (const x of [-1,0,1]) for (const y of [-1,0,1]) for (const z of [-1,0,1]) {
     if (!x && !y && !z) continue;
     const el = document.createElement('div');
@@ -153,12 +153,8 @@ function next() {
 
 function done(k, d, type) {
   if (type === 'user' || type === 'scramble') history.push({ k, d });
-  if (type === 'user') {
-    count++;
-    if (armed) { armed = false; start = Date.now(); }
-  }
+  if (type === 'user') count++;
   if (type === 'undo') count = Math.max(0, count - 1);
-  if (start && solved()) { elapsed = Date.now() - start; start = 0; }
   show();
 }
 
@@ -171,17 +167,15 @@ function solved() {
 }
 
 function show() {
-  const t = start ? Date.now() - start : elapsed;
-  $('info').textContent = `Moves ${count}` + (t ? ` · ${(t/1000).toFixed(1)}s` : '')
+  $('info').textContent = `Moves ${count}`
     + (solved() && history.length ? ' · Solved! 🎉' : '');
 }
-setInterval(() => start && show(), 100);
 
 const idle = () => !busy && !queue.length;
 
 $('scramble').onclick = () => {
   if (!idle()) return;
-  count = 0; start = 0; elapsed = 0; armed = true;
+  count = 0;
   total = 0; started = false; tick();
   let last = '';
   for (let i = 0; i < 20; i++) {
@@ -198,7 +192,7 @@ $('undo').onclick = () => {
 };
 $('rewind').onclick = () => {
   if (!idle()) return;
-  start = 0; elapsed = 0; armed = false; count = 0;
+  count = 0;
   while (history.length) {
     const { k, d } = history.pop();
     push(k, -d, 'rewind');
