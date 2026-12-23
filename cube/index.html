@@ -214,13 +214,27 @@ addEventListener('keydown', e => {
 
 // 드래그: 스티커 = 층 회전, 배경 = 시점
 let drag = null;
+// 좌우 버튼 동시 = 두 손가락 = 큐브 위에서도 시점 변경
+function orbit(e) {
+  if (!drag.f) return;
+  drag.f = null; drag.x = e.clientX; drag.y = e.clientY;
+}
+$('stage').oncontextmenu = e => e.preventDefault();
 $('stage').onpointerdown = e => {
+  if (drag && e.pointerId !== drag.id) {          // 두 번째 손가락
+    if (drag.f) drag.f = null, drag.x = drag.cx, drag.y = drag.cy;
+    return;
+  }
+  if (!e.isPrimary) return;
   const f = e.target.closest('.f');
-  drag = { x: e.clientX, y: e.clientY, f: f && f.firstChild ? f : null };
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY,
+           f: f && f.firstChild && (e.buttons & 3) !== 3 ? f : null };
   $('stage').setPointerCapture(e.pointerId);
 };
 $('stage').onpointermove = e => {
-  if (!drag) return;
+  if (!drag || e.pointerId !== drag.id) return;
+  if ((e.buttons & 3) === 3) orbit(e);
+  drag.cx = e.clientX; drag.cy = e.clientY;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.f) {
     ry += dx * .5;
@@ -257,7 +271,7 @@ $('stage').onpointermove = e => {
     }
   }
 };
-$('stage').onpointerup = $('stage').onpointercancel = () => drag = null;
+$('stage').onpointerup = $('stage').onpointercancel = e => { if (drag && e.pointerId === drag.id) drag = null; };
 
 // 누적 타이머: 화면이 보이는 동안만 더하고 저장 (초기화 버튼으로 0)
 const KEY = 'cubeTotalMs';
