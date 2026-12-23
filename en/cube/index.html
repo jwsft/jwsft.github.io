@@ -23,7 +23,8 @@ button{cursor:pointer}
 #mirror,#mirror::after{position:absolute;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
 #mirror{left:4px;right:4px;top:40px;bottom:126px;background:#9a7b4f}
 #mirror::after{content:'';inset:6px 7px;background:linear-gradient(135deg,#56616e,#2c333c 45%,#48525e)}
-#back{transform:translateY(120px);pointer-events:none;filter:brightness(.85)}
+#back{transform:translateY(120px);pointer-events:none;filter:brightness(1.05) saturate(1.15) drop-shadow(0 0 7px rgba(255,255,255,.3))}
+#image .f i::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(255,255,255,0) 70%,rgba(255,255,255,.22))}
 #total{position:absolute;top:54px;left:calc(5% + 18px);font:600 40px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none}
 #hint{position:absolute;top:108px;left:0;right:0;font-weight:700;font-size:20px;color:#ffd500;pointer-events:none;animation:blink 1s step-end infinite}
 #hint[hidden]{display:none}
