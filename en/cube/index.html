@@ -29,7 +29,6 @@ button{cursor:pointer}
 #hint{position:absolute;top:108px;left:0;right:0;font-weight:700;font-size:20px;color:#ffd500;pointer-events:none;animation:blink 1s step-end infinite}
 #hint[hidden]{display:none}
 @keyframes blink{50%{opacity:0}}
-@media (max-height:820px){#stage{zoom:.8}}
 .c,.f{position:absolute;width:60px;height:60px;left:-30px;top:-30px;transform-style:preserve-3d}
 .f{left:0;top:0;background:#111;backface-visibility:hidden}
 .f i{position:absolute;inset:3px;border-radius:8px}
@@ -281,6 +280,17 @@ tick();
 
 view();
 build();
+
+// 화면 높이에 맞춰 게임판 축소 (스크롤 없이 한 화면)
+function fit() {
+  const st = $('stage');
+  st.style.zoom = 1;
+  const last = document.querySelector('body > p:last-of-type');
+  const rest = last.getBoundingClientRect().bottom + scrollY + 8 - st.offsetHeight;
+  st.style.zoom = Math.max(.4, Math.min(1, (innerHeight - rest) / st.offsetHeight));
+}
+addEventListener('resize', fit);
+fit();
 </script>
 </body>
 </html>
