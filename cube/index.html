@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루빅스 큐브 시뮬레이터</title>
+<link rel="canonical" href="https://jwsft.github.io/cube/">
+<link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cube/">
+<link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cube/">
+<meta name="claude:search" content="3x3 루빅스 큐브를 브라우저에서 돌려 보는 시뮬레이터입니다. 스티커를 끌어 층을 돌리고, 배경을 끌어 시점을 바꾸며, 섞기, 되돌리기를 할 수 있습니다.">
+<style>
+body{margin:0;background:#1d1f24;color:#eee;font:15px system-ui,"Malgun Gothic",sans-serif;text-align:center}
+button{font:inherit;color:#eee;background:#33363e;border:1px solid #555;border-radius:6px;padding:8px 10px}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<style>
+#stage{height:740px;max-width:640px;margin:auto;position:relative;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+/* 카메라는 큐브보다 520px 위: 거울 속 큐브가 위로 비켜 보인다 */
+.layer{position:absolute;inset:0;perspective:900px;perspective-origin:50% 15px}
+#cube,#image{position:absolute;left:50%;top:535px;transform-style:preserve-3d}
+#mirror,#mirror::after{position:absolute;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
+#mirror{left:4px;right:4px;top:40px;bottom:126px;background:#9a7b4f}
+#mirror::after{content:'';inset:6px 7px;background:linear-gradient(135deg,#56616e,#2c333c 45%,#48525e)}
+#back{transform:translateY(120px);pointer-events:none;filter:brightness(.85)}
+#total{position:absolute;top:54px;left:calc(5% + 18px);font:600 40px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:#fff;pointer-events:none}
+#hint{position:absolute;top:108px;left:0;right:0;font-weight:700;font-size:20px;color:#ffd500;pointer-events:none;animation:blink 1s step-end infinite}
+#hint[hidden]{display:none}
+@keyframes blink{50%{opacity:0}}
+@media (max-height:820px){#stage{zoom:.8}}
+.c,.f{position:absolute;width:60px;height:60px;left:-30px;top:-30px;transform-style:preserve-3d}
+.f{left:0;top:0;background:#111;backface-visibility:hidden}
+.f i{position:absolute;inset:3px;border-radius:8px}
+#info{margin:4px;font-variant-numeric:tabular-nums;min-height:1.4em}
+</style>
+<div id="stage">
+  <div id="mirror"></div>
+  <div id="total">00:00:00</div>
+  <div id="hint">마우스 : 좌버튼 , 우버튼 , 좌우동시</div>
+  <div class="layer" id="back"><div id="image"></div></div>
+  <div class="layer"><div id="cube"></div></div>
+</div>
+<div id="info"></div>
+<style>
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px}
+p{color:#999;font-size:13px;margin:8px}
+</style>
+<div id="keys"></div>
+<div class="row">
+  <button id="scramble">섞기</button>
+  <button id="undo">되돌리기</button>
+  <button id="rewind">역순으로 풀기</button>
+  <button id="reset">초기화</button>
+</div>
+<p>스티커 끌기: 층 회전 · 배경 끌기: 시점 변경</p>
+<p>김갑수, 2026년 12월 23일</p>
+<script>
+const S = 60, H = S / 2;
+const TILT = 32;                             // 거울 기울기 효과: 밑면이 비치도록
+const P = 900, EYE = -520, MIRROR = 310;   // 시점 거리, 눈 높이, 큐브에서 거울까지
+// 이름: [회전축(바깥 방향), 층]. CSS 좌표계: x 오른쪽, y 아래, z 앞
+const MOVES = {
+  U:[[0,-1,0],1], D:[[0,1,0],1], L:[[-1,0,0],1], R:[[1,0,0],1], F:[[0,0,1],1],
+  B:[[0,0,-1],1], M:[[-1,0,0],0], E:[[0,1,0],0], S:[[0,0,1],0]
+};
+// [법선, CSS 면 방향, 색]
+const FACES = [
+  [[1,0,0],'rotateY(90deg)','#c8102e'], [[-1,0,0],'rotateY(-90deg)','#ff6a00'],
+  [[0,-1,0],'rotateX(90deg)','#f4f4f4'], [[0,1,0],'rotateX(-90deg)','#ffd500'],
+  [[0,0,1],'','#009b48'], [[0,0,-1],'rotateY(180deg)','#0051ba']
+];
+const $ = id => document.getElementById(id);
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const apply = (m, v) => { const p = m.transformPoint(new DOMPoint(...v, 0)); return [p.x, p.y, p.z]; };
+
+let cubies, queue, history, busy, count, start, elapsed, armed, gen = 0;
+let rx = -8, ry = -35;
+
+function build() {
+  gen++;
+  $('cube').textContent = '';
+  cubies = []; queue = []; history = []; busy = false;
+  count = 0; start = 0; elapsed = 0; armed = false;
+  for (const x of [-1,0,1]) for (const y of [-1,0,1]) for (const z of [-1,0,1]) {
+    if (!x && !y && !z) continue;
+    const el = document.createElement('div');
+    el.className = 'c';
+    const c = { el, m: new DOMMatrix().translate(x*S, y*S, z*S), stickers: [] };
+    for (const [n, rot, color] of FACES) {
+      const f = document.createElement('div');
+      f.className = 'f';
+      f.style.transform = `${rot} translateZ(${H}px)`;
+      if (dot(n, [x,y,z]) === 1) {
+        f.innerHTML = `<i style="background:${color}"></i>`;
+        c.stickers.push({ n, color });
+      }
+      f.cubie = c; f.normal = n;
+      el.append(f);
+    }
+    el.style.transform = c.m;
+    $('cube').append(el);
+    cubies.push(c);
+  }
+  // 거울 속 큐브: 복제본을 거울면에 대칭 이동
+  $('image').textContent = '';
+  for (const c of cubies) $('image').append(c.twin = c.el.cloneNode(true));
+  show();
+}
+
+const pos = c => [c.m.m41, c.m.m42, c.m.m43].map(v => Math.round(v / S));
+
+function view() {
+  const t = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  $('cube').style.transform = t;
+  $('image').style.transform = `translate3d(0,-150px,${-2*MIRROR}px) rotateX(${TILT}deg) scaleZ(-1) ${t}`;
+}
+
+const draw = (c, m) => c.el.style.transform = c.twin.style.transform = m;
+
+// move = {k:'R', d:1(시계) | -1(반시계) | 2(180도)}
+function push(k, d, type = 'user') {
+  queue.push({ k, d, type });
+  next();
+}
+
+function next() {
+  if (busy || !queue.length) return;
+  busy = true;
+  const { k, d, type } = queue.shift(), [axis, layer] = MOVES[k], g = gen;
+  const group = cubies.filter(c => dot(pos(c), axis) === layer);
+  const time = type === 'scramble' ? 70 : type === 'rewind' ? 90 : 160;
+  let t0;
+  requestAnimationFrame(function frame(now) {
+    if (g !== gen) return;            // 초기화되면 중단
+    t0 ??= now;
+    const p = Math.min(1, (now - t0) / time);
+    const r = new DOMMatrix().rotateAxisAngle(...axis, 90 * d * p);
+    for (const c of group) draw(c, r.multiply(c.m));
+    if (p < 1) return requestAnimationFrame(frame);
+    for (const c of group) {
+      const m = r.multiply(c.m);
+      // 부동소수점 오차 누적 방지
+      c.m = DOMMatrix.fromFloat64Array(m.toFloat64Array().map(Math.round));
+      draw(c, c.m);
+    }
+    done(k, d, type);
+    busy = false;
+    next();
+  });
+}
+
+function done(k, d, type) {
+  if (type === 'user' || type === 'scramble') history.push({ k, d });
+  if (type === 'user') {
+    count++;
+    if (armed) { armed = false; start = Date.now(); }
+  }
+  if (type === 'undo') count = Math.max(0, count - 1);
+  if (start && solved()) { elapsed = Date.now() - start; start = 0; }
+  show();
+}
+
+function solved() {
+  const side = {};
+  return cubies.every(c => c.stickers.every(s => {
+    const key = apply(c.m, s.n).map(Math.round).join();
+    return (side[key] ??= s.color) === s.color;
+  }));
+}
+
+function show() {
+  const t = start ? Date.now() - start : elapsed;
+  $('info').textContent = `회전 ${count}` + (t ? ` · ${(t/1000).toFixed(1)}초` : '')
+    + (solved() && history.length ? ' · 완성! 🎉' : '');
+}
+setInterval(() => start && show(), 100);
+
+const idle = () => !busy && !queue.length;
+
+$('scramble').onclick = () => {
+  if (!idle()) return;
+  count = 0; start = 0; elapsed = 0; armed = true;
+  total = 0; started = false; tick();
+  let last = '';
+  for (let i = 0; i < 20; i++) {
+    let k;
+    do k = 'UDLRFB'[Math.random()*6|0]; while (k === last);
+    last = k;
+    push(k, [1,-1,2][Math.random()*3|0], 'scramble');
+  }
+};
+$('undo').onclick = () => {
+  if (!idle() || !history.length) return;
+  const { k, d } = history.pop();
+  push(k, -d, 'undo');
+};
+$('rewind').onclick = () => {
+  if (!idle()) return;
+  start = 0; elapsed = 0; armed = false; count = 0;
+  while (history.length) {
+    const { k, d } = history.pop();
+    push(k, -d, 'rewind');
+  }
+};
+$('reset').onclick = () => { build(); total = 0; started = false; tick(); };
+
+addEventListener('keydown', e => {
+  if (e.target.id === 'alg' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.code.replace('Key', '');   // 한글 입력 상태에서도 동작
+  if (MOVES[k]) push(k, e.shiftKey ? -1 : 1);
+});
+
+// 드래그: 스티커 = 층 회전, 배경 = 시점
+let drag = null;
+$('stage').onpointerdown = e => {
+  const f = e.target.closest('.f');
+  drag = { x: e.clientX, y: e.clientY, f: f && f.firstChild ? f : null };
+  $('stage').setPointerCapture(e.pointerId);
+};
+$('stage').onpointermove = e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.f) {
+    ry += dx * .5;
+    rx = Math.max(-90, Math.min(90, rx - dy * .5));
+    drag.x = e.clientX; drag.y = e.clientY;
+    return view();
+  }
+  if (Math.hypot(dx, dy) < 12) return;
+  const { f } = drag;
+  drag = null;
+  if (!idle()) return;
+
+  const n = apply(f.cubie.m, f.normal).map(Math.round);
+  const vm = new DOMMatrix().rotateAxisAngle(1,0,0,rx).rotateAxisAngle(0,1,0,ry);
+  // 면 위의 두 접선 방향 중 드래그와 가장 가까운 쪽 선택
+  let best, score = 0;
+  for (const t of [[1,0,0],[0,1,0],[0,0,1]]) {
+    if (dot(t, n)) continue;
+    // 원근을 반영한 접선의 화면 방향
+    const a = pos(f.cubie).map((v, i) => v*S + n[i]*H);
+    const screen = v => { const [x, y, z] = apply(vm, v), k = P / (P - z); return [x*k, EYE + (y - EYE)*k]; };
+    const p0 = screen(a), p1 = screen(a.map((v, i) => v + t[i]*10));
+    const sx = p1[0] - p0[0], sy = p1[1] - p0[1];
+    const s = (sx*dx + sy*dy) / (Math.hypot(sx, sy) || 1);
+    if (Math.abs(s) > Math.abs(score)) { score = s; best = t; }
+  }
+  if (!best) return;
+  const axis = cross(n, best.map(v => v * Math.sign(score)));
+  const layer = dot(pos(f.cubie), axis);
+  for (const k in MOVES) {
+    const [a, l] = MOVES[k], same = dot(a, axis);   // 1: 같은 축, -1: 반대 축
+    if (layer ? l === 1 && same === layer : l === 0 && same) {
+      return push(k, layer || same);
+    }
+  }
+};
+$('stage').onpointerup = $('stage').onpointercancel = () => drag = null;
+
+// 누적 타이머: 화면이 보이는 동안만 더하고 저장 (초기화 버튼으로 0)
+const KEY = 'cubeTotalMs';
+let total = 0, last = Date.now(), started = false;
+try { total = +localStorage.getItem(KEY) || 0; } catch {}
+function tick() {
+  const now = Date.now();
+  if (started && !document.hidden) total += Math.min(now - last, 2000);   // 절전 시간 제외
+  last = now;
+  $('hint').hidden = started;
+  const s = Math.floor(total / 1000);
+  $('total').textContent = [s / 3600, s / 60 % 60, s % 60]
+    .map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+  try { localStorage.setItem(KEY, total); } catch {}
+}
+addEventListener('pointerdown', () => { if (!started) { started = true; last = Date.now(); tick(); } }, true);
+setInterval(tick, 250);
+document.addEventListener('visibilitychange', () => last = Date.now());
+tick();
+
+view();
+build();
+</script>
+</body>
+</html>
