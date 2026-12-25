@@ -2821,7 +2821,7 @@ $('ipGo').onclick=()=>{
 let ipRun=null;   // {cv,ctx,src,timer,hls,viewOnly}
 function ipStop(){
   if(!ipRun)return;
-  if(ipRun.peerCam){ipRun.stopRetry=true;try{ipRun.conn&&ipRun.conn.close()}catch(e){}try{ipRun.px&&ipRun.px.destroy()}catch(e){}if(ipRun.frame&&ipRun.frame.close)ipRun.frame.close()}
+  if(ipRun.peerCam){ipRun.stopRetry=true;try{ipRun.call&&ipRun.call.close()}catch(e){}if(ipRun.vid){ipRun.vid.srcObject=null;ipRun.vid.remove()}try{ipRun.conn&&ipRun.conn.close()}catch(e){}try{ipRun.px&&ipRun.px.destroy()}catch(e){}if(ipRun.frame&&ipRun.frame.close)ipRun.frame.close()}
   stopEvery('ipdraw');stopEvery('ipsnap');
   if(ipRun.hls){try{ipRun.hls.destroy()}catch(e){}}
   if(ipRun.src){try{ipRun.src.removeAttribute('src');if(ipRun.src.load)ipRun.src.load()}catch(e){}if(ipRun.src.parentNode)ipRun.src.remove()}
@@ -2918,20 +2918,27 @@ async function startIp(c){
 // ================= 🖥 원격 C++ 카메라 (gsHomeManager 등 Windows 앱이 보내는 영상 받기) =================
 // 규약: PeerJS 중계 서버(0.peerjs.com)로 상대 ID에 DataChannel(serialization:raw) 연결
 //  → {"pin":키} 전송 → 앱이 {"type":"hello",...} 응답 → 이후 바이너리 메시지 하나 = JPEG 한 장
+//  새 앱(gsHomeDowoomi): {"pin":키,"video":1} 을 받으면 hello 뒤에 JPEG 대신 영상 통화(call)를 걸어 옴 → answer()로 받기만 하고 같은 캔버스에 그림
+//  (옛 앱은 video 를 무시하고 JPEG 를 보냄 → 그대로 받음)
 //  오류: badpin / locked / busy / nocam
 function startPeerCam(c){
   stopStream();
   $('mirror').checked=false;applyView();
   const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   cv.width=640;cv.height=480;ctx.fillStyle='#000';ctx.fillRect(0,0,640,480);
-  const run=ipRun={cv,ctx,src:null,frame:null,peerCam:true,px:null,conn:null,stopRetry:false,hello:null,lastFrame:0,decoding:false,pending:false,frames:0};
+  const run=ipRun={cv,ctx,src:null,frame:null,peerCam:true,px:null,conn:null,call:null,vid:null,vt:-1,stopRetry:false,hello:null,lastFrame:0,decoding:false,pending:false,frames:0};
   const say=(t,big)=>{status.textContent=t;if(big)showMsg(t)};
   say('🖥 원격 C++ 카메라 연결 중… '+(c.name||c.rid),true);
   if(typeof Peer==='undefined'){say('원격 연결 라이브러리를 불러오지 못했습니다',true);return}
   // 캔버스 → 일반 카메라와 같은 영상 스트림 (사진·녹화·원격 보기 그대로 동작)
   every('ipdraw',66,()=>{
     if(ipRun!==run)return;
-    const f=run.frame;if(f){try{ctx.drawImage(f,0,0,cv.width,cv.height)}catch(e){}}
+    const vd=run.vid;
+    if(vd&&vd.videoWidth){   // 영상 통화로 받는 중: 영상을 캔버스에 그림 (사진·녹화·원격 보기는 캔버스 영상 그대로)
+      if(cv.width!==vd.videoWidth||cv.height!==vd.videoHeight){cv.width=vd.videoWidth;cv.height=vd.videoHeight}
+      try{ctx.drawImage(vd,0,0,cv.width,cv.height)}catch(e){}
+      if(vd.currentTime!==run.vt){run.vt=vd.currentTime;run.lastFrame=Date.now();run.stall=false;if(!run.frames++)$('msg').classList.add('hide');if(run.frames%15===1)info.textContent=cv.width+'×'+cv.height+' · 🖥 영상'}
+    }else{const f=run.frame;if(f){try{ctx.drawImage(f,0,0,cv.width,cv.height)}catch(e){}}}
     if(run.hello&&run.lastFrame&&Date.now()-run.lastFrame>10000&&!run.stall){run.stall=true;status.textContent='⚠️ 영상이 멈췄습니다 (C++ 앱 확인) · 다시 연결 중';reconnect()}
   });
   stream=cv.captureStream(15);v.srcObject=stream;v.play().catch(()=>{});
@@ -2946,7 +2953,7 @@ function startPeerCam(c){
     const conn=run.conn=P.connect(c.rid,{serialization:'raw',reliable:true});
     let opened=false;
     const to=setTimeout(()=>{if(!opened&&conn===run.conn){say('C++ 앱이 응답하지 않습니다 · 다시 시도 중… (앱이 켜져 있고 [원격 송신]이 켜져 있는지 확인)',!run.hello);try{conn.close()}catch(e){}retry()}},15000);
-    conn.on('open',()=>{opened=true;clearTimeout(to);conn.send(JSON.stringify({pin:c.rk}));status.textContent='🖥 연결됨 · 확인 중…'});
+    conn.on('open',()=>{opened=true;clearTimeout(to);conn.send(JSON.stringify({pin:c.rk,video:1}));status.textContent='🖥 연결됨 · 확인 중…'});
     conn.on('data',d=>{
       if(conn!==run.conn)return;
       if(typeof d==='string'){
@@ -2973,6 +2980,22 @@ function startPeerCam(c){
     conn.on('error',()=>{});
   }
   P.on('open',go);
+  // 새 앱: 보안 키가 맞으면 영상 통화를 걸어 옴 (그 앱에서 온 통화만 받음)
+  P.on('call',call=>{
+    if(ipRun!==run||call.peer!==c.rid){try{call.close()}catch(e){}return}
+    if(run.call&&run.call!==call){try{run.call.close()}catch(e){}}
+    run.call=call;call.answer();   // 영상은 받기만 함
+    call.on('stream',s=>{
+      if(ipRun!==run||run.call!==call)return;
+      let vd=run.vid;
+      if(!vd){vd=run.vid=document.createElement('video');vd.muted=true;vd.playsInline=true;vd.autoplay=true;
+        vd.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(vd)}
+      vd.srcObject=s;vd.play().catch(()=>{});run.vt=-1;run.lastFrame=Date.now();
+      say('재생 중 · 🖥 '+((run.hello&&run.hello.name)||c.name||'원격 C++ 카메라'));
+    });
+    const lost=()=>{if(run.call!==call)return;run.call=null;if(run.vid){run.vid.srcObject=null}};
+    call.on('close',lost);call.on('error',lost);
+  });
   P.on('error',e=>{
     if(ipRun!==run)return;
     if(e.type==='peer-unavailable'){say('C++ 앱을 찾을 수 없습니다 · 다시 시도 중… (앱의 [원격 송신]이 켜져 있는지, ID가 맞는지 확인)',!run.frames);retry(4000)}
