@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Home Cam v11 - JungWoo Software</title>
+<title>Home Cam v13 - JungWoo Software</title>
 <meta name="description" content="Home Cam - watch a phone&#x27;s camera live on another phone or PC. A web feature by JungWoo Software.">
 <link rel="canonical" href="https://jwsft.github.io/en/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JungWoo Software">
-<meta property="og:title" content="Home Cam v11 - JungWoo Software">
+<meta property="og:title" content="Home Cam v13 - JungWoo Software">
 <meta property="og:description" content="Home Cam - watch a phone&#x27;s camera live on another phone or PC. A web feature by JungWoo Software.">
 <meta property="og:url" content="https://jwsft.github.io/en/IPcam/">
 <meta property="og:locale" content="en_US">
@@ -58,6 +58,7 @@ button:active{transform:scale(.98)}
 #wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
 #telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+#moreBox{display:none;flex-direction:column;gap:10px}#moreBox.on{display:flex}   /* 추가 설정(워터마크): 평소에는 접어 둠 */
 #telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
 #tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
 #pw{flex:1;min-width:0;font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:11px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);letter-spacing:.04em}
@@ -119,7 +120,7 @@ body.pc main{display:none}body.pc #pc{display:block}
 </div></div></div>
 <p class="top-note"><span>This is the [Home Cam live camera] page. Keep this page open on the phone that will film, and watch live from another phone (or PC)</span></p>
 <header>
-  <h1>📡 Home Cam <span id="ver">v11</span></h1>
+  <h1>📡 Home Cam <span id="ver">v13</span></h1>
   <a href="../">JungWoo (情友) Software</a>
 </header>
 
@@ -150,11 +151,14 @@ body.pc main{display:none}body.pc #pc{display:block}
       <label for="pw">🔒 Password (required)</label>
       <div class="row"><input type="password" id="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="6–32 characters"><button type="button" id="pwShow">Show</button></div>
       <div class="hint">Viewers must enter the camera ID and this password. The password is never sent anywhere. If you change it, everyone watching is disconnected.</div>
+      <button type="button" id="moreBtn" style="flex:none" aria-expanded="false" aria-controls="moreBox" onclick="jwMore()">More settings (watermark) ▼</button>
+      <div id="moreBox">
       <label for="wmUser">Custom watermark text (leave blank for none)</label>
       <input type="text" id="wmUser" autocomplete="off" spellcheck="false" maxlength="30" placeholder="e.g. Front door">
       <label>Watermark position</label>
       <div class="row"><label class="seg"><input type="radio" name="wmPos" value="top" checked>Top</label><label class="seg"><input type="radio" name="wmPos" value="mid">Middle</label></div>
       <div class="hint">The text is burned into the video, horizontally centered at the top or in the middle.</div>
+      </div>
       <div class="row"><button class="pri" id="telSave">OK</button><button id="telCancel">Cancel</button></div>
     </div>
     <div id="onBox">
@@ -179,6 +183,8 @@ body.pc main{display:none}body.pc #pc{display:block}
 <script src="../../IPcam/qrcode.js"></script>
 <script>
 var jwGuideY=0;
+/* [추가 설정] 펴기·접기 (워터마크). v 를 주면 그 상태로, 없으면 반대로 */
+function jwMore(v){var b=document.getElementById('moreBox'),t=document.getElementById('moreBtn');if(!b||!t)return;if(typeof v!=='boolean')v=b.className!=='on';b.className=v?'on':'';t.setAttribute('aria-expanded',v?'true':'false');t.textContent='More settings (watermark) '+(v?'▲':'▼')}
 function jwGuideOpen(){var g=document.getElementById('jwGuide');if(!g)return;jwGuideY=window.pageYOffset||0;g.scrollTop=0;g.className='on'}
 function jwGuideClose(){var g=document.getElementById('jwGuide');if(g)g.className='';window.scrollTo(0,jwGuideY)}
 function ipcamMain(){   // 처음 안내를 확인한 뒤 시작 (PC 브라우저 확인도 그다음)
@@ -331,7 +337,7 @@ const link=()=>PAGE_URL+TEL;
 const telFmt=t=>t.length===11?t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7):t.length===10?t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6):t;
 function telAsk(edit){
   $('telBox').classList.add('show');$('onBox').classList.add('hide');
-  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;$('res').textContent='';
+  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;jwMore(!!WM_USER);$('res').textContent='';
   setTimeout(()=>$('tel').focus(),100);
 }
 function telDone(){$('telBox').classList.remove('show');$('onBox').classList.remove('hide')}

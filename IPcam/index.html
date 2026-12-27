@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>홈캠 v12 - 정우소프트웨어</title>
+<title>홈캠 v13 - 정우소프트웨어</title>
 <meta name="description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <link rel="canonical" href="https://jwsft.github.io/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정우소프트웨어">
-<meta property="og:title" content="홈캠 v12 - 정우소프트웨어">
+<meta property="og:title" content="홈캠 v13 - 정우소프트웨어">
 <meta property="og:description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <meta property="og:url" content="https://jwsft.github.io/IPcam/">
 <meta property="og:locale" content="ko_KR">
@@ -59,6 +59,7 @@ button:active{transform:scale(.98)}
 #wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
 #telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+#moreBox{display:none;flex-direction:column;gap:10px}#moreBox.on{display:flex}   /* 추가 설정(워터마크): 평소에는 접어 둠 */
 #telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
 #tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
 #pw{flex:1;min-width:0;font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:11px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);letter-spacing:.04em}
@@ -226,7 +227,11 @@ function jwDiag(){
   for(i=0;i<jwSdp.length;i++){t.push('--- '+jwSdp[i].l+' ---');t.push(jwSdp[i].s.replace(/\r/g,''))}
   return t.join('\n');
 }
-function jwShowDiag(){var d=document.getElementById('diag');if(!d)return;d.textContent=jwDiag();d.style.display='block'}
+/* 진단 정보: 평소에는 접어 두고 [진단 정보]를 누르면 펴짐. 펴 있는 동안만 2초마다 새로 고침 */
+var jwDiagOn=false;
+function jwDiagSet(on){jwDiagOn=on;var d=document.getElementById('diag'),m=document.getElementById('diagMore'),b=document.getElementById('diagBtn'),i=document.getElementById('diagInfo');if(!d)return;if(on)d.textContent=jwDiag();d.style.display=on?'block':'none';if(m)m.style.display=on?'inline':'none';if(b)b.textContent='진단 정보 '+(on?'▲':'▼');if(i&&!on)i.style.display='none'}
+function jwShowDiag(){jwDiagSet(true)}
+function jwToggleDiag(){jwDiagSet(!jwDiagOn)}
 function jwCopyDiag(a){var t=document.createElement('textarea'),ok=false;t.value=jwDiag();t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);a.textContent=ok?'복사됨':'복사 실패'}
 /* 진단 정보 메일 보내기: 공유 기능이 되면 파일로 첨부해 메일 앱을 열고, 안 되면 파일 저장 + 메일 본문에 앞부분 넣기 */
 function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='jungwoosw@naver.com',sub='홈캠 진단 정보 ('+(window.jwBuild||'')+')';
@@ -251,10 +256,11 @@ function jwPcDiag(a){var code='';try{code=localStorage.getItem('jwDiagCode')||''
     x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status>=200&&x.status<300){k++;say('보내는 중… ('+k+'/'+N+')');next()}else{say('보내지 못했습니다 (상태 '+x.status+'). 인터넷 연결을 확인하세요. 보낸 조각 '+k+'/'+N)}};
     try{x.send('['+id+' '+(k+1)+'/'+N+']\n'+parts[k])}catch(e){say('보내지 못했습니다: '+e)}}
   next()}
-/* 진단 정보는 항상 보이고, 2초마다 새로 고침 (다른 기종 테스트용) */
-setInterval(jwShowDiag,2000);
+setInterval(function(){if(jwDiagOn)jwShowDiag()},2000);
 /* 주의사항 열기·닫기 (닫으면 원래 화면 위치로 돌아옴) */
 var jwGuideY=0;
+/* [추가 설정] 펴기·접기 (워터마크). v 를 주면 그 상태로, 없으면 반대로 */
+function jwMore(v){var b=document.getElementById('moreBox'),t=document.getElementById('moreBtn');if(!b||!t)return;if(typeof v!=='boolean')v=b.className!=='on';b.className=v?'on':'';t.setAttribute('aria-expanded',v?'true':'false');t.textContent='추가 설정 (워터마크) '+(v?'▲':'▼')}
 function jwGuideOpen(){var g=document.getElementById('jwGuide');if(!g)return;jwGuideY=window.pageYOffset||0;g.scrollTop=0;g.className='on'}
 function jwGuideClose(){var g=document.getElementById('jwGuide');if(g)g.className='';window.scrollTo(0,jwGuideY)}
 /* 페이지가 열리면 바로 촬영 프로그램 시작 (주의사항은 [주의사항] 버튼으로 언제든 확인) */
@@ -273,7 +279,7 @@ jwStart();
 </script>
 <p class="top-note"><span>이 페이지는 [홈캠 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
 <header>
-  <h1>📡 홈캠 <span id="ver">v12</span></h1>
+  <h1>📡 홈캠 <span id="ver">v13</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -304,11 +310,14 @@ jwStart();
       <label for="pw">🔒 비밀번호 (꼭 정하세요)</label>
       <div class="row"><input type="password" id="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="6~32자"><button type="button" id="pwShow">보기</button></div>
       <div class="hint">보는 사람은 카메라 ID와 이 비밀번호를 넣어야 볼 수 있습니다. 비밀번호는 어디로도 보내지 않고, 바꾸면 보던 사람은 모두 끊깁니다.</div>
+      <button type="button" id="moreBtn" style="flex:none" aria-expanded="false" aria-controls="moreBox" onclick="jwMore()">추가 설정 (워터마크) ▼</button>
+      <div id="moreBox">
       <label for="wmUser">사용자 워터마크 문구 (비워 두면 없음)</label>
       <input type="text" id="wmUser" autocomplete="off" spellcheck="false" maxlength="30" placeholder="예: 우리집 현관">
       <label>워터마크 위치</label>
       <div class="row"><label class="seg"><input type="radio" name="wmPos" value="top" checked>상</label><label class="seg"><input type="radio" name="wmPos" value="mid">중</label></div>
       <div class="hint">입력한 문구가 영상의 위쪽(상) 또는 가운데(중)에 가로 가운데로 새겨져 송출됩니다.</div>
+      </div>
       <div class="row"><button class="pri" id="telSave">확 인</button><button id="telCancel">취소</button></div>
     </div>
     <div id="onBox">
@@ -329,9 +338,9 @@ jwStart();
 </main>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
-<p style="text-align:center;margin:0 0 24px"><a href="#" onclick="jwShowDiag();return false" style="color:#8b9099;font-size:12px">진단 정보</a> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">PC에서 보기</a></p>
+<p style="text-align:center;margin:0 0 24px"><a href="#" id="diagBtn" onclick="jwToggleDiag();return false" style="color:#8b9099;font-size:12px">진단 정보 ▼</a><span id="diagMore" style="display:none"> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">PC에서 보기</a></span></p>
 <div id="diagInfo" style="display:none;margin:0 12px 12px;padding:8px;border:1px solid #2a2d33;color:#e5c07b;font-size:12px;text-align:left;word-break:break-all"></div>
-<pre id="diag" style="display:block;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
+<pre id="diag" style="display:none;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -485,7 +494,7 @@ const link=()=>PAGE_URL+TEL;
 const telFmt=t=>t.length===11?t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7):t.length===10?t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6):t;
 function telAsk(edit){
   $('telBox').classList.add('show');$('onBox').classList.add('hide');
-  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;$('res').textContent='';
+  $('telCancel').style.display=edit&&TEL?'':'none';$('tel').value=TEL;$('pw').value=PW;$('pw').type='password';$('wmUser').value=WM_USER;document.querySelector('input[name=wmPos][value='+WM_POS+']').checked=true;jwMore(!!WM_USER);$('res').textContent='';
   setTimeout(()=>$('tel').focus(),100);
 }
 function telDone(){$('telBox').classList.remove('show');$('onBox').classList.remove('hide')}
