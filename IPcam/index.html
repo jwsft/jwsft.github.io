@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>홈캠 v13 - 정우소프트웨어</title>
+<title>홈캠 v14 - 정우소프트웨어</title>
 <meta name="description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <link rel="canonical" href="https://jwsft.github.io/IPcam/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="정우소프트웨어">
-<meta property="og:title" content="홈캠 v13 - 정우소프트웨어">
+<meta property="og:title" content="홈캠 v14 - 정우소프트웨어">
 <meta property="og:description" content="홈캠 - 휴대폰 카메라를 다른 휴대폰이나 PC에서 실시간으로 볼 수 있게 해 주는 웹 기능. 정우소프트웨어.">
 <meta property="og:url" content="https://jwsft.github.io/IPcam/">
 <meta property="og:locale" content="ko_KR">
@@ -59,6 +59,12 @@ button:active{transform:scale(.98)}
 #wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
 #telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
 #telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+/* 시청용 QR 코드 화면 */
+#qrBox{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#0a0b0e;overflow-y:auto;text-align:center}#qrBox.on{display:block}
+#qrBox .q-in{max-width:420px;margin:0 auto;padding:24px 18px}
+#qrBox h2{margin:0 0 8px;font-size:20px}#qrBox p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#c9ced8;word-break:keep-all}#qrBox p.q-warn{color:#ffd8a8}
+#qrImg{display:inline-block;background:#fff;padding:10px;border-radius:12px;margin:0 0 12px}#qrImg img{display:block;width:72vw;max-width:300px;image-rendering:pixelated}
+.q-id{margin:0 0 12px;font-size:16px}#qrClose{width:100%;min-height:50px;font-size:16px}
 #moreBox{display:none;flex-direction:column;gap:10px}#moreBox.on{display:flex}   /* 추가 설정(워터마크): 평소에는 접어 둠 */
 #telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
 #tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
@@ -279,7 +285,7 @@ jwStart();
 </script>
 <p class="top-note"><span>이 페이지는 [홈캠 실시간 촬영] 화면입니다. 촬영할 폰에서 이 페이지를 켜 두고, 다른 폰(또는 PC)에서 실시간으로 시청하세요</span></p>
 <header>
-  <h1>📡 홈캠 <span id="ver">v13</span></h1>
+  <h1>📡 홈캠 <span id="ver">v14</span></h1>
   <a href="../">정우(情友)소프트웨어</a>
 </header>
 
@@ -326,6 +332,7 @@ jwStart();
     <div class="kv"><span id="cidLbl">카메라ID</span><b id="cid">-</b></div>
     <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
     <div class="row"><button class="pri" id="copyBtn">카메라 주소 복사</button><button id="shareBtn">카메라 공유 하기</button></div>
+    <div class="row"><button type="button" class="pri" id="qrBtn">🔳 QR 코드로 보기 (ID·비밀번호 포함)</button></div>
     <div class="hint" id="note">· 보는 폰: 캠마스타 [뷰어]에 위 카메라 ID와 비밀번호 입력<br>· PC·브라우저: 위 주소를 열고 비밀번호 입력 (또는 [카메라 공유 하기])<br>· 같은 와이파이가 아니어도 인터넷으로 연결됩니다. 카메라 ID와 비밀번호를 아는 사람만 볼 수 있습니다.<br>· 이 화면을 켜 둔 동안만 작동됩니다.</div>
     <div class="row"><button id="flipBtn">후면 카메라</button><button id="telEdit">설정 변경</button></div>
     <div class="row"><button id="hiBtn">고해상도: 꺼짐 (720p)</button></div>
@@ -336,6 +343,7 @@ jwStart();
     <div id="res" class="res"></div>
   </div>
 </main>
+<div id="qrBox"><div class="q-in"><h2>🔳 시청용 QR 코드</h2><p>보는 휴대폰의 카메라로 이 QR 코드를 찍고, 나오는 링크를 누르세요. ID와 비밀번호를 넣지 않아도 바로 볼 수 있습니다.</p><div id="qrImg"></div><div class="q-id">카메라 ID <b id="qrId"></b></div><p class="q-warn">⚠ 이 QR 코드에는 비밀번호가 들어 있습니다. 찍은 사람은 누구나 볼 수 있으니 보여 줄 사람에게만 보여 주세요.</p><button type="button" id="qrClose">닫기</button></div></div>
 <div id="sleep"><div id="sleepTxt">송출 중</div></div>
 
 <p style="text-align:center;margin:0 0 24px"><a href="#" id="diagBtn" onclick="jwToggleDiag();return false" style="color:#8b9099;font-size:12px">진단 정보 ▼</a><span id="diagMore" style="display:none"> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">복사</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">메일로 보내기</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">PC에서 보기</a></span></p>
@@ -852,6 +860,11 @@ function sleepOff(){
 }
 $('hiBtn').onclick=()=>{HIRES=!HIRES;$('hiBtn').textContent=HIRES?'고해상도: 켜짐 (1080p)':'고해상도: 꺼짐 (720p)';$('hiBtn').classList.toggle('pri',HIRES);startCam()};
 $('sleepBtn').onclick=sleepOn;
+// ---- 시청용 QR 코드: 카메라 ID 와 비밀번호가 든 시청 주소. 비밀번호는 '#' 뒤에 넣어 웹 서버로 보내지지 않고, 시청 화면이 읽자마자 주소에서 지움
+$('qrBtn').onclick=()=>{if(!TEL||!PW)return;
+  qrImg($('qrImg'),PAGE_URL+'view.html?id='+TEL+'#pw='+encodeURIComponent(PW),6);
+  $('qrId').textContent=TEL;$('qrBox').scrollTop=0;$('qrBox').classList.add('on')};
+$('qrClose').onclick=()=>{$('qrBox').classList.remove('on');$('qrImg').textContent=''};
 // 열린 지 3분 후 자동 절전 화면 (한 번만). 송출 중일 때만 전환 — 주소 입력 중이면 송출이 시작될 때까지 기다림
 const autoSleepT=setTimeout(function chk(){if(!ID||!ready||!stream){setTimeout(chk,10000);return}if(!$('sleep').classList.contains('on'))sleepOn()},180000);
 $('sleep').onclick=sleepOff;

@@ -376,6 +376,9 @@ $('rec').onclick=()=>{
 };
 (()=>{let pw='',rem=false;   // ID 입력 화면에서 넘겨준 비밀번호 (한 번 쓰고 지움) → 없으면 기억한 열쇠 → 없으면 물어봄
   try{pw=sessionStorage.getItem('jwipcam.pw')||'';rem=sessionStorage.getItem('jwipcam.rem')==='1';sessionStorage.removeItem('jwipcam.pw');sessionStorage.removeItem('jwipcam.rem')}catch(e){}
+  const hm=/^#pw=(.+)$/.exec(location.hash);   // 촬영 화면의 QR 코드로 들어옴: '#pw=비밀번호' 를 읽고 주소에서 바로 지움 (이 탭에서만 기억)
+  if(hm){try{pw=decodeURIComponent(hm[1]);rem=false}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  window.addEventListener('hashchange',()=>{if(/^#pw=/.test(location.hash))location.reload()});   // 열린 화면에서 QR 을 다시 찍은 경우
   if(pw)usePw(pw,rem);else if(!keyLoad())pwAsk('')})();
 startPeer();
 })();
