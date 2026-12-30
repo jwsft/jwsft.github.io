@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CamMaster - JungWoo Software</title>
+<link rel="canonical" href="https://jwsft.github.io/en/cammaster.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JungWoo Software">
+<meta property="og:title" content="CamMaster - JungWoo Software">
+<meta property="og:description" content="Turn your used smartphone into a CCTV camera. CamMaster is a free Android app for home cam, viewer and intrusion detection.">
+<meta property="og:url" content="https://jwsft.github.io/en/cammaster.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jwsft.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Turn your used smartphone into a CCTV camera. CamMaster is a free Android app for home cam, viewer and intrusion detection.">
+<link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cammaster.html">
+<link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cammaster.html">
+<link rel="alternate" hreflang="x-default" href="https://jwsft.github.io/cammaster.html">
+<style>
+  :root { --main:#2f7de1; --dark:#222; --gray:#666; --bg:#fafafa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:var(--bg); line-height:1.7; }
+  header { background:#fff; border-bottom:1px solid #eee; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  nav { display:flex; justify-content:space-between; align-items:center; height:60px; }
+  .logo { font-weight:800; font-size:1.2rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:var(--gray); text-decoration:none; font-size:.95rem; }
+  .hero { text-align:center; padding:70px 20px; background:linear-gradient(135deg,#dfeeff,#fff); }
+  .hero .icon { width:110px; height:110px; margin:0 auto 20px; border-radius:26px; background:var(--main); color:#fff; display:flex; align-items:center; justify-content:center; font-size:3rem; box-shadow:0 8px 24px rgba(47,125,225,.35); }
+  .hero h1 { font-size:clamp(1.8rem,8.4vw,2.4rem); }
+  .hero p { color:var(--gray); font-size:1.1rem; margin:8px 0 26px; }
+  .btn { display:inline-block; padding:12px 26px; border-radius:30px; background:var(--main); color:#fff; text-decoration:none; font-weight:600; margin:5px; }
+  .btn.line { background:#fff; color:var(--main); border:2px solid var(--main); }
+  .btn.off { background:#ccc; color:#fff; pointer-events:none; }
+  section { padding:60px 0; }
+  h2 { font-size:1.6rem; margin-bottom:28px; text-align:center; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .feature { background:#fff; border-radius:16px; padding:28px; box-shadow:0 4px 20px rgba(0,0,0,.06); text-align:center; }
+  .feature .em { font-size:2.2rem; margin-bottom:10px; }
+  .feature h3 { margin-bottom:6px; }
+  .feature p { color:var(--gray); font-size:.95rem; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; }
+  .shots figure { margin:0; }
+  .shots img { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.18); }
+  .shots figcaption { margin-top:12px; text-align:center; color:var(--gray); font-size:.97rem; word-break:keep-all; }
+  .shots figcaption b { color:var(--dark); font-size:1.05rem; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; list-style:none; }
+  .steps li { background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,.06); word-break:keep-all; }
+  .steps b.n { display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center; border-radius:50%; background:var(--main); color:#fff; margin-bottom:10px; }
+  .steps h3 { margin-bottom:6px; }
+  .steps p { color:var(--gray); font-size:.95rem; }
+  .steps a { color:var(--main); }
+  .feature p { word-break:keep-all; }
+  .white { background:#fff; }
+  .note { text-align:center; color:var(--gray); font-size:.9rem; margin-top:14px; }
+  footer { text-align:center; padding:30px 20px; color:#999; font-size:.85rem; border-top:1px solid #eee; background:#fff; }
+  footer a { color:#999; }
+  body { word-break:keep-all; }
+  .hero { background:linear-gradient(160deg,#0b0a05,#2b2204); }
+  .hero h1 { color:#fff; }
+  .hero p { color:#d8d2bd; }
+  .hero .big { color:#ffd54a; font-size:1.7rem; font-weight:800; line-height:1.4; margin:10px 0 6px; }
+  .hero img.icon { background:#000; box-shadow:0 0 30px rgba(255,200,0,.45); }
+  .phones { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; max-width:860px; margin:0 auto; }
+  .phones img { display:block; width:100%; height:auto; border-radius:18px; }
+  .care { max-width:680px; margin:0 auto; padding-left:22px; color:var(--gray); }
+  .care li { margin:8px 0; }
+  @media (max-width:600px) { .hero .big { font-size:1.35rem; } .phones { max-width:300px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="./">JungWoo <span>Software</span></a>
+      <div><a class="back" href="../cammaster.html" hreflang="ko" lang="ko">한국어</a> &nbsp;·&nbsp; <a class="back" href="./">← Home</a></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <img class="icon" src="../cammaster-icon.png" width="110" height="110" alt="">
+  <h1>CamMaster</h1>
+  <p class="big">Turn your used smartphone into a CCTV camera!</p>
+  <p>The old Android phone in your drawer can watch over your home or shop<br>No new camera to buy. Free, with no sign-up and no ads.</p>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener">Install from Google Play</a>
+</div>
+
+<section class="white">
+  <div class="wrap">
+    <h2>From used phone to CCTV in three steps</h2>
+    <ol class="steps">
+      <li><b class="n">1</b><h3>Install on the used phone</h3><p>Install CamMaster on a spare Android phone and plug in the charger. No phone number or sign-up is needed.</p></li>
+      <li><b class="n">2</b><h3>Point it at the spot</h3><p>Aim it at your door or shop, tap [홈캠] (Home cam), then set a camera ID (8 or more letters and numbers) and a password to start.</p></li>
+      <li><b class="n">3</b><h3>Watch on your current phone</h3><p>Enter the same ID and password in the app's [뷰어] (Viewer), or on the <a href="IPcam/watch.html">Home Cam [Viewer]</a> page in a browser.</p></li>
+    </ol>
+    <p class="note">To detect intruders while you are away, tap [CCTV] instead of [홈캠], then [침입탐지 시작] (Start detection).</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Main features</h2>
+    <div class="features">
+      <div class="feature"><div class="em">📷</div><h3>Home cam (camera)</h3><p>Sends live video from the phone camera. 720p by default, 1080p with high resolution on. Up to 10 people can watch together.</p></div>
+      <div class="feature"><div class="em">👁️</div><h3>Viewer</h3><p>Enter the camera ID and password to watch right away. Zoom, flip, rotate, go full screen, and save what you see as photos or videos.</p></div>
+      <div class="feature"><div class="em">🚨</div><h3>CCTV (intrusion detection)</h3><p>When something moves, it sounds a siren and automatically saves the moment as video and photos. Sensitivity and delays are adjustable.</p></div>
+      <div class="feature"><div class="em">💻</div><h3>Watch on a PC too</h3><p>Viewers do not need the app. Watch live in a browser on a PC or another phone.</p></div>
+      <div class="feature"><div class="em">🔒</div><h3>Password protected</h3><p>Only people who know the password can watch the home cam. Video goes directly to the viewer, encrypted, without passing through a company server.</p></div>
+      <div class="feature"><div class="em">🌙</div><h3>Made to stay on</h3><p>A power-saving screen spares the battery and display, and it reconnects by itself after a short Wi-Fi dropout.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <div class="phones">
+      <img src="../cammaster-home.jpg" width="540" height="960" loading="lazy" alt="CamMaster start screen with Home cam, Viewer and CCTV buttons">
+      <img src="../cammaster-viewer.jpg" width="540" height="960" loading="lazy" alt="Viewer screen for entering the camera ID and password">
+      <img src="../cammaster-cctv.jpg" width="540" height="960" loading="lazy" alt="CCTV screen with sensitivity and delay settings">
+    </div>
+    <p class="note">The app screens are in Korean.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Please note</h2>
+    <ul class="care">
+      <li>If the phone stays plugged in around the clock, check often that the battery is not swelling, and turn on a charge limit (e.g. 80%) if available. Do not use a phone with a swollen battery or a lifted back cover.</li>
+      <li>Keep the app screen on while streaming or monitoring. The home cam has a power-saving screen.</li>
+      <li>The camera ID is released when filming ends, so you set a new one each time.</li>
+      <li>Video may not appear on some mobile networks (LTE/5G). Switching to Wi-Fi usually solves it.</li>
+      <li>Do not film people without their consent, and do not film other people's spaces.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap" style="text-align:center;">
+    <h2>Installation</h2>
+    <p style="color:var(--gray); margin-bottom:16px;">Requires <b>Android 8.0 or later</b>.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener">Install from Google Play</a>
+    <p class="note">If a phone cannot install the app, use the <a href="IPcam/">Home Cam [Camera]</a> web page with no installation.</p>
+  </div>
+</section>
+
+<footer>
+  © 2026 JungWoo Software · <a href="mailto:jungwoosw@naver.com">Contact</a> · <a href="../cammaster_privacy.html">Privacy Policy (Korean)</a><br>
+  Business name: JungWoo Software · Representative: GahpSoo Kim · Business registration no.: 430-07-03435 · Email: <a href="mailto:jungwoosw@naver.com">jungwoosw@naver.com</a>
+</footer>
+
+</body>
+</html>

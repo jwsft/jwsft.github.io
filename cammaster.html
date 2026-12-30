@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>캠마스타(CamMaster) - 정우소프트웨어</title>
+<link rel="canonical" href="https://jwsft.github.io/cammaster.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정우소프트웨어">
+<meta property="og:title" content="캠마스타(CamMaster) - 정우소프트웨어">
+<meta property="og:description" content="중고 스마트폰을 CCTV로! 안 쓰는 휴대폰을 홈캠과 침입탐지 CCTV로 바꿔 주는 무료 안드로이드 앱 캠마스타">
+<meta property="og:url" content="https://jwsft.github.io/cammaster.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://jwsft.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="중고 스마트폰을 CCTV로! 안 쓰는 휴대폰을 홈캠과 침입탐지 CCTV로 바꿔 주는 무료 안드로이드 앱 캠마스타">
+<link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cammaster.html">
+<link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cammaster.html">
+<link rel="alternate" hreflang="x-default" href="https://jwsft.github.io/cammaster.html">
+<style>
+  :root { --main:#2f7de1; --dark:#222; --gray:#666; --bg:#fafafa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:var(--bg); line-height:1.7; }
+  header { background:#fff; border-bottom:1px solid #eee; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  nav { display:flex; justify-content:space-between; align-items:center; height:60px; }
+  .logo { font-weight:800; font-size:1.2rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:var(--gray); text-decoration:none; font-size:.95rem; }
+  .hero { text-align:center; padding:70px 20px; background:linear-gradient(135deg,#dfeeff,#fff); }
+  .hero .icon { width:110px; height:110px; margin:0 auto 20px; border-radius:26px; background:var(--main); color:#fff; display:flex; align-items:center; justify-content:center; font-size:3rem; box-shadow:0 8px 24px rgba(47,125,225,.35); }
+  .hero h1 { font-size:clamp(1.8rem,8.4vw,2.4rem); }
+  .hero p { color:var(--gray); font-size:1.1rem; margin:8px 0 26px; }
+  .btn { display:inline-block; padding:12px 26px; border-radius:30px; background:var(--main); color:#fff; text-decoration:none; font-weight:600; margin:5px; }
+  .btn.line { background:#fff; color:var(--main); border:2px solid var(--main); }
+  .btn.off { background:#ccc; color:#fff; pointer-events:none; }
+  section { padding:60px 0; }
+  h2 { font-size:1.6rem; margin-bottom:28px; text-align:center; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .feature { background:#fff; border-radius:16px; padding:28px; box-shadow:0 4px 20px rgba(0,0,0,.06); text-align:center; }
+  .feature .em { font-size:2.2rem; margin-bottom:10px; }
+  .feature h3 { margin-bottom:6px; }
+  .feature p { color:var(--gray); font-size:.95rem; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:24px; }
+  .shots figure { margin:0; }
+  .shots img { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.18); }
+  .shots figcaption { margin-top:12px; text-align:center; color:var(--gray); font-size:.97rem; word-break:keep-all; }
+  .shots figcaption b { color:var(--dark); font-size:1.05rem; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; list-style:none; }
+  .steps li { background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,.06); word-break:keep-all; }
+  .steps b.n { display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center; border-radius:50%; background:var(--main); color:#fff; margin-bottom:10px; }
+  .steps h3 { margin-bottom:6px; }
+  .steps p { color:var(--gray); font-size:.95rem; }
+  .steps a { color:var(--main); }
+  .feature p { word-break:keep-all; }
+  .white { background:#fff; }
+  .note { text-align:center; color:var(--gray); font-size:.9rem; margin-top:14px; }
+  footer { text-align:center; padding:30px 20px; color:#999; font-size:.85rem; border-top:1px solid #eee; background:#fff; }
+  footer a { color:#999; }
+  body { word-break:keep-all; }
+  .hero { background:linear-gradient(160deg,#0b0a05,#2b2204); }
+  .hero h1 { color:#fff; }
+  .hero p { color:#d8d2bd; }
+  .hero .big { color:#ffd54a; font-size:1.7rem; font-weight:800; line-height:1.4; margin:10px 0 6px; }
+  .hero img.icon { background:#000; box-shadow:0 0 30px rgba(255,200,0,.45); }
+  .phones { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; max-width:860px; margin:0 auto; }
+  .phones img { display:block; width:100%; height:auto; border-radius:18px; }
+  .care { max-width:680px; margin:0 auto; padding-left:22px; color:var(--gray); }
+  .care li { margin:8px 0; }
+  @media (max-width:600px) { .hero .big { font-size:1.35rem; } .phones { max-width:300px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="./">정우<span>소프트웨어</span></a>
+      <div><a class="back" href="en/cammaster.html" hreflang="en" lang="en">English</a> &nbsp;·&nbsp; <a class="back" href="./">← 홈으로</a></div>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <img class="icon" src="cammaster-icon.png" width="110" height="110" alt="">
+  <h1>캠마스타(CamMaster)</h1>
+  <p class="big">중고 스마트폰을 CCTV로 활용하세요!</p>
+  <p>서랍 속 안 쓰는 휴대폰이 우리 집 · 가게를 지키는 CCTV가 됩니다<br>카메라를 새로 사지 않아도 됩니다. 회원 가입도 광고도 없는 무료 앱입니다.</p>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener">Google Play에서 설치</a>
+</div>
+
+<section class="white">
+  <div class="wrap">
+    <h2>중고 스마트폰, 이렇게 CCTV가 됩니다</h2>
+    <ol class="steps">
+      <li><b class="n">1</b><h3>중고 스마트폰에 설치</h3><p>안 쓰는 안드로이드 휴대폰에 캠마스타를 설치하고 충전기를 꽂습니다. 전화번호나 회원 가입은 필요 없습니다.</p></li>
+      <li><b class="n">2</b><h3>지킬 곳에 세워 두기</h3><p>현관이나 가게 쪽으로 세우고 [홈캠]을 누른 뒤, 카메라 ID(영문+숫자 8자 이상)와 비밀번호를 정해 시작합니다.</p></li>
+      <li><b class="n">3</b><h3>지금 쓰는 휴대폰으로 보기</h3><p>캠마스타의 [뷰어]나 PC 브라우저의 <a href="IPcam/watch.html">홈캠 [시청]</a>에서 같은 ID와 비밀번호를 넣으면 됩니다.</p></li>
+    </ol>
+    <p class="note">사람이 없을 때 침입을 감지하려면 [홈캠] 대신 [CCTV]를 누르고 [침입탐지 시작]을 누르세요.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>주요 기능</h2>
+    <div class="features">
+      <div class="feature"><div class="em">📷</div><h3>홈캠 (영상 보내기)</h3><p>휴대폰 카메라 영상을 실시간으로 보냅니다. 기본 720p, 고해상도를 켜면 1080p. 최대 10명이 함께 볼 수 있습니다.</p></div>
+      <div class="feature"><div class="em">👁️</div><h3>뷰어 (영상 보기)</h3><p>카메라 ID와 비밀번호를 넣으면 바로 보입니다. 확대, 뒤집기, 90도 회전, 전체 화면이 되고, 보던 화면을 사진 · 동영상으로 저장합니다.</p></div>
+      <div class="feature"><div class="em">🚨</div><h3>CCTV (침입탐지)</h3><p>움직임이 생기면 사이렌을 울리고, 그 순간을 동영상과 사진으로 자동 저장합니다. 감도와 지연 시간을 조절할 수 있습니다.</p></div>
+      <div class="feature"><div class="em">💻</div><h3>PC에서도 보기</h3><p>보는 쪽은 앱이 없어도 됩니다. PC나 다른 휴대폰의 브라우저로 실시간 영상을 봅니다.</p></div>
+      <div class="feature"><div class="em">🔒</div><h3>비밀번호로 보호</h3><p>홈캠은 비밀번호를 아는 사람만 봅니다. 영상은 회사 서버를 거치지 않고 보는 사람에게 직접 암호화하여 보냅니다.</p></div>
+      <div class="feature"><div class="em">🌙</div><h3>오래 켜 두기 좋게</h3><p>절전 화면으로 배터리와 화면을 아끼고, 와이파이가 잠깐 끊겨도 자동으로 다시 연결합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap">
+    <h2>앱 화면</h2>
+    <div class="phones">
+      <img src="cammaster-home.jpg" width="540" height="960" loading="lazy" alt="캠마스타 첫 화면: 홈캠, 뷰어, CCTV 버튼">
+      <img src="cammaster-viewer.jpg" width="540" height="960" loading="lazy" alt="홈캠 뷰어: 카메라 ID와 비밀번호 입력 화면">
+      <img src="cammaster-cctv.jpg" width="540" height="960" loading="lazy" alt="CCTV 침입탐지: 감도와 지연 시간 설정 화면">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>꼭 알아 두세요</h2>
+    <ul class="care">
+      <li>24시간 충전하며 쓸 때는 배터리가 부풀지 않는지 자주 확인하고, 충전 제한 기능(예: 80%)이 있으면 켜 두세요. 배터리가 부풀었거나 뒷면이 들뜬 휴대폰은 쓰지 마세요.</li>
+      <li>송출 · 감시 중에는 앱 화면을 켜 둔 채로 두세요. 홈캠은 절전 화면을 쓸 수 있습니다.</li>
+      <li>카메라 ID는 촬영이 끝나면 해지되므로 촬영할 때마다 새로 정합니다.</li>
+      <li>일부 통신사(LTE/5G)에서는 영상이 안 뜰 수 있습니다. 와이파이로 바꾸면 대개 됩니다.</li>
+      <li>다른 사람의 동의 없이 촬영하거나 다른 사람의 공간을 촬영하는 데 쓰지 마세요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap" style="text-align:center;">
+    <h2>설치 안내</h2>
+    <p style="color:var(--gray); margin-bottom:16px;"><b>Android 8.0 이상</b> 휴대폰에서 쓸 수 있습니다.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener">Google Play에서 설치</a>
+    <p class="note">앱을 설치할 수 없는 휴대폰은 설치 없이 <a href="IPcam/">홈캠 [촬영]</a> 웹페이지로 쓸 수 있습니다.</p>
+  </div>
+</section>
+
+<footer>
+  © 2026 정우소프트웨어 · <a href="mailto:jungwoosw@naver.com">문의</a> · <a href="cammaster_privacy.html">개인정보처리방침</a><br>
+  상호 정우소프트웨어 · 대표자 김갑수 · 사업자등록번호 430-07-03435 · 이메일 <a href="mailto:jungwoosw@naver.com">jungwoosw@naver.com</a>
+</footer>
+
+</body>
+</html>

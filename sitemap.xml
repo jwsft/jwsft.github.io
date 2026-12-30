@@ -68,4 +68,16 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cube/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cube/"/>
   </url>
+  <url>
+    <loc>https://jwsft.github.io/cammaster.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cammaster.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cammaster.html"/>
+  </url>
+  <url>
+    <loc>https://jwsft.github.io/en/cammaster.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://jwsft.github.io/cammaster.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/cammaster.html"/>
+  </url>
 </urlset>
