@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Home Cam v14 - JungWoo Software</title>
+<meta name="description" content="Home Cam - watch a phone&#x27;s camera live on another phone or PC. A web feature by JungWoo Software.">
+<link rel="canonical" href="https://jwsft.github.io/en/IPcam/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JungWoo Software">
+<meta property="og:title" content="Home Cam v14 - JungWoo Software">
+<meta property="og:description" content="Home Cam - watch a phone&#x27;s camera live on another phone or PC. A web feature by JungWoo Software.">
+<meta property="og:url" content="https://jwsft.github.io/en/IPcam/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jwsft.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ko" href="https://jwsft.github.io/IPcam/">
+<link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/IPcam/">
+<link rel="alternate" hreflang="x-default" href="https://jwsft.github.io/IPcam/">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#20242c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#eef0f4;--dim:#8d94a1;--ok:#3ddc97;--warn:#ffd166;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+#ver{font-size:11px;font-weight:600;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:1px 8px}
+header a{margin-left:auto;font-size:12px;color:var(--dim);text-decoration:none}
+main{padding:0 12px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+@supports not (aspect-ratio:1){#stage{height:calc(133vw - 32px)}}
+#stage{position:relative;background:#000;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;aspect-ratio:3/4;max-height:58vh;max-height:58dvh;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+#badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(10,11,14,.6);border:1px solid var(--line2)}
+#badge.on{background:rgba(214,40,40,.92);color:#fff;border-color:transparent}
+#msg{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#c9ced8;background:radial-gradient(ellipse at center,#14171c 0%,#000 75%);white-space:pre-line}
+#msg.hide{display:none}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.ic{border-color:rgba(61,220,151,.35);background:linear-gradient(180deg,rgba(61,220,151,.08),var(--s1) 60%)}
+#state{font-size:14px;font-weight:600}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 12px}
+.kv span{font-size:12px;color:var(--dim);flex:none}
+.kv b{font:700 20px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;user-select:all;word-break:break-all;text-align:right}
+#qr,#pcQr{align-self:center;background:#fff;padding:8px;border-radius:12px;display:none}
+#qr.show,#pcQr.show{display:block}#qr img,#pcQr img{display:block;width:min(50vw,200px);image-rendering:pixelated}
+.lnk{font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line2);border-radius:11px;padding:9px 11px;user-select:all;color:#c9ced8}
+#link{color:#ffd400;animation:linkblink 1s ease-in-out infinite}   /* 접속 주소: 노란색 블링크 */
+@keyframes linkblink{0%,100%{opacity:1}50%{opacity:.15}}
+#note,#telTitle{font-size:24px;font-weight:800;line-height:1.5;color:#ffd400;animation:linkblink 1s ease-in-out infinite}   /* 설명문: 아주 큰 노란색 블링크 */
+#telSave{background:#ffd400;border-color:#ffd400;color:#0a0b0e;animation:linkblink 1s ease-in-out infinite}   /* 확인 버튼: 노란색 블링크 */
+.row{display:flex;gap:8px}
+button{font:inherit;color:var(--ink);flex:1;min-height:44px;background:var(--s2);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;cursor:pointer;font-weight:600;font-size:14px}
+button.pri{background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+button:active{transform:scale(.98)}
+.hint{font-size:12.5px;color:var(--dim)}
+#telBox label{font-size:13px;font-weight:600;color:#c9ced8;margin-bottom:-4px}
+#wmUser{width:100%;font:600 17px/1.3 system-ui,"Malgun Gothic",sans-serif;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center}
+#telBox label.seg{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;background:var(--s2);border:1px solid var(--line2);border-radius:11px;font-size:15px;color:var(--ink);cursor:pointer}
+#telBox label.seg:has(input:checked){background:var(--ink);border-color:var(--ink);color:#0a0b0e}
+/* 시청용 QR 코드 화면 */
+#qrBox{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#0a0b0e;overflow-y:auto;text-align:center}#qrBox.on{display:block}
+#qrBox .q-in{max-width:420px;margin:0 auto;padding:24px 18px}
+#qrBox h2{margin:0 0 8px;font-size:20px}#qrBox p{margin:0 0 14px;font-size:14px;line-height:1.6;color:#c9ced8;word-break:keep-all}#qrBox p.q-warn{color:#ffd8a8}
+#qrImg{display:inline-block;background:#fff;padding:10px;border-radius:12px;margin:0 0 12px}#qrImg img{display:block;width:72vw;max-width:300px;image-rendering:pixelated}
+.q-id{margin:0 0 12px;font-size:16px}#qrClose{width:100%;min-height:50px;font-size:16px}
+#moreBox{display:none;flex-direction:column;gap:10px}#moreBox.on{display:flex}   /* 추가 설정(워터마크): 평소에는 접어 둠 */
+#telBox{display:none;flex-direction:column;gap:10px}#telBox.show{display:flex}
+#tel{width:100%;font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);text-align:center;letter-spacing:.04em}
+#pw{flex:1;min-width:0;font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:11px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);letter-spacing:.04em}
+#pwShow{flex:none}
+#askBox{display:none;border:1px solid #ffb454;border-radius:12px;padding:10px 12px;background:rgba(255,180,84,.1);color:#ffd8a8;font-weight:600}#askBox.show{display:block}#askBox .row{margin-top:8px}
+#recBar{display:none;position:sticky;top:0;z-index:60;margin:0 0 8px;padding:9px 12px;background:#c62828;color:#fff;font-size:14px;font-weight:700;text-align:center;word-break:keep-all}#recBar.on{display:block}
+#onBox{display:flex;flex-direction:column;gap:10px}#onBox.hide{display:none}
+.res{font-size:13px;color:var(--warn);min-height:18px}
+/* 맨 위 안내문: 노란색 블링크 (시청 페이지 watch.html 과 같은 모양). 시작할 때 ID 칸으로 화면이 내려가도 보이게 맨 위에 붙임 */
+.top-note{position:sticky;top:0;z-index:50;margin:0;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--s1);border-bottom:1px solid var(--line2);text-align:center;word-break:keep-all}
+.top-note span{color:#ffe600;font-size:16px;font-weight:700;animation:noteBlink 1.6s infinite}
+@keyframes noteBlink{0%,60%{opacity:1}75%,85%{opacity:.12}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.top-note span{animation:none}}
+/* 열린 지 3분 후: 노란색 블링크 안내문 -> 회색 non-블링크 (발열 감소) */
+body.calm #link,body.calm #note,body.calm #telTitle,body.calm .top-note span{animation:none!important;opacity:1!important;color:#8b9099!important}
+body.calm #telSave{animation:none!important;opacity:1!important;background:#4a4e57!important;border-color:#4a4e57!important;color:#c9cdd4!important}
+/* PC 안내 */
+#pc{display:none;max-width:520px;margin:12vh auto 0;padding:0 16px;text-align:center}
+#pc .card{align-items:center;text-align:center;padding:26px 20px}
+#pc h2{margin:0;font-size:20px}
+#pc p{margin:0;color:#c9ced8}
+#pc a.home{color:var(--dim);font-size:13px}
+body.pc main{display:none}body.pc #pc{display:block}
+/* 절전 화면: 화면은 켜진 채 까맣게 덮음 (송출은 계속) */
+#sleep{display:none;position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:#000;z-index:100;cursor:none;-webkit-tap-highlight-color:transparent}
+#sleep.on{display:block}
+#sleepTxt{position:absolute;transform:translate(-50%,-50%);color:#2c2c2c;font-size:13px;font-weight:600;white-space:nowrap;transition:left 2s,top 2s}
+/* 시작 안내 (정적 HTML, 오래된 폰용: inset·gap·변수·max() 안 씀) */
+#jwGuide{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#0a0b0e;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#eef0f4;font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:left}
+#jwGuide .g-in{max-width:560px;margin:0 auto;padding:16px 14px 24px}
+#jwGuide .g-card{background:#111318;border:1px solid #2a2d33;border-radius:16px;padding:18px}
+#jwGuide h2{margin:0 0 12px;font-size:19px;font-weight:700;color:#eef0f4}
+#jwGuide p{margin:0 0 12px;color:#c9ced8;font-size:14px}
+#jwGuide ol{margin:0 0 12px;padding-left:22px;font-size:14px;color:#c9ced8}
+#jwGuide li{margin-bottom:12px}
+#jwGuide li b{color:#eef0f4}#jwGuide li.warn{color:#ffd8a8}#jwGuide li.warn b{color:#ffb454}
+#jwGuide button{display:block;width:100%;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;border-radius:12px;background:#eef0f4;color:#0a0b0e;border:0;margin:0 0 12px}
+#jwGuide button.last{margin:4px 0 0}
+#jwGuide.on{display:block}
+/* 촬영 화면 우상단 [주의사항] 버튼 */
+#noteBtn{position:absolute;top:8px;right:8px;z-index:5;flex:none;min-height:0;padding:5px 12px;font-size:12px;font-weight:700;border-radius:20px;background:rgba(10,11,14,.6);border:1px solid #ffb454;color:#ffd8a8}
+#oldMsg{display:none;margin:12px;padding:14px;border:1px solid #ffb454;border-radius:12px;color:#ffd8a8;font-size:14px}
+</style>
+</head>
+<body>
+<script>var jwLegacy=true,jwBuild='2026-12-31 14:33 (KST)';</script>
+<!-- 주의사항 (정적 HTML). 촬영 화면 우상단 [주의사항] 버튼으로 열고, 맨 위·맨 아래 [확인 · 돌아가기] 버튼으로 닫음 -->
+<div id="jwGuide"><div class="g-in"><div class="g-card">
+<button type="button" onclick="jwGuideClose()">OK · Go back</button>
+<h2>📱 Important notes · Please read</h2>
+<p>To use a spare phone as a CCTV or Home Cam for a long time, please check the items below first.</p>
+<ol>
+<li><b>Password</b> — Only people who know the camera ID and password can watch this camera. Use a password that others cannot guess, share it only with people you choose, and do not film anyone without their consent.</li>
+<li class="warn"><b>Battery safety</b> — Leaving a phone plugged in 24 hours a day can make an old battery swell. If your phone has a charge limit (for example 80%), turn it on. Do not use a phone with a swollen battery or a lifted back cover. Keep it somewhere that does not get hot, away from flammable objects. If it feels hot to the touch, unplug the charger right away and stop using it.</li>
+<li><b>Old phones</b> — Very old smartphones may no longer receive updates, so live video may not work. Update Chrome (Android) or Safari (iPhone) to the latest version.</li>
+<li><b>Keep the screen on</b> — This page works properly only while this screen stays on and is not interrupted by other apps. While streaming, [🌙 Sleep screen] covers the screen in black, which helps the battery and screen last longer. On Android, if the video floats in a small window (PIP), streaming continues while you use other apps. Do not close the small window.</li>
+<li><b>Recovery from interruptions</b> — If Wi-Fi drops briefly, it reconnects automatically. But if the phone is turned off and on again, you must open this page again. Set [Screen timeout] in the phone settings to the longest value.</li>
+<li><b>Turn off power saving</b> — Turn off [Power saving mode] on this phone. When it is on, this screen may stop.</li>
+</ol>
+<button type="button" class="last" onclick="jwGuideClose()">OK · Go back</button>
+</div></div></div>
+<div id="oldMsg">This browser does not support filming (for example an old Samsung Internet). Open this address in Chrome (Android) or Safari (iPhone). Updating Chrome to the latest version is even better.</div>
+<script>
+/* 구형 문법만 사용 (ES5). 페이지가 열리면 촬영 프로그램(ipcamMain)을 시작한다 */
+var jwT0=new Date().getTime(),jwErr=[],jwSdp=[],jwPcs=[],jwWss=[];
+/* ---- 진단 로그: 시간(초.밀리초)과 함께 최근 400줄 보관 ---- */
+function jwLog(m){try{var d=new Date().getTime()-jwT0;m=String(m);if(m.length>300)m=m.slice(0,300)+'…';jwErr.push('['+Math.floor(d/1000)+'.'+('00'+(d%1000)).slice(-3)+'] '+m);if(jwErr.length>400)jwErr.shift()}catch(e){}}
+window.onerror=function(m,u,l,c,er){jwLog('Error: '+m+' ('+String(u||'').split('/').pop()+' '+l+':'+c+')'+(er&&er.stack?' '+String(er.stack).split('\n').slice(0,3).join(' / '):''))};
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;jwLog('Promise error: '+(r&&(r.stack||r.message)||r))});
+/* console.log/info/warn/error 도 같이 기록 (PeerJS 가 여기에 오류를 남김) */
+(function(){var c=window.console;if(!c)return;['log','info','warn','error'].forEach(function(k){var o=c[k];if(!o)return;c[k]=function(){try{var a=[],i,x;for(i=0;i<arguments.length;i++){x=arguments[i];a.push(typeof x==='string'?x:(x&&x.message)||JSON.stringify(x))}jwLog('console.'+k+': '+a.join(' '))}catch(e){}try{o.apply(c,arguments)}catch(e){}}})})();
+/* ---- WebRTC 연결(RTCPeerConnection)·중계 서버(WebSocket)·카메라(getUserMedia)를 자동으로 기록 ---- */
+(function(){
+  var W=window;
+  function sdpLine(t){var r=[],a=String(t).split(/\r?\n/),i;for(i=0;i<a.length;i++){if(/^m=/.test(a[i])||/^a=(sctp|max-message|setup|ice-options)/.test(a[i]))r.push(a[i])}return r.join(' | ')}
+  W.jwSdpLog=function(label,text){try{jwSdp.push({l:label,s:String(text)});if(jwSdp.length>8)jwSdp.shift();jwLog('SDP '+label+': '+sdpLine(text))}catch(e){}};
+  function wrapP(P,k,after){var f=P[k];if(!f)return;P[k]=function(){var me=this,args=arguments,r;try{after.pre&&after.pre(me,args)}catch(e){}
+    r=f.apply(this,arguments);try{if(r&&r.then)r.then(function(v){try{after.ok&&after.ok(me,v,args)}catch(e){}},function(er){jwLog('pc#'+me._jn+' '+k+' failed: '+(er&&(er.name+': '+er.message)||er))})}catch(e){}return r}}
+  var O=W.RTCPeerConnection||W.webkitRTCPeerConnection;
+  if(O){try{
+    var P=O.prototype,n=0;
+    wrapP(P,'setLocalDescription',{pre:function(m,a){var d=a[0];if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' apply (local) '+d.type,d.sdp)},ok:function(m){jwLog('pc#'+m._jn+' setLocalDescription ok')}});
+    wrapP(P,'setRemoteDescription',{pre:function(m,a){var d=a[0];if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' apply (remote) '+d.type,d.sdp)},ok:function(m){jwLog('pc#'+m._jn+' setRemoteDescription ok')}});
+    wrapP(P,'createOffer',{ok:function(m,d){if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' created offer',d.sdp)}});
+    wrapP(P,'createAnswer',{ok:function(m,d){if(d&&d.sdp)jwSdpLog('pc#'+m._jn+' created answer',d.sdp)}});
+    wrapP(P,'addIceCandidate',{pre:function(m,a){var c=a[0];jwLog('pc#'+m._jn+' candidate (remote) '+(c&&c.candidate||JSON.stringify(c)))}});
+    ['addTrack','addStream','createDataChannel','close'].forEach(function(k){var f=P[k];if(!f)return;P[k]=function(){try{jwLog('pc#'+this._jn+' '+k+(k==='createDataChannel'?' '+arguments[0]:''))}catch(e){}return f.apply(this,arguments)}});
+    var init=function(pc,cfg){var id=++n,cnt={};pc._jn=id;jwPcs.push({id:id,pc:pc,cnt:cnt});if(jwPcs.length>6)jwPcs.shift();
+      jwLog('pc#'+id+' created config='+JSON.stringify(cfg));
+      ['signalingstatechange','iceconnectionstatechange','icegatheringstatechange','connectionstatechange','negotiationneeded','icecandidateerror'].forEach(function(e){
+        pc.addEventListener(e,function(x){jwLog('pc#'+id+' '+e+' → signaling='+pc.signalingState+' ice='+pc.iceConnectionState+' gathering='+pc.iceGatheringState+(pc.connectionState?' conn='+pc.connectionState:'')+(e==='icecandidateerror'&&x?' '+(x.errorCode||'')+' '+(x.errorText||'')+' '+(x.url||''):''))})});
+      pc.addEventListener('icecandidate',function(x){var c=x.candidate;if(!c){jwLog('pc#'+id+' candidate gathering done '+JSON.stringify(cnt));return}var m=/ typ (\w+)/.exec(c.candidate||'');var t=m?m[1]:'?';cnt[t]=(cnt[t]||0)+1;jwLog('pc#'+id+' candidate (local) '+c.candidate)});
+      pc.addEventListener('datachannel',function(x){var ch=x.channel;jwLog('pc#'+id+' data channel received '+ch.label+' '+ch.readyState);['open','close','error'].forEach(function(e){ch.addEventListener(e,function(){jwLog('pc#'+id+' data channel '+ch.label+' '+e+' '+ch.readyState)})})});
+      pc.addEventListener('track',function(x){jwLog('pc#'+id+' track '+(x.track&&x.track.kind))});
+      pc.addEventListener('addstream',function(){jwLog('pc#'+id+' addstream')})};
+    var Wp=function(cfg,cons){var pc=new O(cfg,cons);try{init(pc,cfg)}catch(e){jwLog('pc log error: '+e)}return pc};
+    Wp.prototype=O.prototype;for(var k in O){try{Wp[k]=O[k]}catch(e){}}
+    if(W.RTCPeerConnection)W.RTCPeerConnection=Wp;if(W.webkitRTCPeerConnection)W.webkitRTCPeerConnection=Wp;
+  /* 크롬 79 이하: 최신 크롬의 데이터 채널 SDP('UDP/DTLS/SCTP webrtc-datachannel')를 못 읽고 그 부분을 거부해 연결이 멈춤
+     → 받은 연결 정보를 옛 형식('DTLS/SCTP 5000' + sctpmap)으로 바꿔서 적용 (시험: 크롬 54~78 에서 연결 실패 → 이 변환으로 해결) */
+  try{var cm=/Chrome\/(\d+)/.exec(navigator.userAgent),P2=(W.RTCPeerConnection||W.webkitRTCPeerConnection||{}).prototype;
+    if(cm&&+cm[1]<80&&P2&&P2.setRemoteDescription&&W.RTCSessionDescription){var orig=P2.setRemoteDescription;
+      var fixSdp=function(sdp){sdp=sdp.split('UDP/DTLS/SCTP webrtc-datachannel').join('DTLS/SCTP 5000');
+        sdp=sdp.replace(/a=sctp-port:(\d+)/g,'a=sctpmap:$1 webrtc-datachannel 1024');return sdp.replace(/a=max-message-size:\d+\r?\n/g,'')};
+      P2.setRemoteDescription=function(d){try{if(d&&d.sdp&&d.sdp.indexOf('UDP/DTLS/SCTP')>=0){jwSdpLog('original (before conversion) '+d.type,d.sdp);d=new RTCSessionDescription({type:d.type,sdp:fixSdp(d.sdp)})}}catch(e){jwLog('SDP conversion failed: '+e)}
+        return orig.apply(this,[d].concat(Array.prototype.slice.call(arguments,1)))}}
+  }catch(e){jwLog('SDP conversion setup failed: '+e)}
+  }catch(e){jwLog('RTCPeerConnection logging setup failed: '+e)}}
+  var WS=W.WebSocket;
+  if(WS){try{
+    var wn=0;
+    var Ws=function(u,pr){var s=pr===undefined?new WS(u):new WS(u,pr);try{var id=++wn;jwWss.push({id:id,s:s,u:String(u)});if(jwWss.length>4)jwWss.shift();jwLog('ws#'+id+' connecting '+String(u).slice(0,140));
+      s.addEventListener('open',function(){jwLog('ws#'+id+' open')});
+      s.addEventListener('close',function(e){jwLog('ws#'+id+' closed code='+e.code+' reason='+e.reason+' clean='+e.wasClean)});
+      s.addEventListener('error',function(){jwLog('ws#'+id+' error')});
+      s.addEventListener('message',function(e){var t=e.data;try{var o=JSON.parse(t);if(o.type==='HEARTBEAT')return;t=o.type+(o.src?' from '+o.src:'')+(o.dst?' to '+o.dst:'')+(o.type==='ERROR'||o.type==='ID-TAKEN'||o.type==='INVALID-KEY'?' '+JSON.stringify(o.payload):'')}catch(x){t=String(t).slice(0,80)}jwLog('ws#'+id+' server→ '+t)});
+      var os=s.send;s.send=function(d){try{var o=JSON.parse(d);if(o.type!=='HEARTBEAT')jwLog('ws#'+id+' to server '+o.type+(o.dst?' to '+o.dst:''))}catch(x){}return os.apply(s,arguments)}}catch(e){jwLog('ws log error: '+e)}return s};
+    Ws.prototype=WS.prototype;Ws.CONNECTING=0;Ws.OPEN=1;Ws.CLOSING=2;Ws.CLOSED=3;W.WebSocket=Ws;
+  }catch(e){jwLog('WebSocket logging setup failed: '+e)}}
+  try{var md=navigator.mediaDevices;if(md&&md.getUserMedia){var og=md.getUserMedia;md.getUserMedia=function(c){jwLog('getUserMedia request '+JSON.stringify(c));var r=og.apply(md,arguments);r.then(function(st){jwLog('getUserMedia ok: '+st.getTracks().map(function(t){return t.kind+' "'+t.label+'" '+t.readyState}).join(', '))},function(e){jwLog('getUserMedia failed: '+e.name+' '+e.message)});return r}}}catch(e){}
+  try{var CS=W.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;if(CS){HTMLCanvasElement.prototype.captureStream=function(f){var r=CS.apply(this,arguments);W.jwCanvas=this;W.jwOut=r;jwLog('captureStream fps='+f+' canvas '+this.width+'x'+this.height+' video tracks '+r.getVideoTracks().length);return r}}}catch(e){}
+})();
+/* 최신 문법(async·화살표·class)을 못 읽는 오래된 브라우저는 구형 문법 버전(legacy.html)으로 이동 */
+if(!window.jwLegacy){try{new Function('async function f(){await 1}var g=()=>1;class A{}var o={a:1},q=null;q?.a;({...o});')}catch(e){location.replace('legacy.html?t='+new Date().getTime()+(location.search?'&'+location.search.slice(1):'')+location.hash)}}
+/* 진단 정보: 문제가 생기면 [진단 정보]에 나온 글을 알려 주세요 */
+function jwDiag(){
+  var w=window,n=navigator,t=[],i;
+  function y(k,v){t.push(k+': '+(v?'yes':'no'))}
+  t.push('===== Environment =====');
+  t.push('Page: '+(w.jwLegacy?'legacy version':'standard version')+' · build '+(w.jwBuild||'-')+' · file modified '+document.lastModified);
+  t.push('UA: '+n.userAgent);
+  t.push('Language '+n.language+' · platform '+n.platform+' · online '+n.onLine+' · time zone UTC'+(-new Date().getTimezoneOffset()/60));
+  t.push('Screen '+screen.width+'x'+screen.height+' · window '+w.innerWidth+'x'+w.innerHeight+' · DPR '+w.devicePixelRatio);
+  var cn=n.connection||n.webkitConnection||n.mozConnection;if(cn)t.push('Network '+cn.type+' '+cn.effectiveType+' '+cn.downlink+'Mbps rtt '+cn.rtt);
+  t.push('Address: '+location.href);
+  t.push('Elapsed '+Math.round((new Date().getTime()-jwT0)/1000)+'s');
+  t.push('===== Features =====');
+  y('Promise',typeof Promise!=='undefined');
+  y('Map',typeof Map!=='undefined');
+  y('Worker',typeof Worker!=='undefined');
+  y('OffscreenCanvas',typeof OffscreenCanvas!=='undefined');
+  y('WebSocket',typeof WebSocket!=='undefined');
+  y('getUserMedia (new)',!!(n.mediaDevices&&n.mediaDevices.getUserMedia));
+  y('getUserMedia (old)',!!(n.getUserMedia||n.webkitGetUserMedia||n.mozGetUserMedia));
+  y('RTCPeerConnection',!!(w.RTCPeerConnection||w.webkitRTCPeerConnection));
+  y('canvas.captureStream',!!(w.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream));
+  y('wakeLock',!!n.wakeLock);
+  y('https',location.protocol==='https:');
+  t.push('Peer (connection library): '+typeof Peer+' · qrcode: '+typeof qrcode+' · ipcamMain: '+(typeof ipcamMain));
+  t.push('===== Video streaming state =====');
+  try{var cv=w.jwCanvas,o=w.jwOut,vv=document.getElementById('v'),tr=o&&o.getVideoTracks()[0],px='-';
+    if(cv&&cv.width>0&&cv.height>0){try{var dd=cv.getContext('2d').getImageData(Math.floor(cv.width/2),Math.floor(cv.height/2),1,1).data;px=dd[0]+','+dd[1]+','+dd[2]+','+dd[3]}catch(e){px='read failed'}}
+    t.push('output canvas '+(cv?cv.width+'x'+cv.height:'none')+' · center pixel (RGBA) '+px);
+    t.push('output track '+(tr?'readyState='+tr.readyState+' enabled='+tr.enabled+' muted='+tr.muted:'none'));
+    t.push('camera video '+(vv?vv.videoWidth+'x'+vv.videoHeight+' readyState='+vv.readyState+' paused='+vv.paused+' time='+Math.round(vv.currentTime*10)/10+' track='+(vv.srcObject?vv.srcObject.getVideoTracks().map(function(k){return k.readyState+(k.muted?'(muted)':'')}).join(','):'none'):'none'))
+  }catch(e){t.push('Could not read streaming state: '+e)}
+  t.push('===== Relay server (WebSocket) =====');
+  if(!jwWss.length)t.push('none');
+  for(i=0;i<jwWss.length;i++){try{t.push('ws#'+jwWss[i].id+' readyState='+jwWss[i].s.readyState+' (0=connecting 1=open 2=closing 3=closed) '+jwWss[i].u.slice(0,110))}catch(e){}}
+  t.push('===== WebRTC connections (PeerConnection), current state =====');
+  if(!jwPcs.length)t.push('none');
+  for(i=0;i<jwPcs.length;i++){try{var pc=jwPcs[i].pc;t.push('pc#'+jwPcs[i].id+' signaling='+pc.signalingState+' ice='+pc.iceConnectionState+' gathering='+pc.iceGatheringState+(pc.connectionState?' conn='+pc.connectionState:'')+' local='+(pc.localDescription&&pc.localDescription.type||'-')+' remote='+(pc.remoteDescription&&pc.remoteDescription.type||'-')+' candidates '+JSON.stringify(jwPcs[i].cnt))}catch(e){}}
+  t.push('===== Log (in time order, last '+jwErr.length+' lines) =====');
+  t.push(jwErr.length?jwErr.join('\n'):'none');
+  t.push('===== Full SDP (last '+jwSdp.length+') =====');
+  for(i=0;i<jwSdp.length;i++){t.push('--- '+jwSdp[i].l+' ---');t.push(jwSdp[i].s.replace(/\r/g,''))}
+  return t.join('\n');
+}
+/* 진단 정보: 평소에는 접어 두고 [진단 정보]를 누르면 펴짐. 펴 있는 동안만 2초마다 새로 고침 */
+var jwDiagOn=false;
+function jwDiagSet(on){jwDiagOn=on;var d=document.getElementById('diag'),m=document.getElementById('diagMore'),b=document.getElementById('diagBtn'),i=document.getElementById('diagInfo');if(!d)return;if(on)d.textContent=jwDiag();d.style.display=on?'block':'none';if(m)m.style.display=on?'inline':'none';if(b)b.textContent='Diagnostics '+(on?'▲':'▼');if(i&&!on)i.style.display='none'}
+function jwShowDiag(){jwDiagSet(true)}
+function jwToggleDiag(){jwDiagSet(!jwDiagOn)}
+function jwCopyDiag(a){var t=document.createElement('textarea'),ok=false;t.value=jwDiag();t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);a.textContent=ok?'Copied':'Copy failed'}
+/* 진단 정보 메일 보내기: 공유 기능이 되면 파일로 첨부해 메일 앱을 열고, 안 되면 파일 저장 + 메일 본문에 앞부분 넣기 */
+function jwMailDiag(a){var t=jwDiag(),fn='ipcam-diag.txt',to='contact@jwsft.com',sub='Home Cam diagnostics ('+(window.jwBuild||'')+')';
+  function fallback(){var done=false;
+    try{var b=new Blob([t],{type:'text/plain'}),u=(window.URL||window.webkitURL).createObjectURL(b),l=document.createElement('a');l.href=u;l.download=fn;l.style.display='none';document.body.appendChild(l);l.click();document.body.removeChild(l);done=true}catch(e){}
+    a.textContent=done?'File saved - attach it to your email':'Put into the email body';
+    setTimeout(function(){location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent((done?'(Please attach the saved '+fn+' file)\n\n':'')+t.slice(0,1200))},700)}
+  try{if(window.File&&navigator.canShare&&navigator.share){var f=new File([t],fn,{type:'text/plain'});
+      if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:sub,text:'Home Cam diagnostics ('+to+')'}).then(function(){a.textContent='Shared'},function(e){if(e&&e.name!=='AbortError')fallback()});return}}}catch(e){}
+  fallback()}
+/* 진단 정보를 PC에서 보기: ntfy.sh(무료 공개 서비스)에 코드별 비밀 주소로 나눠 올리고, PC에서 diag.html 에 코드를 넣어 읽음 */
+function jwPcDiag(a){var code='';try{code=localStorage.getItem('jwDiagCode')||''}catch(e){}
+  if(!/^[a-z0-9]{8}$/.test(code)){var cs='abcdefghjkmnpqrstuvwxyz23456789';code='';for(var i=0;i<8;i++)code+=cs.charAt(Math.floor(Math.random()*cs.length));try{localStorage.setItem('jwDiagCode',code)}catch(e){}}
+  var t=jwDiag(),id=(new Date().getTime()).toString(36),parts=[],cur='',bytes=0;
+  for(var i=0;i<t.length;i++){var c=t.charAt(i),n=c.charCodeAt(0)<128?1:(c.charCodeAt(0)<2048?2:3);if(bytes+n>3000){parts.push(cur);cur='';bytes=0}cur+=c;bytes+=n}
+  parts.push(cur);if(parts.length>40)parts=parts.slice(0,20).concat(parts.slice(parts.length-20));
+  var info=document.getElementById('diagInfo'),k=0,N=parts.length,url='https://ntfy.sh/jwdiag-'+code;
+  function say(m){if(info){info.style.display='block';info.textContent=m}}
+  say('Sending… (0/'+N+')');
+  function next(){if(k>=N){a.textContent='View on PC';say('Sent. Open jwsft.github.io/en/IPcam/diag.html in Chrome on a PC and enter the code '+code+' (the data goes through ntfy.sh and disappears after 12 hours)');return}
+    var x=new XMLHttpRequest();x.open('POST',url,true);x.setRequestHeader('Content-Type','text/plain;charset=UTF-8');
+    x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status>=200&&x.status<300){k++;say('Sending… ('+k+'/'+N+')');next()}else{say('Could not send (status '+x.status+'). Check your internet connection. Parts sent: '+k+'/'+N)}};
+    try{x.send('['+id+' '+(k+1)+'/'+N+']\n'+parts[k])}catch(e){say('Could not send: '+e)}}
+  next()}
+setInterval(function(){if(jwDiagOn)jwShowDiag()},2000);
+/* 주의사항 열기·닫기 (닫으면 원래 화면 위치로 돌아옴) */
+var jwGuideY=0;
+/* [추가 설정] 펴기·접기 (워터마크). v 를 주면 그 상태로, 없으면 반대로 */
+function jwMore(v){var b=document.getElementById('moreBox'),t=document.getElementById('moreBtn');if(!b||!t)return;if(typeof v!=='boolean')v=b.className!=='on';b.className=v?'on':'';t.setAttribute('aria-expanded',v?'true':'false');t.textContent='More settings (watermark) '+(v?'▲':'▼')}
+function jwGuideOpen(){var g=document.getElementById('jwGuide');if(!g)return;jwGuideY=window.pageYOffset||0;g.scrollTop=0;g.className='on'}
+function jwGuideClose(){var g=document.getElementById('jwGuide');if(g)g.className='';window.scrollTo(0,jwGuideY)}
+/* 페이지가 열리면 바로 촬영 프로그램 시작 (주의사항은 [주의사항] 버튼으로 언제든 확인) */
+var jwStarted=false;
+function jwStart(){
+  if(jwStarted)return;jwStarted=true;
+  function go(){
+    /* 카메라(getUserMedia)와 영상 송출(captureStream)을 못 쓰는 브라우저는 시작하지 않고 안내만 보여 줌 */
+    var ok=typeof ipcamMain==='function'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.captureStream;
+    if(ok){ipcamMain()}
+    else{document.getElementById('oldMsg').style.display='block';jwShowDiag()}
+  }
+  if(document.readyState==='complete')go();else window.addEventListener('load',go);
+}
+jwStart();
+</script>
+<p class="top-note"><span>This is the [Home Cam live camera] page. Keep this page open on the phone that will film, and watch live from another phone (or PC)</span></p>
+<header>
+  <h1>📡 Home Cam <span id="ver">v14</span></h1>
+  <a href="../">JungWoo (情友) Software</a>
+</header>
+
+<div id="pc">
+  <div class="card">
+    <h2>📱 Phone-only feature</h2>
+    <p>Home Cam lets you watch a phone's camera live on another device.<br>It does not run in a PC browser.</p>
+    <p>Open the address below in your phone's browser, or scan the QR code.</p>
+    <div id="pcQr"></div>
+    <div class="lnk" id="pcUrl">https://jwsft.github.io/en/IPcam/</div>
+    <a class="home" href="../">← Back to homepage</a>
+  </div>
+</div>
+
+<div id="recBar">🔴 This phone is filming now · its camera video is being sent live over the internet</div>
+<main>
+  <div id="stage">
+    <video id="v" autoplay playsinline muted></video>
+    <span id="badge">📡 Preparing</span>
+    <button type="button" id="noteBtn" onclick="jwGuideOpen()">⚠ Notes</button>
+    <div id="msg"><div id="msgTxt">Starting the camera…</div><button class="pri" id="startBtn" style="flex:none;padding:12px 28px;border-radius:30px">Start camera</button></div>
+  </div>
+  <div class="card ic">
+    <div id="telBox">
+      <div id="telTitle">Choose a camera ID and a password. The ID is released as soon as filming ends, so you must register it again every time.</div>
+      <div class="hint">· Combine English letters and digits<br>· At least 8 characters (up to 20)<br>· The only special character you can type is '-', and it is removed from the actual ID (e.g. my-cam-2024 → mycam2024)</div>
+      <input type="text" id="tel" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. mycam2024" maxlength="20">
+      <label for="pw">🔒 Password (required)</label>
+      <div class="row"><input type="password" id="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" placeholder="6–32 characters"><button type="button" id="pwShow">Show</button></div>
+      <div class="hint">Viewers must enter the camera ID and this password. The password is never sent anywhere. If you change it, everyone watching is disconnected.</div>
+      <button type="button" id="moreBtn" style="flex:none" aria-expanded="false" aria-controls="moreBox" onclick="jwMore()">More settings (watermark) ▼</button>
+      <div id="moreBox">
+      <label for="wmUser">Custom watermark text (leave blank for none)</label>
+      <input type="text" id="wmUser" autocomplete="off" spellcheck="false" maxlength="30" placeholder="e.g. Front door">
+      <label>Watermark position</label>
+      <div class="row"><label class="seg"><input type="radio" name="wmPos" value="top" checked>Top</label><label class="seg"><input type="radio" name="wmPos" value="mid">Middle</label></div>
+      <div class="hint">The text is burned into the video, horizontally centered at the top or in the middle.</div>
+      </div>
+      <div class="row"><button class="pri" id="telSave">OK</button><button id="telCancel">Cancel</button></div>
+    </div>
+    <div id="onBox">
+    <div id="askBox"><div id="askTxt"></div><div class="row"><button class="pri" id="askYes">Allow</button><button id="askNo">Deny</button></div></div>
+    <div id="state">Preparing…</div>
+    <div class="kv"><span id="cidLbl">Camera ID</span><b id="cid">-</b></div>
+    <div class="lnk" id="link" style="font-size:15px;font-weight:600;text-align:center">-</div>
+    <div class="row"><button class="pri" id="copyBtn">Copy camera address</button><button id="shareBtn">Share camera</button></div>
+    <div class="row"><button type="button" class="pri" id="qrBtn">🔳 Show QR code (ID + password)</button></div>
+    <div class="hint" id="note">· Viewing phone: enter the camera ID and password above in the CamMaster [Viewer]<br>· PC or browser: open the address above and enter the password (or use [Share camera])<br>· It connects over the internet even on a different Wi-Fi. Only people who know the camera ID and password can watch.<br>· Works only while this screen stays on.</div>
+    <div class="row"><button id="flipBtn">Rear camera</button><button id="telEdit">Change settings</button></div>
+    <div class="row"><button id="hiBtn">High resolution: Off (720p)</button></div>
+    <div class="row"><button id="ctlBtn">Viewers can switch front/rear: Off</button></div>
+    <div class="hint" id="ctlHint"></div>
+    <div class="row"><button id="sleepBtn">🌙 Sleep screen</button></div>
+    </div>
+    <div id="res" class="res"></div>
+  </div>
+</main>
+<div id="qrBox"><div class="q-in"><h2>🔳 QR code for viewing</h2><p>Scan this QR code with the camera of the viewing phone and tap the link. You can watch right away without typing the ID and password.</p><div id="qrImg"></div><div class="q-id">Camera ID <b id="qrId"></b></div><p class="q-warn">⚠ This QR code contains the password. Anyone who scans it can watch, so show it only to people you choose.</p><button type="button" id="qrClose">Close</button></div></div>
+<div id="sleep"><div id="sleepTxt">Streaming</div></div>
+
+<p style="text-align:center;margin:0 0 24px"><a href="#" id="diagBtn" onclick="jwToggleDiag();return false" style="color:#8b9099;font-size:12px">Diagnostics ▼</a><span id="diagMore" style="display:none"> &nbsp; <a href="#" onclick="jwCopyDiag(this);return false" style="color:#8b9099;font-size:12px">Copy</a> &nbsp; <a href="#" onclick="jwMailDiag(this);return false" style="color:#8b9099;font-size:12px">Send by email</a> &nbsp; <a href="#" onclick="jwPcDiag(this);return false" style="color:#8b9099;font-size:12px">View on PC</a></span></p>
+<div id="diagInfo" style="display:none;margin:0 12px 12px;padding:8px;border:1px solid #2a2d33;color:#e5c07b;font-size:12px;text-align:left;word-break:break-all"></div>
+<pre id="diag" style="display:none;margin:0 12px 24px;padding:10px;border:1px solid #2a2d33;color:#c9ced8;font-size:11px;text-align:left;white-space:pre-wrap;word-break:break-all"></pre>
+<script src="../../IPcam/legacy-polyfill.js?v=myb4owki"></script>
+<script src="../../IPcam/peerjs.legacy.js?v=myb4owki"></script>
+<script src="../../IPcam/qrcode.js"></script>
+<script>
+function _regenerator() { var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _createForOfIteratorHelper(e, t) { var _n = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n) { if (Array.isArray(e) || (_n = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n && (e = _n); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, i, u = !0; return { s: function s() { _n = _n.call(e); }, n: function n() { u = !0; var r = _n.next(); return r.done ? { done: !0 } : { value: r.value, done: u = !1 }; }, e: function e(r) { a = !0, i = r; }, f: function f() { try { if (!u) { var r = _n.return; if (null != r && (r = r.call(_n), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (a) throw i; } } }; }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ipcamMain() {
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var MAX_VIEWERS = 10;
+  var WM_USER = '',
+    WM_POS = 'top';
+  var store = {
+    get: function get(k) {
+      try {
+        return localStorage.getItem('jwipcam.' + k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set: function set(k, x) {
+      try {
+        localStorage.setItem('jwipcam.' + k, x);
+      } catch (e) {}
+    }
+  };
+  for (var _i = 0, _arr = ['tel', 'pw', 'maxv']; _i < _arr.length; _i++) {
+    var k = _arr[_i];
+    try {
+      localStorage.removeItem('jwipcam.' + k);
+    } catch (e) {}
+  }
+  function qrImg(box, text, cell) {
+    box.textContent = '';
+    box.classList.remove('show');
+    if (typeof qrcode === 'undefined') return;
+    try {
+      var q = qrcode(0, 'M');
+      q.addData(text);
+      q.make();
+      var img = document.createElement('img');
+      img.src = q.createDataURL(cell || 5, 2);
+      img.alt = 'QR code';
+      box.appendChild(img);
+      box.classList.add('show');
+    } catch (e) {}
+  }
+  var ua = navigator.userAgent || '';
+  var mobile = navigator.userAgentData && navigator.userAgentData.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  if (!mobile) {
+    document.body.classList.add('pc');
+    qrImg($('pcQr'), 'https://jwsft.github.io/en/IPcam/', 6);
+    return;
+  }
+  function rand(n) {
+    var abc = 'abcdefghijkmnpqrstuvwxyz23456789',
+      r = crypto.getRandomValues(new Uint32Array(n));
+    var s = '';
+    for (var i = 0; i < n; i++) s += abc[r[i] % abc.length];
+    return s;
+  }
+  var PAGE_URL = 'https://jwsft.github.io/en/IPcam/';
+  var TEL = store.get('tel') || '',
+    ID = '';
+  var SL = {
+    pwShort: 'Use a password of at least 6 characters.',
+    pwLong: 'A password can be up to 32 characters.',
+    pwEasy: 'This password is too easy. Choose one that others cannot guess.',
+    pwId: 'Use a password that is different from the camera ID.',
+    noPhone: 'Phone numbers can be used as a camera ID only in the CamMaster app. Please choose a text ID.',
+    needPhone: 'Use the phone number of this phone (or your phone) as the camera ID. e.g. 01012345678',
+    checking: 'Checking the password… (an old phone may take a few seconds)',
+    lockedCam: function lockedCam(m) {
+      return '⚠️ The password was wrong 5 times, so access is blocked for ' + m + ' min.';
+    },
+    askTxt: '👤 Someone wants to watch this camera. This phone cannot check passwords, so you must allow it yourself. Allow?',
+    manualNote: ' · ⚠️ This phone cannot check passwords, so you must tap [Allow] for each viewer',
+    badge: 'Filming',
+    shareNote: '🔒 Ask the camera owner for the password'
+  };
+  var jwSec = function () {
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Int32Array(64);
+    function blk(H, M) {
+      var a = H[0],
+        b = H[1],
+        c = H[2],
+        d = H[3],
+        e = H[4],
+        f = H[5],
+        g = H[6],
+        h = H[7];
+      for (var i = 0; i < 64; i++) {
+        var w = void 0;
+        if (i < 16) w = M[i];else {
+          var x = W[i - 15],
+            y = W[i - 2];
+          w = ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + W[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10) + W[i - 16] | 0;
+        }
+        W[i] = w;
+        var t1 = h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + K[i] + w | 0;
+        var t2 = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b ^ a & c ^ b & c) | 0;
+        h = g;
+        g = f;
+        f = e;
+        e = d + t1 | 0;
+        d = c;
+        c = b;
+        b = a;
+        a = t1 + t2 | 0;
+      }
+      H[0] = H[0] + a | 0;
+      H[1] = H[1] + b | 0;
+      H[2] = H[2] + c | 0;
+      H[3] = H[3] + d | 0;
+      H[4] = H[4] + e | 0;
+      H[5] = H[5] + f | 0;
+      H[6] = H[6] + g | 0;
+      H[7] = H[7] + h | 0;
+    }
+    var M = new Int32Array(16);
+    function run(H, buf) {
+      for (var o = 0; o < buf.length; o += 64) {
+        for (var j = 0; j < 16; j++) {
+          var p = o + j * 4;
+          M[j] = buf[p] << 24 | buf[p + 1] << 16 | buf[p + 2] << 8 | buf[p + 3];
+        }
+        blk(H, M);
+      }
+      return H;
+    }
+    function fin(st, data, pre) {
+      var H = new Int32Array(st),
+        len = data.length,
+        pl = Math.ceil((len + 9) / 64) * 64,
+        b = new Uint8Array(pl);
+      for (var i = 0; i < len; i++) b[i] = data[i];
+      b[len] = 128;
+      var bits = (pre + len) * 8;
+      b[pl - 4] = bits >>> 24 & 255;
+      b[pl - 3] = bits >>> 16 & 255;
+      b[pl - 2] = bits >>> 8 & 255;
+      b[pl - 1] = bits & 255;
+      return run(H, b);
+    }
+    function out(H) {
+      var o = [];
+      for (var i = 0; i < 8; i++) o.push(H[i] >>> 24 & 255, H[i] >>> 16 & 255, H[i] >>> 8 & 255, H[i] & 255);
+      return o;
+    }
+    function bytes(s) {
+      var u = unescape(encodeURIComponent(s)),
+        o = [];
+      for (var i = 0; i < u.length; i++) o.push(u.charCodeAt(i));
+      return o;
+    }
+    function hkey(key) {
+      if (key.length > 64) key = out(fin(IV, key, 0));
+      var ip = new Uint8Array(64),
+        op = new Uint8Array(64);
+      for (var i = 0; i < 64; i++) {
+        var _k = key[i] || 0;
+        ip[i] = _k ^ 54;
+        op[i] = _k ^ 92;
+      }
+      return {
+        i: run(new Int32Array(IV), ip),
+        o: run(new Int32Array(IV), op)
+      };
+    }
+    function hmac(hk, msg) {
+      return fin(hk.o, out(fin(hk.i, msg, 64)), 64);
+    }
+    function pbkdf2(pw, salt, iter, nb) {
+      var hk = hkey(bytes(pw)),
+        Hi = new Int32Array(8),
+        Ho = new Int32Array(8);
+      var res = [];
+      for (var j = 1; j <= nb; j++) {
+        var U = hmac(hk, salt.concat([j >>> 24 & 255, j >>> 16 & 255, j >>> 8 & 255, j & 255])),
+          T = new Int32Array(U);
+        for (var r = 1; r < iter; r++) {
+          Hi.set(hk.i);
+          for (var x = 0; x < 8; x++) M[x] = U[x];
+          M[8] = -2147483648;
+          for (var _x = 9; _x < 15; _x++) M[_x] = 0;
+          M[15] = 768;
+          blk(Hi, M);
+          Ho.set(hk.o);
+          for (var _x2 = 0; _x2 < 8; _x2++) M[_x2] = Hi[_x2];
+          M[8] = -2147483648;
+          for (var _x3 = 9; _x3 < 15; _x3++) M[_x3] = 0;
+          M[15] = 768;
+          blk(Ho, M);
+          for (var _x4 = 0; _x4 < 8; _x4++) {
+            U[_x4] = Ho[_x4];
+            T[_x4] ^= Ho[_x4];
+          }
+        }
+        res = res.concat(out(T));
+      }
+      return res;
+    }
+    function hex(a) {
+      var s = '';
+      for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+      return s;
+    }
+    var ABC = 'abcdefghijkmnpqrstuvwxyz23456789';
+    function keys(id, pw) {
+      var b = pbkdf2(pw, bytes('jwsft-ipcam|' + id), 100000, 2);
+      var a = '',
+        acc = 0,
+        n = 0;
+      for (var i = 0; i < 13; i++) {
+        acc = acc << 8 | b[i];
+        n += 8;
+        while (n >= 5) {
+          n -= 5;
+          a += ABC[acc >>> n & 31];
+        }
+        acc &= (1 << n) - 1;
+      }
+      return {
+        addr: 'jwcam-' + a.slice(0, 20),
+        k: hex(b.slice(16, 48))
+      };
+    }
+    function proof(kHex, nonce) {
+      var k = [];
+      for (var i = 0; i < kHex.length; i += 2) k.push(parseInt(kHex.substr(i, 2), 16));
+      return hex(out(hmac(hkey(k), bytes(String(nonce)))));
+    }
+    var COMMON = ['password', 'password1', 'qwerty', 'qwerty123', 'iloveyou', 'abc123', 'abcd1234', '1q2w3e', '1q2w3e4r', '1q2w3e4r5t', 'qwe123', 'asdasd', 'asdf1234', 'admin', 'admin123', 'letmein', 'welcome', 'sarang', 'saranghae', 'love1234', 'ipcam1', 'ipcam123'];
+    var SEQ = ['01234567890', '09876543210', 'abcdefghijklmnopqrstuvwxyz', 'zyxwvutsrqponmlkjihgfedcba', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    function weak(pw, id) {
+      if (pw.length < 6) return SL.pwShort;
+      if (pw.length > 32) return SL.pwLong;
+      var s = pw.toLowerCase(),
+        d = s.replace(/[\s-]/g, '');
+      if (/^(.)\1+$/.test(s) || /^(..)\1+$/.test(s) || /^(...)\1+$/.test(s) || COMMON.indexOf(s) >= 0) return SL.pwEasy;
+      for (var i = 0; i < SEQ.length; i++) if (SEQ[i].indexOf(s) >= 0) return SL.pwEasy;
+      if (id) {
+        var _i2 = String(id).toLowerCase(),
+          p = _i2.split('-')[0];
+        if (d === _i2.replace(/[\s-]/g, '') || /^\d{8,}$/.test(p) && d.indexOf(p.slice(-8)) >= 0) return SL.pwId;
+      }
+      return '';
+    }
+    return {
+      keys: keys,
+      proof: proof,
+      weak: weak
+    };
+  }();
+  var PW = store.get('pw') || '',
+    KEY = '',
+    MANUAL = false;
+  var ID_KIND = 'text';
+  function camKeys() {
+    try {
+      var r = jwSec.keys(TEL, PW);
+      ID = r.addr;
+      KEY = r.k;
+      MANUAL = false;
+    } catch (e) {
+      ID = 'jwcaml-' + TEL;
+      KEY = '';
+      MANUAL = true;
+    }
+  }
+  var pwFail = 0,
+    lockUntil = 0,
+    lockN = 0;
+  var askQ = [],
+    authed = [];
+  function kickAll() {
+    var _loop = function _loop() {
+      var c = authed[i];
+      try {
+        c.send({
+          pw: 'changed'
+        });
+      } catch (e) {}
+      setTimeout(function () {
+        try {
+          c.close();
+        } catch (e) {}
+      }, 500);
+    };
+    for (var i = 0; i < authed.length; i++) {
+      _loop();
+    }
+    authed.length = 0;
+  }
+  function askNext() {
+    var a = askQ[0];
+    $('askBox').classList.toggle('show', !!a);
+    if (a) $('askTxt').textContent = SL.askTxt;
+  }
+  function askEnd(ok) {
+    var a = askQ.shift();
+    if (a) {
+      if (ok && a.conn.open) {
+        a.ok();
+        a.go({
+          hello: 1
+        });
+      } else {
+        try {
+          a.conn.send('deny');
+        } catch (e) {}
+        setTimeout(function () {
+          try {
+            a.conn.close();
+          } catch (e) {}
+        }, 600);
+      }
+    }
+    askNext();
+  }
+  function jwGate(conn, onMsg) {
+    conn._ok = false;
+    var n = '';
+    var okd = function okd() {
+      conn._ok = true;
+      authed.push(conn);
+      conn.on('close', function () {
+        var i = authed.indexOf(conn);
+        if (i >= 0) authed.splice(i, 1);
+      });
+    };
+    var ask = function ask() {
+      var left = Math.ceil((lockUntil - Date.now()) / 1000);
+      if (left > 0) {
+        n = '';
+        try {
+          conn.send({
+            pw: 'locked',
+            sec: left
+          });
+        } catch (e) {}
+        setTimeout(function () {
+          try {
+            conn.close();
+          } catch (e) {}
+        }, 1500);
+        return;
+      }
+      if (MANUAL) {
+        try {
+          conn.send({
+            pw: 'manual'
+          });
+        } catch (e) {}
+        return;
+      }
+      n = rand(16);
+      try {
+        conn.send({
+          pw: 'need',
+          n: n,
+          left: 5 - pwFail
+        });
+      } catch (e) {}
+    };
+    conn.on('open', ask);
+    conn.on('data', function (d) {
+      if (conn._ok) {
+        onMsg(d);
+        return;
+      }
+      if (d && _typeof(d) === 'object' && typeof d.auth === 'string' && n && !MANUAL) {
+        var ok = d.auth === jwSec.proof(KEY, n);
+        n = '';
+        if (ok) {
+          okd();
+          pwFail = 0;
+          onMsg({
+            hello: 1
+          });
+          return;
+        }
+        if (++pwFail >= 5) {
+          pwFail = 0;
+          lockN++;
+          var m = Math.min(30, Math.pow(2, lockN - 1));
+          lockUntil = Date.now() + m * 60000;
+          $('res').textContent = SL.lockedCam(m);
+          ask();
+          return;
+        }
+        try {
+          conn.send({
+            pw: 'bad',
+            left: 5 - pwFail
+          });
+        } catch (e) {}
+        ask();
+        return;
+      }
+      if (MANUAL && d && _typeof(d) === 'object' && d.req) {
+        for (var i = 0; i < askQ.length; i++) if (askQ[i].conn === conn) return;
+        askQ.push({
+          conn: conn,
+          go: onMsg,
+          ok: okd
+        });
+        conn.on('close', function () {
+          for (var _i3 = 0; _i3 < askQ.length; _i3++) if (askQ[_i3].conn === conn) {
+            askQ.splice(_i3, 1);
+            askNext();
+            break;
+          }
+        });
+        askNext();
+        return;
+      }
+      if (!n) ask();
+    });
+  }
+  var link = function link() {
+    return PAGE_URL + TEL;
+  };
+  var telFmt = function telFmt(t) {
+    return t.length === 11 ? t.slice(0, 3) + '-' + t.slice(3, 7) + '-' + t.slice(7) : t.length === 10 ? t.slice(0, 3) + '-' + t.slice(3, 6) + '-' + t.slice(6) : t;
+  };
+  function telAsk(edit) {
+    $('telBox').classList.add('show');
+    $('onBox').classList.add('hide');
+    $('telCancel').style.display = edit && TEL ? '' : 'none';
+    $('tel').value = TEL;
+    $('pw').value = PW;
+    $('pw').type = 'password';
+    $('wmUser').value = WM_USER;
+    document.querySelector('input[name=wmPos][value=' + WM_POS + ']').checked = true;
+    jwMore(!!WM_USER);
+    $('res').textContent = '';
+    setTimeout(function () {
+      return $('tel').focus();
+    }, 100);
+  }
+  function telDone() {
+    $('telBox').classList.remove('show');
+    $('onBox').classList.remove('hide');
+  }
+  $('telSave').onclick = function () {
+    var raw = $('tel').value.trim().toLowerCase(),
+      t = raw.replace(/-/g, '');
+    if (!/^[a-z0-9-]+$/.test(raw)) {
+      $('res').textContent = 'Enter the camera ID with English letters and digits. (Only - is allowed as a special character, and it is removed from the actual ID)';
+      return;
+    }
+    if (t.length < 8 || t.length > 20) {
+      $('res').textContent = 'The camera ID must be 8–20 characters. (- is not counted)';
+      return;
+    }
+    if (!/[a-z]/.test(t) || !/\d/.test(t)) {
+      $('res').textContent = 'The camera ID must contain both letters and digits. e.g. mycam2024';
+      return;
+    }
+    var pw = $('pw').value,
+      pwe = jwSec.weak(pw, t);
+    if (pwe) {
+      $('res').textContent = pwe;
+      $('pw').focus();
+      return;
+    }
+    var mv = MAX_VIEWERS;
+    var wu = $('wmUser').value.trim().slice(0, 30),
+      wp = document.querySelector('input[name=wmPos]:checked').value;
+    var changed = t !== TEL || pw !== PW,
+      mvChanged = mv !== MAX_VIEWERS,
+      wmChanged = wu !== WM_USER || wp !== WM_POS;
+    TEL = t;
+    PW = pw;
+    WM_USER = wu;
+    WM_POS = wp;
+    telDone();
+    if (changed) {
+      kickAll();
+      ID = '';
+      ui(SL.checking);
+      setTimeout(function () {
+        camKeys();
+        startPeer();
+        ui();
+      }, 60);
+    } else if (!ID || !peer || peer.destroyed) {
+      camKeys();
+      startPeer();
+    }
+    ui();
+    $('res').textContent = changed ? 'Access address created.' : mvChanged ? 'Maximum viewers changed to ' + mv + '. (Current viewers are not affected)' : wmChanged ? 'Watermark changed.' : '';
+  };
+  $('tel').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('telSave').click();
+  });
+  $('pw').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('telSave').click();
+  });
+  $('pwShow').onclick = function () {
+    var p = $('pw');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  };
+  $('askYes').onclick = function () {
+    return askEnd(true);
+  };
+  $('askNo').onclick = function () {
+    return askEnd(false);
+  };
+  $('wmUser').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('telSave').click();
+  });
+  $('telCancel').onclick = function () {
+    telDone();
+    $('res').textContent = '';
+  };
+  $('telEdit').onclick = function () {
+    return telAsk(true);
+  };
+  var HIRES = false;
+  var stream = null,
+    facing = store.get('facing') || '',
+    peer = null,
+    ready = false,
+    last = '';
+  var viewers = new Map();
+  var v = $('v');
+  var bgW = null,
+    bgEnc = false,
+    bgN = 0;
+  var bgTick = new Map(),
+    bgJob = new Map();
+  try {
+    bgW = new Worker(URL.createObjectURL(new Blob(["\nconst T={};let c=null,x=null;\nonmessage=async e=>{const m=e.data;\n  if(m.t==='on'){T[m.id]=setInterval(()=>postMessage({t:'tick',id:m.id}),m.ms)}\n  else if(m.t==='off'){clearInterval(T[m.id]);delete T[m.id]}\n  else if(m.t==='enc'){let buf=null;\n    try{const b=m.bmp;if(!c){c=new OffscreenCanvas(b.width,b.height);x=c.getContext('2d')}\n      if(c.width!==b.width||c.height!==b.height){c.width=b.width;c.height=b.height}\n      x.drawImage(b,0,0);b.close();buf=await(await c.convertToBlob({type:'image/jpeg',quality:m.q})).arrayBuffer()}catch(_){buf=null}\n    postMessage({t:'jpg',id:m.id,buf},buf?[buf]:[])}\n};"], {
+      type: 'text/javascript'
+    })));
+    bgEnc = typeof OffscreenCanvas !== 'undefined' && !!OffscreenCanvas.prototype.convertToBlob && typeof createImageBitmap === 'function';
+    bgW.onmessage = function (e) {
+      var m = e.data;
+      if (m.t === 'tick') {
+        var f = bgTick.get(m.id);
+        if (f) f();
+      } else {
+        var _f = bgJob.get(m.id);
+        bgJob.delete(m.id);
+        if (_f) _f(m.buf);
+      }
+    };
+    bgW.onerror = function () {
+      var w = bgW;
+      bgW = null;
+      bgEnc = false;
+      try {
+        w.terminate();
+      } catch (e) {}
+      var _iterator = _createForOfIteratorHelper(bgTick.values()),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var f = _step.value;
+          f.iv = setInterval(f, f.ms);
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      var _iterator2 = _createForOfIteratorHelper(bgJob.values()),
+        _step2;
+      try {
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var _f2 = _step2.value;
+          _f2(null);
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+      bgJob.clear();
+    };
+  } catch (e) {
+    bgW = null;
+  }
+  function every(fn, ms) {
+    var id = ++bgN,
+      f = function f() {
+        return fn();
+      };
+    f.ms = ms;
+    bgTick.set(id, f);
+    if (bgW) bgW.postMessage({
+      t: 'on',
+      id: id,
+      ms: ms
+    });else f.iv = setInterval(f, ms);
+    return function () {
+      bgTick.delete(id);
+      clearInterval(f.iv);
+      if (bgW) bgW.postMessage({
+        t: 'off',
+        id: id
+      });
+    };
+  }
+  function toJpeg(_x5, _x6) {
+    return _toJpeg.apply(this, arguments);
+  }
+  function _toJpeg() {
+    _toJpeg = _asyncToGenerator(_regenerator().m(function _callee4(cv, q) {
+      var bmp, buf, b;
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.n) {
+          case 0:
+            if (!(bgW && bgEnc)) {
+              _context4.n = 4;
+              break;
+            }
+            _context4.n = 1;
+            return createImageBitmap(cv);
+          case 1:
+            bmp = _context4.v;
+            _context4.n = 2;
+            return new Promise(function (r) {
+              if (!bgW) {
+                r(null);
+                return;
+              }
+              var id = ++bgN;
+              bgJob.set(id, r);
+              bgW.postMessage({
+                t: 'enc',
+                id: id,
+                bmp: bmp,
+                q: q
+              }, [bmp]);
+            });
+          case 2:
+            buf = _context4.v;
+            if (!buf) {
+              _context4.n = 3;
+              break;
+            }
+            return _context4.a(2, buf);
+          case 3:
+            bgEnc = false;
+          case 4:
+            _context4.n = 5;
+            return new Promise(function (r) {
+              return cv.toBlob(r, 'image/jpeg', q);
+            });
+          case 5:
+            b = _context4.v;
+            if (b) {
+              _context4.n = 6;
+              break;
+            }
+            return _context4.a(2, null);
+          case 6:
+            if (!b.arrayBuffer) {
+              _context4.n = 7;
+              break;
+            }
+            return _context4.a(2, b.arrayBuffer());
+          case 7:
+            return _context4.a(2, new Promise(function (r) {
+              var f = new FileReader();
+              f.onload = function () {
+                return r(f.result);
+              };
+              f.onerror = function () {
+                return r(null);
+              };
+              f.readAsArrayBuffer(b);
+            }));
+        }
+      }, _callee4);
+    }));
+    return _toJpeg.apply(this, arguments);
+  }
+  var wc = document.createElement('canvas'),
+    wx = wc.getContext('2d');
+  wc.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1';
+  document.body.appendChild(wc);
+  var outStream = wc.captureStream(25);
+  var WM_TXT = 'JungWoo Software , https://jwsft.github.io/',
+    WM_FONT = '"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  var wmFs = 0,
+    wmKey = '';
+  var WM_SCALE = 0.75;
+  var ZOOM = 1,
+    zHw = null,
+    zT = null;
+  var zConns = new Set(),
+    ZMAX_DIG = 4;
+  function zoomMax() {
+    return zHw ? Math.max(1, Math.min(10, zHw.max / (zHw.min || 1))) : ZMAX_DIG;
+  }
+  function zoomMsg() {
+    return 'zoom:' + ZOOM.toFixed(2) + ':' + zoomMax().toFixed(1);
+  }
+  function zoomAll() {
+    zConns.forEach(function (c) {
+      try {
+        if (c.open) c.send(zoomMsg());
+      } catch (e) {}
+    });
+  }
+  function zoomHello(conn) {
+    zConns.add(conn);
+    conn.on('close', function () {
+      return zConns.delete(conn);
+    });
+    try {
+      conn.send(zoomMsg());
+    } catch (e) {}
+  }
+  function zoomApply() {
+    if (!zHw) return;
+    var t = stream && stream.getVideoTracks()[0];
+    if (!t) return;
+    var z = Math.min(zHw.max, Math.max(zHw.min, (zHw.min || 1) * ZOOM));
+    if (zHw.step) z = Math.round(z / zHw.step) * zHw.step;
+    t.applyConstraints({
+      advanced: [{
+        zoom: z
+      }]
+    }).catch(function (e) {
+      jwLog('Camera zoom failed → cropping the picture instead: ' + (e && (e.message || e)));
+      zHw = null;
+      zoomAll();
+    });
+  }
+  function zoomCam() {
+    zHw = null;
+    try {
+      var t = stream && stream.getVideoTracks()[0],
+        c = t && t.getCapabilities && t.getCapabilities();
+      if (c && c.zoom && c.zoom.max > c.zoom.min) zHw = c.zoom;
+    } catch (e) {}
+    if (ZOOM > zoomMax()) ZOOM = zoomMax();
+    zoomApply();
+    zoomAll();
+  }
+  function zoomSet(z) {
+    if (!(z > 0)) return;
+    ZOOM = Math.min(zoomMax(), Math.max(1, z));
+    if (!zT) zT = setTimeout(function () {
+      zT = null;
+      zoomApply();
+      zoomAll();
+    }, 80);
+  }
+  function wmDraw() {
+    if (!viewers.size) return;
+    var w = v.videoWidth,
+      h = v.videoHeight;
+    if (!w || !h) return;
+    if (wc.width !== w || wc.height !== h) {
+      wc.width = w;
+      wc.height = h;
+    }
+    if (!zHw && ZOOM > 1.01) {
+      var cw = w / ZOOM,
+        ch = h / ZOOM;
+      wx.drawImage(v, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, w, h);
+    } else wx.drawImage(v, 0, 0, w, h);
+    if (wmKey !== w + 'x' + h) {
+      var fs = Math.max(9, Math.round(h * 0.035 * WM_SCALE));
+      wx.font = '700 ' + fs + 'px ' + WM_FONT;
+      var tw = wx.measureText(WM_TXT).width;
+      if (tw > w * 0.94) fs = Math.max(8, Math.floor(fs * w * 0.94 / tw));
+      wmFs = fs;
+      wmKey = w + 'x' + h;
+    }
+    var d = new Date(),
+      z = function z(n) {
+        return ('0' + n).slice(-2);
+      };
+    var t2 = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+    var m = Math.round(wmFs * 0.6),
+      y3 = h - m,
+      y2 = y3 - Math.round(wmFs * 1.25),
+      y1 = y2 - Math.round(wmFs * 1.25);
+    wx.font = '700 ' + wmFs + 'px ' + WM_FONT;
+    wx.textBaseline = 'bottom';
+    wx.textAlign = 'left';
+    wx.lineJoin = 'round';
+    wx.lineWidth = Math.max(2, wmFs / 5);
+    wx.strokeStyle = 'rgba(0,0,0,.75)';
+    wx.fillStyle = 'rgba(255,255,255,.92)';
+    wx.strokeText(WM_TXT, m, y1);
+    wx.fillText(WM_TXT, m, y1);
+    wx.strokeText(t2, m, y2);
+    wx.fillText(t2, m, y2);
+    if (TEL) {
+      var t3 = 'ID:' + TEL;
+      wx.strokeText(t3, m, y3);
+      wx.fillText(t3, m, y3);
+    }
+    var cy = -1;
+    if (WM_USER) {
+      var ufs = Math.round(wmFs * 1.5 / WM_SCALE);
+      wx.font = '700 ' + ufs + 'px ' + WM_FONT;
+      var uw = wx.measureText(WM_USER).width;
+      if (uw > w * 0.94) {
+        ufs = Math.max(8, Math.floor(ufs * w * 0.94 / uw));
+        wx.font = '700 ' + ufs + 'px ' + WM_FONT;
+      }
+      wx.textAlign = 'center';
+      wx.textBaseline = WM_POS === 'mid' ? 'middle' : 'top';
+      wx.lineWidth = Math.max(2, ufs / 5);
+      var uy = WM_POS === 'mid' ? h / 2 : m;
+      wx.strokeText(WM_USER, w / 2, uy);
+      wx.fillText(WM_USER, w / 2, uy);
+      cy = WM_POS === 'mid' ? uy + ufs * 0.5 + Math.round(ufs * 0.3) : uy + Math.round(ufs * 1.3);
+    }
+    {
+      var cfs = Math.max(9, Math.round(wmFs * 1.3)),
+        ct = 'Viewers: ' + viewers.size;
+      wx.font = '700 ' + cfs + 'px ' + WM_FONT;
+      wx.textAlign = 'center';
+      wx.textBaseline = 'top';
+      wx.lineWidth = Math.max(2, cfs / 5);
+      if (cy < 0) cy = WM_POS === 'mid' ? Math.round(h / 2 - cfs / 2) : m;
+      wx.strokeText(ct, w / 2, cy);
+      wx.fillText(ct, w / 2, cy);
+    }
+  }
+  every(wmDraw, 42);
+  function ui(t) {
+    if (t) last = t;
+    if (!TEL) return;
+    var isTel = /^\d+$/.test(TEL);
+    $('cidLbl').textContent = isTel ? 'Phone number' : 'Camera ID';
+    $('flipBtn').textContent = facing === 'environment' ? 'Front camera' : 'Rear camera';
+    $('cid').textContent = isTel ? telFmt(TEL) : TEL;
+    if ($('link').textContent !== link()) {
+      $('link').textContent = link();
+    }
+    var st;
+    if (!ready) st = '⏳ ' + (last || 'Connecting to relay server…');else if (!stream) st = '⚠️ Camera is off · turn the camera on to stream';else st = '🟢 Streaming · ' + (viewers.size ? '👁 ' + viewers.size + ' watching' + (viewers.size >= MAX_VIEWERS ? ' (full)' : '') : 'Waiting for viewers');
+    $('state').textContent = st;
+    var on = ready && !!stream;
+    $('badge').classList.toggle('on', on);
+    $('recBar').classList.toggle('on', !!stream && !!ID);
+    if (MANUAL && ready) $('state').textContent += SL.manualNote;
+    if (on && !pipAuto) {
+      pipAuto = true;
+      enterPip();
+    }
+    $('badge').textContent = on ? '🔴 ' + SL.badge + (viewers.size ? ' · 👁 ' + viewers.size : '') : '📡 Preparing';
+  }
+  function showMsg(t) {
+    $('msg').classList.remove('hide');
+    $('msgTxt').textContent = t;
+    $('startBtn').textContent = 'Try again';
+  }
+  function camVideo() {
+    var c = HIRES ? {
+      width: {
+        ideal: 1920
+      },
+      height: {
+        ideal: 1080
+      },
+      frameRate: {
+        ideal: 30,
+        max: 30
+      }
+    } : {
+      width: {
+        ideal: 1280
+      },
+      height: {
+        ideal: 720
+      },
+      frameRate: {
+        ideal: 24,
+        max: 30
+      }
+    };
+    if (facing) c.facingMode = {
+      ideal: facing
+    };
+    return Object.keys(c).length ? c : true;
+  }
+  function startCam() {
+    return _startCam.apply(this, arguments);
+  }
+  function _startCam() {
+    _startCam = _asyncToGenerator(_regenerator().m(function _callee5() {
+      var fm, _t3;
+      return _regenerator().w(function (_context5) {
+        while (1) switch (_context5.p = _context5.n) {
+          case 0:
+            if (!(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
+              _context5.n = 1;
+              break;
+            }
+            showMsg('This browser does not support the camera.\nPlease use the latest version of Chrome or Safari.');
+            return _context5.a(2);
+          case 1:
+            if (stream) {
+              stream.getTracks().forEach(function (t) {
+                return t.stop();
+              });
+              stream = null;
+            }
+            _context5.p = 2;
+            _context5.n = 3;
+            return navigator.mediaDevices.getUserMedia({
+              video: camVideo(),
+              audio: false
+            });
+          case 3:
+            stream = _context5.v;
+            zoomCam();
+            try {
+              fm = stream.getVideoTracks()[0].getSettings().facingMode;
+              if (fm === 'user' || fm === 'environment') facing = fm;
+            } catch (e) {}
+            v.srcObject = stream;
+            _context5.n = 4;
+            return v.play().catch(function () {});
+          case 4:
+            $('msg').classList.add('hide');
+            stream.getVideoTracks()[0].onended = function () {
+              stream = null;
+              showMsg('The camera connection was lost.');
+              ui();
+            };
+            restream();
+            _context5.n = 6;
+            break;
+          case 5:
+            _context5.p = 5;
+            _t3 = _context5.v;
+            stream = null;
+            showMsg({
+              NotAllowedError: 'Camera permission was denied.\nIn the padlock icon (or settings) in the address bar, set Camera to "Allow", then tap [Try again].',
+              NotFoundError: 'No camera found.',
+              NotReadableError: 'Another app is using the camera.\nClose that app and tap [Try again].'
+            }[_t3.name] || 'Could not open the camera: ' + _t3.message);
+          case 6:
+            ui();
+          case 7:
+            return _context5.a(2);
+        }
+      }, _callee5, null, [[2, 5]]);
+    }));
+    return _startCam.apply(this, arguments);
+  }
+  var pipAuto = false;
+  function enterPip() {
+    return _enterPip.apply(this, arguments);
+  }
+  function _enterPip() {
+    _enterPip = _asyncToGenerator(_regenerator().m(function _callee6() {
+      var _t4;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.p = _context6.n) {
+          case 0:
+            _context6.p = 0;
+            if (!(document.pictureInPictureElement === v)) {
+              _context6.n = 1;
+              break;
+            }
+            return _context6.a(2);
+          case 1:
+            if (!(document.pictureInPictureEnabled && v.requestPictureInPicture)) {
+              _context6.n = 3;
+              break;
+            }
+            _context6.n = 2;
+            return v.requestPictureInPicture();
+          case 2:
+            _context6.n = 4;
+            break;
+          case 3:
+            if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) v.webkitSetPresentationMode('picture-in-picture');
+          case 4:
+            _context6.n = 6;
+            break;
+          case 5:
+            _context6.p = 5;
+            _t4 = _context6.v;
+            if (_t4 && _t4.name === 'NotAllowedError') document.addEventListener('click', function () {
+              return enterPip();
+            }, {
+              once: true
+            });
+          case 6:
+            return _context6.a(2);
+        }
+      }, _callee6, null, [[0, 5]]);
+    }));
+    return _enterPip.apply(this, arguments);
+  }
+  var keepView = false;
+  function restream() {
+    if (keepView) {
+      ui();
+      return;
+    }
+    var _iterator3 = _createForOfIteratorHelper(viewers),
+      _step3;
+    try {
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        var _step3$value = _slicedToArray(_step3.value, 2),
+          pid = _step3$value[0],
+          c = _step3$value[1];
+        if (c.jpeg) continue;
+        try {
+          c.close();
+        } catch (e) {}
+        viewers.delete(pid);
+      }
+    } catch (err) {
+      _iterator3.e(err);
+    } finally {
+      _iterator3.f();
+    }
+    ui();
+  }
+  var retryT = null;
+  function startPeer() {
+    clearTimeout(retryT);
+    if (!ID) return;
+    if (peer) {
+      try {
+        peer.destroy();
+      } catch (e) {}
+    }
+    ready = false;
+    viewers.clear();
+    if (typeof Peer === 'undefined') {
+      ui('Could not load the connection library');
+      return;
+    }
+    var dbg = jwLog;
+    dbg('Peer start ID=' + ID);
+    var p = peer = new Peer(ID, {
+      debug: 2,
+      config: {
+        iceServers: [{
+          urls: 'stun:stun.l.google.com:19302'
+        }, {
+          urls: 'stun:stun1.l.google.com:19302'
+        }]
+      }
+    });
+    ui('Connecting to relay server…');
+    p.on('open', function (id) {
+      dbg('Registered on relay server id=' + id + (p !== peer ? ' (old peer)' : ''));
+      if (p !== peer) return;
+      ready = true;
+      ui();
+    });
+    p.on('close', function () {
+      return dbg('peer closed');
+    });
+    p.on('connection', function (conn) {
+      dbg('Viewer connected: ' + conn.peer);
+      conn.on('open', function () {
+        return dbg('data connection open');
+      });
+      conn.on('error', function (er) {
+        return dbg('data connection error: ' + (er && (er.message || er.type) || er));
+      });
+      conn.on('close', function () {
+        return dbg('data connection closed');
+      });
+      var onMsg = function onMsg(d) {
+        dbg('data received: ' + (typeof d === 'string' ? d.slice(0, 30) : Object.prototype.toString.call(d)));
+        var wantJpeg = false,
+          txt = '';
+        try {
+          txt = typeof d === 'string' ? d : d instanceof ArrayBuffer ? new TextDecoder().decode(d) : '';
+          wantJpeg = txt.indexOf('"mode":"jpeg"') >= 0;
+        } catch (e) {}
+        if (wantJpeg) {
+          if (slotFree(conn)) startJpeg(conn);
+          return;
+        }
+        if (txt === 'flip') {
+          viewerFlip(conn);
+          return;
+        }
+        if (typeof d === 'string' && d.indexOf('zoom:') === 0) {
+          zoomSet(parseFloat(d.slice(5)));
+          return;
+        }
+        if (!stream) {
+          try {
+            conn.send('nocam');
+          } catch (e) {}
+          return;
+        }
+        if (!slotFree(conn)) return;
+        try {
+          var old = viewers.get(conn.peer);
+          if (old) {
+            try {
+              old.close();
+            } catch (e) {}
+          }
+          var call = p.call(conn.peer, outStream);
+          viewers.set(conn.peer, call);
+          ui();
+          zoomHello(conn);
+          ctlAdd(conn);
+          dbg('video call started (video tracks ' + outStream.getVideoTracks().length + ')');
+          var bye = function bye() {
+            if (viewers.get(conn.peer) === call) {
+              viewers.delete(conn.peer);
+              ui();
+            }
+          };
+          call.on('close', bye);
+          call.on('error', function (err) {
+            dbg('call error: ' + (err && (err.message || err.type) || err));
+            bye();
+          });
+          conn.on('close', bye);
+          var pc = call.peerConnection;
+          var dcT = null;
+          if (pc) pc.addEventListener('iceconnectionstatechange', function () {
+            var st = pc.iceConnectionState;
+            dbg('ICE: ' + st);
+            clearTimeout(dcT);
+            if (['failed', 'closed'].includes(st)) {
+              try {
+                call.close();
+              } catch (e) {}
+              bye();
+            } else if (st === 'disconnected') dcT = setTimeout(function () {
+              if (pc.iceConnectionState === 'disconnected') {
+                try {
+                  call.close();
+                } catch (e) {}
+                bye();
+              }
+            }, 5000);
+          });
+        } catch (e) {
+          dbg('call failed: ' + (e && (e.message || e)));
+        }
+      };
+      jwGate(conn, onMsg);
+    });
+    p.on('disconnected', function () {
+      if (p !== peer || p._taken) return;
+      ready = false;
+      ui('Relay server disconnected · reconnecting…');
+      setTimeout(function () {
+        try {
+          !p.destroyed && p.reconnect();
+        } catch (e) {}
+      }, 2000);
+    });
+    p.on('error', function (e) {
+      if (p !== peer) return;
+      dbg('peer error: ' + (e && (e.type || e.message)));
+      var t = e && e.type;
+      if (t === 'unavailable-id') {
+        p._taken = true;
+        ready = false;
+        ui('Another camera with the same camera ID and password is on right now (it may be a window you just closed) · retrying in 5 s · if it continues, change the password in [Change settings]');
+        retryT = setTimeout(startPeer, 5000);
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(t)) {
+        ready = false;
+        ui('Relay server connection error · retrying… (check your internet)');
+        retryT = setTimeout(startPeer, 5000);
+      } else if (t === 'browser-incompatible') {
+        ui('This browser does not support live video connections (WebRTC)');
+      }
+    });
+  }
+  var CTL = store.get('ctl') === '1',
+    flipping = false,
+    lastFlip = 0,
+    ctlConns = [];
+  function ctlSend(conn, t) {
+    try {
+      if (conn.open) conn.send(t);
+    } catch (e) {}
+  }
+  function ctlNow() {
+    return CTL ? 'ctl:1:' + (facing === 'environment' ? 'environment' : 'user') : 'ctl:0';
+  }
+  function ctlGo() {
+    ctlConns.forEach(function (c) {
+      if (c._jpeg) ctlSend(c, 'ctl:go');
+    });
+  }
+  function ctlAll() {
+    ctlConns.forEach(function (c) {
+      return ctlSend(c, ctlNow());
+    });
+  }
+  function ctlAdd(conn) {
+    if (ctlConns.indexOf(conn) < 0) {
+      ctlConns.push(conn);
+      var off = function off() {
+        ctlConns = ctlConns.filter(function (c) {
+          return c !== conn;
+        });
+      };
+      conn.on('close', off);
+      conn.on('error', off);
+    }
+    ctlSend(conn, ctlNow());
+  }
+  function ctlUi() {
+    $('ctlBtn').textContent = 'Viewers can switch front/rear: ' + (CTL ? 'Allowed' : 'Off');
+    $('ctlBtn').classList.toggle('pri', CTL);
+    $('ctlHint').textContent = CTL ? 'Anyone who is watching can switch this phone between the front and rear camera.' : 'When on, a [Front/Rear] button appears on the viewer screen.';
+  }
+  function viewerFlip(_x7) {
+    return _viewerFlip.apply(this, arguments);
+  }
+  function _viewerFlip() {
+    _viewerFlip = _asyncToGenerator(_regenerator().m(function _callee7(conn) {
+      var before, want, why, n, i, d, z, _t5, _t6;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.p = _context7.n) {
+          case 0:
+            if (!(!CTL || ctlConns.indexOf(conn) < 0)) {
+              _context7.n = 1;
+              break;
+            }
+            ctlSend(conn, 'ctl:0');
+            return _context7.a(2);
+          case 1:
+            if (!(flipping || Date.now() - lastFlip < 3000)) {
+              _context7.n = 2;
+              break;
+            }
+            ctlSend(conn, 'ctl:fail:wait');
+            return _context7.a(2);
+          case 2:
+            if (stream) {
+              _context7.n = 3;
+              break;
+            }
+            ctlSend(conn, 'ctl:fail:cam');
+            return _context7.a(2);
+          case 3:
+            if (!document.hidden) {
+              _context7.n = 4;
+              break;
+            }
+            ctlSend(conn, 'ctl:fail:hidden');
+            return _context7.a(2);
+          case 4:
+            flipping = true;
+            before = facing, want = before === 'environment' ? 'user' : 'environment';
+            why = '';
+            _context7.p = 5;
+            n = 2;
+            _context7.p = 6;
+            _context7.n = 7;
+            return navigator.mediaDevices.enumerateDevices();
+          case 7:
+            n = _context7.v.filter(function (d) {
+              return d.kind === 'videoinput';
+            }).length;
+            _context7.n = 9;
+            break;
+          case 8:
+            _context7.p = 8;
+            _t5 = _context7.v;
+          case 9:
+            if (!(n < 2)) {
+              _context7.n = 10;
+              break;
+            }
+            why = 'one';
+            _context7.n = 17;
+            break;
+          case 10:
+            if (!(!CTL || !stream)) {
+              _context7.n = 11;
+              break;
+            }
+            why = 'cam';
+            _context7.n = 17;
+            break;
+          case 11:
+            ctlGo();
+            keepView = true;
+            facing = want;
+            _context7.n = 12;
+            return startCam();
+          case 12:
+            if (!stream || facing !== want) why = 'cam';
+            i = 0;
+          case 13:
+            if (!(i < 4 && !stream)) {
+              _context7.n = 17;
+              break;
+            }
+            _context7.n = 14;
+            return new Promise(function (r) {
+              return setTimeout(r, 700);
+            });
+          case 14:
+            if (!stream) {
+              _context7.n = 15;
+              break;
+            }
+            return _context7.a(3, 17);
+          case 15:
+            facing = before;
+            _context7.n = 16;
+            return startCam();
+          case 16:
+            i++;
+            _context7.n = 13;
+            break;
+          case 17:
+            _context7.n = 19;
+            break;
+          case 18:
+            _context7.p = 18;
+            _t6 = _context7.v;
+            why = 'cam';
+            jwLog('Viewer camera switch error: ' + (_t6 && (_t6.message || _t6)));
+          case 19:
+            keepView = false;
+            flipping = false;
+            lastFlip = Date.now();
+            ui();
+            d = new Date(), z = function z(n) {
+              return String(n).length < 2 ? '0' + n : '' + n;
+            };
+            if (!why) $('res').textContent = 'A viewer switched to the ' + (facing === 'environment' ? 'rear' : 'front') + ' camera (' + z(d.getHours()) + ':' + z(d.getMinutes()) + ')';
+            jwLog('Viewer camera switch: ' + (why ? 'failed ' + why : facing));
+            if (why) ctlSend(conn, 'ctl:fail:' + why);
+            ctlAll();
+          case 20:
+            return _context7.a(2);
+        }
+      }, _callee7, null, [[6, 8], [5, 18]]);
+    }));
+    return _viewerFlip.apply(this, arguments);
+  }
+  function slotFree(conn) {
+    var _iterator4 = _createForOfIteratorHelper(viewers),
+      _step4;
+    try {
+      for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+        var _step4$value = _slicedToArray(_step4.value, 2),
+          pid = _step4$value[0],
+          c = _step4$value[1];
+        var st = c.peerConnection && c.peerConnection.iceConnectionState;
+        if (pid !== conn.peer && !['connected', 'completed', 'new', 'checking'].includes(st)) {
+          try {
+            c.close();
+          } catch (e) {}
+          viewers.delete(pid);
+        }
+      }
+    } catch (err) {
+      _iterator4.e(err);
+    } finally {
+      _iterator4.f();
+    }
+    if (viewers.size >= MAX_VIEWERS && !viewers.has(conn.peer)) {
+      try {
+        conn.send('busy');
+      } catch (e) {}
+      setTimeout(function () {
+        return conn.close();
+      }, 600);
+      return false;
+    }
+    return true;
+  }
+  var JPEG_Q = 0.7,
+    jpegFps = function jpegFps() {
+      return HIRES ? 20 : 15;
+    },
+    jpegMax = function jpegMax() {
+      return HIRES ? 960 : 640;
+    };
+  function startJpeg(conn) {
+    var old = viewers.get(conn.peer);
+    if (old) {
+      try {
+        old.close();
+      } catch (e) {}
+    }
+    var cv = document.createElement('canvas'),
+      cx = cv.getContext('2d');
+    var closed = false,
+      busy = false,
+      hello = false,
+      nocam = false,
+      stop = function stop() {},
+      dcT = null;
+    var vw = {
+      jpeg: true,
+      peerConnection: conn.peerConnection,
+      close: function close() {
+        closed = true;
+        stop();
+        try {
+          conn.close();
+        } catch (e) {}
+      }
+    };
+    var bye = function bye() {
+      closed = true;
+      stop();
+      if (viewers.get(conn.peer) === vw) {
+        viewers.delete(conn.peer);
+        ui();
+      }
+    };
+    stop = every(function () {
+      if (closed || busy) return;
+      var ch = conn.dataChannel;
+      if (!ch || ch.readyState !== 'open') return;
+      if (!stream || !v.videoWidth) {
+        if (!nocam && !flipping) {
+          nocam = true;
+          hello = false;
+          try {
+            conn.send('nocam');
+          } catch (e) {}
+        }
+        return;
+      }
+      nocam = false;
+      if (ch.bufferedAmount > 512 * 1024) return;
+      var sc = Math.min(1, jpegMax() / Math.max(v.videoWidth, v.videoHeight));
+      var w = Math.round(v.videoWidth * sc) & ~1,
+        h = Math.round(v.videoHeight * sc) & ~1;
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      if (wc.width !== v.videoWidth || wc.height !== v.videoHeight) return;
+      cx.drawImage(wc, 0, 0, w, h);
+      if (!hello) {
+        hello = true;
+        try {
+          conn.send(JSON.stringify({
+            type: 'hello',
+            w: w,
+            h: h,
+            fps: jpegFps()
+          }));
+        } catch (e) {}
+      }
+      busy = true;
+      toJpeg(cv, JPEG_Q).then(function (buf) {
+        busy = false;
+        if (buf && !closed) try {
+          conn.send(buf);
+        } catch (e) {}
+      }).catch(function () {
+        busy = false;
+      });
+    }, Math.round(1000 / jpegFps()));
+    viewers.set(conn.peer, vw);
+    ui();
+    conn._jpeg = true;
+    ctlAdd(conn);
+    conn.on('close', bye);
+    conn.on('error', bye);
+    var pc = conn.peerConnection;
+    if (pc) pc.addEventListener('iceconnectionstatechange', function () {
+      var st = pc.iceConnectionState;
+      clearTimeout(dcT);
+      if (['failed', 'closed'].includes(st)) {
+        vw.close();
+        bye();
+      } else if (st === 'disconnected') dcT = setTimeout(function () {
+        if (pc.iceConnectionState === 'disconnected') {
+          vw.close();
+          bye();
+        }
+      }, 5000);
+    });
+  }
+  setInterval(function () {
+    if (peer && !peer.destroyed && !peer.disconnected) {
+      try {
+        peer.socket && peer.socket.send({
+          type: 'HEARTBEAT'
+        });
+      } catch (e) {}
+    }
+  }, 5000);
+  var wake = null;
+  function keepAwake() {
+    return _keepAwake.apply(this, arguments);
+  }
+  function _keepAwake() {
+    _keepAwake = _asyncToGenerator(_regenerator().m(function _callee8() {
+      var _t7;
+      return _regenerator().w(function (_context8) {
+        while (1) switch (_context8.p = _context8.n) {
+          case 0:
+            if (!(!('wakeLock' in navigator) || document.visibilityState !== 'visible')) {
+              _context8.n = 1;
+              break;
+            }
+            return _context8.a(2);
+          case 1:
+            _context8.p = 1;
+            if (!(wake && !wake.released)) {
+              _context8.n = 2;
+              break;
+            }
+            return _context8.a(2);
+          case 2:
+            _context8.n = 3;
+            return navigator.wakeLock.request('screen');
+          case 3:
+            wake = _context8.v;
+            _context8.n = 5;
+            break;
+          case 4:
+            _context8.p = 4;
+            _t7 = _context8.v;
+          case 5:
+            return _context8.a(2);
+        }
+      }, _callee8, null, [[1, 4]]);
+    }));
+    return _keepAwake.apply(this, arguments);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    keepAwake();
+    if (!stream || stream.getVideoTracks().every(function (t) {
+      return t.readyState === 'ended';
+    })) startCam();
+    if (!ID) {} else if (!peer || peer.destroyed) startPeer();else if (peer.disconnected) {
+      try {
+        peer.reconnect();
+      } catch (e) {}
+    }
+  });
+  var copyTxt = function () {
+    var _copyTxt = _asyncToGenerator(_regenerator().m(function _callee(t) {
+      var a, _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
+          case 0:
+            _context.p = 0;
+            _context.n = 1;
+            return navigator.clipboard.writeText(t);
+          case 1:
+            _context.n = 3;
+            break;
+          case 2:
+            _context.p = 2;
+            _t = _context.v;
+            a = document.createElement('textarea');
+            a.value = t;
+            document.body.appendChild(a);
+            a.select();
+            document.execCommand('copy');
+            a.remove();
+          case 3:
+            return _context.a(2);
+        }
+      }, _callee, null, [[0, 2]]);
+    }));
+    function copyTxt(_x8) {
+      return _copyTxt.apply(this, arguments);
+    }
+    return copyTxt;
+  }();
+  $('startBtn').onclick = function () {
+    startCam();
+    keepAwake();
+  };
+  $('copyBtn').onclick = _asyncToGenerator(_regenerator().m(function _callee2() {
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.n) {
+        case 0:
+          _context2.n = 1;
+          return copyTxt(link());
+        case 1:
+          $('res').textContent = 'Link copied.';
+        case 2:
+          return _context2.a(2);
+      }
+    }, _callee2);
+  }));
+  $('shareBtn').onclick = _asyncToGenerator(_regenerator().m(function _callee3() {
+    var text, _t2;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.p = _context3.n) {
+        case 0:
+          text = '📡 Home Cam live view\n' + link() + '\n' + SL.shareNote;
+          if (!navigator.share) {
+            _context3.n = 4;
+            break;
+          }
+          _context3.p = 1;
+          _context3.n = 2;
+          return navigator.share({
+            title: 'Home Cam',
+            text: text,
+            url: link()
+          });
+        case 2:
+          return _context3.a(2);
+        case 3:
+          _context3.p = 3;
+          _t2 = _context3.v;
+          if (!(_t2.name === 'AbortError')) {
+            _context3.n = 4;
+            break;
+          }
+          return _context3.a(2);
+        case 4:
+          _context3.n = 5;
+          return copyTxt(text);
+        case 5:
+          $('res').textContent = 'Link copied.';
+        case 6:
+          return _context3.a(2);
+      }
+    }, _callee3, null, [[1, 3]]);
+  }));
+  $('flipBtn').onclick = function () {
+    facing = facing === 'environment' ? 'user' : 'environment';
+    store.set('facing', facing);
+    $('res').textContent = facing === 'environment' ? 'Rear camera' : 'Front camera';
+    ctlGo();
+    startCam().then(ctlAll);
+  };
+  $('ctlBtn').onclick = function () {
+    CTL = !CTL;
+    store.set('ctl', CTL ? '1' : '0');
+    ctlUi();
+    ctlAll();
+  };
+  ctlUi();
+  var sleepT = null;
+  function sleepUi() {
+    if (!$('sleep').classList.contains('on')) return;
+    var ok = ready && !!stream;
+    $('sleepTxt').textContent = ok ? '● Filming · streaming' + (viewers.size ? ' · ' + viewers.size + ' watching' : '') + ' · tap to return' : 'Streaming stopped · tap to check';
+    $('sleepTxt').style.color = ok ? '#7a2a2a' : '#5a2a2a';
+  }
+  function sleepMove() {
+    var t = $('sleepTxt');
+    t.style.left = 25 + Math.random() * 50 + '%';
+    t.style.top = 10 + Math.random() * 80 + '%';
+  }
+  function sleepOn() {
+    $('sleep').classList.add('on');
+    sleepMove();
+    sleepUi();
+    keepAwake();
+    clearInterval(sleepT);
+    sleepT = setInterval(function () {
+      sleepMove();
+      sleepUi();
+    }, 20000);
+    var d = document.documentElement;
+    if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(function () {});
+  }
+  function sleepOff() {
+    $('sleep').classList.remove('on');
+    clearInterval(sleepT);
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    ui();
+  }
+  $('hiBtn').onclick = function () {
+    HIRES = !HIRES;
+    $('hiBtn').textContent = HIRES ? 'High resolution: On (1080p)' : 'High resolution: Off (720p)';
+    $('hiBtn').classList.toggle('pri', HIRES);
+    startCam();
+  };
+  $('sleepBtn').onclick = sleepOn;
+  $('qrBtn').onclick = function () {
+    if (!TEL || !PW) return;
+    qrImg($('qrImg'), PAGE_URL + 'view.html?id=' + TEL + '#pw=' + encodeURIComponent(PW), 6);
+    $('qrId').textContent = TEL;
+    $('qrBox').scrollTop = 0;
+    $('qrBox').classList.add('on');
+  };
+  $('qrClose').onclick = function () {
+    $('qrBox').classList.remove('on');
+    $('qrImg').textContent = '';
+  };
+  var autoSleepT = setTimeout(function chk() {
+    if (!ID || !ready || !stream) {
+      setTimeout(chk, 10000);
+      return;
+    }
+    if (!$('sleep').classList.contains('on')) sleepOn();
+  }, 180000);
+  $('sleep').onclick = sleepOff;
+  setInterval(sleepUi, 2000);
+  if (TEL && PW && !jwSec.weak(PW, TEL)) {
+    ui(SL.checking);
+    setTimeout(function () {
+      camKeys();
+      startPeer();
+      ui();
+    }, 60);
+  } else telAsk(false);
+  startCam();
+  keepAwake();
+}
+</script>
+<script>setTimeout(function(){document.body.classList.add('calm')},180000);</script>
+</body>
+</html>

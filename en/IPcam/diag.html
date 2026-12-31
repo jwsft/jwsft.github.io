@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Home Cam diagnostics viewer - JungWoo Software</title>
+<style>
+body{margin:0;padding:16px;background:#14161a;color:#e5e7eb;font-family:system-ui,"Malgun Gothic",sans-serif}
+h1{font-size:18px;margin:0 0 8px}p{font-size:13px;color:#9aa0aa;margin:4px 0 12px}
+input{font-size:16px;padding:6px 8px;width:9em;background:#0e1013;color:#e5e7eb;border:1px solid #3a3e46}
+button{font-size:14px;padding:7px 12px;margin-left:6px;cursor:pointer}
+#st{font-size:13px;color:#e5c07b;margin:10px 0}
+pre{white-space:pre-wrap;word-break:break-all;background:#0e1013;border:1px solid #2a2d33;padding:10px;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>Home Cam diagnostics (view on PC)</h1>
+<p>Enter the 8-character code shown when you tap [View on PC] on the camera phone. The data is read from ntfy.sh through a private address made from the code.</p>
+<div><input id="code" maxlength="8" autocomplete="off" placeholder="8-char code"><button id="go">View</button><button id="cp">Copy</button></div>
+<div id="st"></div>
+<pre id="out"></pre>
+<script>
+(function(){
+var code=document.getElementById('code'),st=document.getElementById('st'),out=document.getElementById('out'),timer=null;
+function load(){
+  var c=code.value.replace(/\s/g,'').toLowerCase();
+  if(!/^[a-z0-9]{8}$/.test(c)){st.textContent='The code is 8 letters or digits.';return}
+  st.textContent='Loading…';
+  fetch('https://ntfy.sh/jwdiag-'+c+'/json?poll=1&since=all').then(function(r){return r.text()}).then(function(t){
+    var sets={},last=null;
+    t.split('\n').forEach(function(l){if(!l)return;var o;try{o=JSON.parse(l)}catch(e){return}
+      if(o.event!=='message'||!o.message)return;
+      var m=/^\[(\w+) (\d+)\/(\d+)\]\n([\s\S]*)$/.exec(o.message);if(!m)return;
+      var s=sets[m[1]]||(sets[m[1]]={n:+m[3],p:{},time:0});s.p[m[2]]=m[4];if(o.time>s.time)s.time=o.time});
+    var best=null;Object.keys(sets).forEach(function(k){var s=sets[k];if(!best||s.time>best.time)best=s});
+    if(!best){st.textContent='No diagnostics received yet. Check that you tapped [View on PC] on the phone and that the code is correct.';out.textContent='';return}
+    var txt='',miss=0;for(var i=1;i<=best.n;i++){if(best.p[i]===undefined){miss++;txt+='\n----- (part '+i+' missing) -----\n'}else txt+=best.p[i]}
+    out.textContent=txt;
+    st.textContent=(miss?miss+' part(s) have not arrived yet. Tap [View] again shortly. ':'')+'Received: '+new Date(best.time*1000).toLocaleString();
+  }).catch(function(e){st.textContent='Could not load: '+e});
+}
+document.getElementById('go').onclick=function(){load();clearInterval(timer);timer=setInterval(load,5000)};
+code.onkeydown=function(e){if(e.keyCode===13)document.getElementById('go').click()};
+document.getElementById('cp').onclick=function(){var t=document.createElement('textarea');t.value=out.textContent;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(t);st.textContent='Copied.'};
+var q=/[?&]c=([a-z0-9]{8})/i.exec(location.search);if(q){code.value=q[1];document.getElementById('go').click()}
+})();
+</script>
+</body>
+</html>

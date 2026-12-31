@@ -9,15 +9,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JungWoo Software">
 <meta property="og:title" content="JungWoo Software">
-<meta property="og:description" content="JungWoo Software - software development and sales. Maker of the CoupleLook app.">
+<meta property="og:description" content="Turn a spare smartphone into a CCTV camera! No installation, just tap the link (free). gsHomeDowoomi home-watch PC program, CoupleLook app - JungWoo Software">
 <meta property="og:url" content="https://jwsft.github.io/en/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://jwsft.github.io/og-image.png">
+<meta property="og:image" content="https://jwsft.github.io/og-cctv.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="JungWoo Software company homepage. Over an animated snowy winter night, it shows the company introduction, the CoupleLook and gsHomeDowoomi apps with download links, and contact addresses. The settings button at the top right changes the snow type (10) and the background (10).">
-<meta name="description" content="JungWoo Software - software development and sales. Maker of the CoupleLook app.">
+<meta name="claude:search" content="JungWoo Software company homepage. It has free browser Home Cam [Camera] and [Viewer] buttons for using a spare smartphone as CCTV, an introduction and downloads for the gsHomeDowoomi Windows program and the CoupleLook app, and contact addresses. The background is an animated snowy winter night. The settings button at the top right changes the snow type (10) and the background (10).">
+<meta name="description" content="Turn a spare smartphone into a CCTV camera! No installation, just tap the link (free). gsHomeDowoomi home-watch PC program, CoupleLook app - JungWoo Software">
 <link rel="alternate" hreflang="ko" href="https://jwsft.github.io/">
 <link rel="alternate" hreflang="en" href="https://jwsft.github.io/en/">
 <link rel="alternate" hreflang="x-default" href="https://jwsft.github.io/">
@@ -35,6 +35,25 @@ button,input{font:inherit}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>
+/* 처음 열면 항상 맨 위에서 시작. 사용자가 직접 스크롤(터치 이동/휠/키)하기 전에 일어난 스크롤은 원인과 상관없이 모두 맨 위로 되돌림 */
+(function(){
+  try{history.scrollRestoration='manual'}catch(e){}
+  if(location.hash)return;
+  var st=document.createElement('style');st.textContent='html,body{overflow-anchor:none}';document.head.appendChild(st);
+  var user=false,go=function(){user=true};
+  ['touchmove','wheel'].forEach(function(t){addEventListener(t,go,{passive:true})});
+  addEventListener('keydown',function(e){if([' ','PageDown','PageUp','End','Home','ArrowDown','ArrowUp'].indexOf(e.key)>-1)go()});
+  addEventListener('mousedown',function(e){if(e.pointerType!=='touch'&&e.clientX>=document.documentElement.clientWidth)go()});
+  function top(){if(!user&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo({top:0,left:0,behavior:'instant'})}
+  addEventListener('scroll',top,{passive:true});
+  top();
+  addEventListener('DOMContentLoaded',top);
+  addEventListener('load',function(){top();setTimeout(top,150);setTimeout(top,600)});
+  addEventListener('pageshow',top);
+})();
+</script>
+
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -75,14 +94,15 @@ nav ul a:hover{color:#fff}
 
 <main>
 <style>
-.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px 120px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 14px 120px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hero-box{box-sizing:border-box;width:100%;max-width:774px;padding:28px 20px 22px;border-radius:18px;background:rgba(10,18,38,.85);border:1px solid var(--line)}
 .hero h1{margin:0 0 18px;word-break:keep-all;text-wrap:balance;font:400 clamp(32px,6vw,56px)/1.15 "Gowun Dodum",sans-serif}
 .hero p{margin:0;font-size:clamp(17px,2.2vw,21px);color:#e3e9f4}
-.hero small{display:block;margin-top:34px;color:var(--dim);font-size:13px}
+.hero small{display:block;margin-top:18px;color:var(--dim);font-size:13px}
 .down{margin-top:22px;display:inline-block;padding:10px 22px;border-radius:30px;border:1px solid rgba(255,255,255,.4);text-decoration:none;color:#fff;font-size:15px}
 section{padding:56px 0}
 h2{font:600 clamp(24px,3.4vw,30px)/1.3 "Noto Sans KR",sans-serif;margin:0 0 24px;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.glass{background:rgba(10,18,38,.85);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .card{padding:32px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
 .card .icon{width:96px;height:96px;border-radius:22px;background:var(--main);display:flex;align-items:center;justify-content:center;font-size:2.6rem;flex:none;box-shadow:0 8px 24px rgba(232,90,122,.4)}
 .card .info{flex:1;min-width:220px}
@@ -104,40 +124,64 @@ footer a{color:#9aa6bb}
 .cube-btn{background:#6a1b9a;letter-spacing:0}
 @media (max-width:640px){.btm-btns{flex-wrap:wrap;gap:6px;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}.cctv-btn{padding:4px 10px;font-size:12px;border-radius:8px;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-text-size-adjust:100%;text-size-adjust:100%}footer{padding-bottom:92px}}
 @media (max-height:500px){.btm-btns{gap:6px;bottom:max(8px,env(safe-area-inset-bottom))}.cctv-btn{padding:4px 12px;font-size:13px;line-height:1.4;border-radius:8px;letter-spacing:0}}
-.notice{max-width:760px;margin:24px auto 0;padding:24px 26px;color:#e8eef8;font-size:clamp(15px,1.9vw,17px);line-height:1.75;word-break:keep-all}
-.notice p{margin:0 0 14px;animation:noticeBlink 1.6s infinite}
-.notice:hover p,.notice:focus-within p{animation:none}
-@keyframes noticeBlink{0%,60%{opacity:1}75%,85%{opacity:.12}100%{opacity:1}}
-.notice ul{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
-.notice li{margin:6px 0}
-.notice li a,.notice p a{color:var(--acc);overflow-wrap:anywhere}
-.notice-wrap{padding:0 14px}
+.banner{max-width:1280px;margin:24px auto 0;padding:0 14px}
+.banner-title{margin:0 0 12px;text-align:center;word-break:keep-all;font:900 clamp(24px,6.4vw,64px)/1.25 "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.banner-title b{color:#5cc8ff}
+.banner-box{position:relative}
+.banner-big{margin:0 0 14px;text-align:center;word-break:keep-all;font:900 clamp(16px,4vw,44px)/1.05 "Noto Sans KR",sans-serif;color:#fff7c2;text-shadow:0 0 4px #fff,0 0 10px #ffd500,0 0 20px #ffd500,0 0 40px #ffb300,0 0 80px #ffb300;animation:bigBlink 2s steps(1,end) infinite}
+@keyframes bigBlink{0%{opacity:1}80%{opacity:0}}
+.banner-big span{display:block}
+.banner-big span+span{margin-top:0}
+@media (max-width:600px) and (orientation:portrait){.banner-big{font-size:5.4vw}.banner-big span+span{margin-top:0}}
+.banner video{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.notice-mail{width:fit-content;max-width:calc(100vw - 28px);margin:18px auto 0;padding:8px 20px;border-radius:12px;background:rgba(10,18,38,.85);color:#e8eef8;text-align:center;font-size:clamp(15px,1.9vw,17px)}
+.notice-mail a{color:#7cc7ff}
+.start-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:18px 0 0}
+.start-btns a{flex:1 1 260px;max-width:380px;padding:16px 18px;border-radius:16px;text-align:center;text-decoration:none;word-break:keep-all;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);transition:transform .15s,filter .15s}
+.start-btns a:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.start-btns a:focus-visible{outline:3px solid #ffd500;outline-offset:3px}
+.start-btns b{display:block;font-size:clamp(19px,2.4vw,24px);line-height:1.35}
+.start-btns small{display:block;margin-top:3px;font-size:15px;line-height:1.4}
+.old-ok{width:fit-content;max-width:100%;box-sizing:border-box;margin:16px auto 0;padding:10px 22px;border-radius:14px;background:rgba(10,18,38,.85);border:1px solid rgba(255,213,0,.45);text-align:center;word-break:keep-all;color:#e8eef8;font-size:15px;line-height:1.5}
+.old-ok b{display:block;color:#ffe27a;font-size:clamp(19px,2.4vw,24px)}
+.start-cam{background:#c62828}.start-view{background:#00707a}
+.start-btns a.start-app{flex:1 1 100%;max-width:none;background:#2e7d32}
+.banner img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 </style>
-<!-- Top notice: recycling discarded smartphones (Home Cam) -->
-<div class="notice-wrap">
-<div class="notice glass">
-  <p>In Korea, more than one million smartphones are thrown away every year. In other words, more than a million cameras are discarded each year. Worldwide, the number is probably in the tens of millions.</p>
-  <p>We built a free app (a free website) that recycles these discarded cameras. At the bottom left of this page, try <a href="IPcam/">"Home Cam [Camera]"</a> and <a href="IPcam/watch.html">"Home Cam [Viewer]"</a>.</p>
-  <ul>
-    <li>Free browser-based Home Cam [Camera] : <a href="https://jwsft.github.io/en/IPcam/">https://jwsft.github.io/en/IPcam/</a></li>
-    <li>Free browser-based Home Cam [Viewer] : <a href="https://jwsft.github.io/en/IPcam/watch.html">https://jwsft.github.io/en/IPcam/watch.html</a></li>
-    <li>Developer homepage : <a href="https://jwsft.github.io/en/">https://jwsft.github.io/en/</a></li>
-  </ul>
+<!-- 맨 위 그림: 안 쓰는 휴대폰을 CCTV로 -->
+<div class="banner"><h2 class="banner-title">Turn a spare phone into <b>CCTV</b> </h2><div class="banner-big"><span>No download or installation</span><span>Just tap the link to start (free)</span></div><div class="banner-box"><a href="IPcam/"><video id="bannerVid" src="../ipcam-banner.mp4" poster="../ipcam-banner-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="auto" aria-label="Video showing how to use a spare phone as a CCTV camera"></video></a></div>
+<div class="start-btns">
+  <a class="start-cam" href="IPcam/"><b>📷 Use this phone as a camera</b><small>Tap this on the spare phone</small></a>
+  <a class="start-view" href="IPcam/watch.html"><b>👀 Watch video</b><small>Tap this on a PC or the phone you use now</small></a>
+  <a class="start-app" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener"><b>Install CamMaster</b><small>The Android app for "Use this phone as a camera"</small></a>
 </div>
+<p class="old-ok"><b>Even a 10-year-old phone works</b> <span>Tested on a Samsung Galaxy S5 (2014)</span></p>
 </div>
-<div class="hero">
+<p class="notice-mail">Email us: <a href="mailto:contact@jwsft.com">contact@jwsft.com</a></p>
+<div class="hero"><div class="hero-box">
   <h1>Apps that make everyday life more enjoyable</h1>
   <p>Friendly, like a friend</p>
   <p>Software that brings warmth</p>
   <p>to your everyday life</p>
   <a class="down" href="#products">View products</a>
   <small id="cur"></small>
-</div>
+</div></div>
 
 <section id="products">
   <div class="wrap">
     <h2>Products</h2>
     <div class="card glass">
+      <div class="icon">🏠</div>
+      <div class="info">
+        <h3>gsHomeDowoomi</h3>
+        <p>Watches over your home with a spare phone and your PC webcam<br>
+        When something moves, it alerts you with a photo and records video<br>
+        <b>No need to buy a camera. The PC and phone you already have are enough.</b></p>
+        <a class="btn" href="gshomedowoomi.html">Learn more</a>
+        <a class="btn line" href="https://github.com/jwsft/gsHomeDowoomi/releases/latest/download/gsHomeDowoomi.exe" data-only="windows">Download</a>
+      </div>
+    </div>
+    <div class="card glass" style="margin-top:20px">
       <div class="icon">💑</div>
       <div class="info">
         <h3>CoupleLook</h3>
@@ -149,23 +193,12 @@ footer a{color:#9aa6bb}
       </div>
     </div>
     <div class="card glass" style="margin-top:20px">
-      <div class="icon">🏠</div>
-      <div class="info">
-        <h3>gsHomeDowoomi</h3>
-        <p>A Windows PC home helper that looks after your home<br>
-        Desktop clock · home monitoring · Telegram remote check, all in one program<br>
-        <b>No need to buy a camera. The PC and phone you already have are enough.</b></p>
-        <a class="btn" href="gshomedowoomi.html">Learn more</a>
-        <a class="btn line" href="https://github.com/jwsft/gsHomeDowoomi/releases/latest/download/gsHomeDowoomiLauncher.exe" data-only="windows">Download</a>
-      </div>
-    </div>
-    <div class="card glass" style="margin-top:20px">
       <img class="icon" src="../cammaster-icon.png" width="96" height="96" alt="">
       <div class="info">
         <h3>CamMaster</h3>
         <p><b style="color:#ffd54a;font-size:1.15em">Turn your used smartphone into a CCTV camera!</b><br>
-        The old Android phone in your drawer can watch over your home or shop<br>
-        Live home cam · viewer · motion-triggered siren and automatic recording, all in one app<br>
+        The spare phone in your drawer becomes a CCTV camera for your home or shop<br>
+        Live home cam · viewer · intrusion-detection siren and automatic recording, all in one app<br>
         <b>Free, with no sign-up and no ads.</b></p>
         <a class="btn" href="cammaster.html">Learn more</a>
         <a class="btn line" href="https://play.google.com/store/apps/details?id=com.jwsft.cammaster" target="_blank" rel="noopener">Install from Google Play</a>
@@ -438,6 +471,31 @@ resize();fit(true);sync();requestAnimationFrame(frame);
 const pad=()=>{f.style.paddingBottom=Math.ceil(b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+14)+'px'};   // 맨 아래 버튼 줄이 푸터(회사 정보)를 가리지 않게 푸터 아래 여백을 버튼 높이만큼
 const chk=()=>{const atBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-8;if(atBottom)b.classList.add('show');else b.classList.remove('show')};
 addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{pad();chk()});addEventListener('load',pad);pad();chk();})();
+</script>
+<script>
+/* 스마트폰 가로 화면이면 전체화면. 브라우저 규칙상 화면을 한 번 터치해야 허용되므로, 자동 시도 후 막히면 가로 화면에서 첫 터치 때 전체화면으로 전환 */
+(function(){
+  var de=document.documentElement;if(!de.requestFullscreen)return;
+  var mq=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');
+  function fs(){return document.fullscreenElement}
+  function enter(){if(mq.matches&&!fs())de.requestFullscreen({navigationUI:'hide'}).catch(function(){})}
+  function leave(){if(!mq.matches&&fs())document.exitFullscreen().catch(function(){})}
+  function onTap(){removeEventListener('pointerup',onTap,true);enter()}
+  function check(){
+    if(mq.matches){enter();if(!fs())addEventListener('pointerup',onTap,true)}
+    else{removeEventListener('pointerup',onTap,true);leave()}
+  }
+  (mq.addEventListener?mq.addEventListener('change',check):mq.addListener(check));
+  check();
+})();
+</script>
+<script>
+/* 배너 동영상: 원본 속도의 33%로 재생 */
+(function(){var v=document.getElementById('bannerVid');if(!v)return;
+  function r(){v.defaultPlaybackRate=0.33;v.playbackRate=0.33}
+  r();['loadedmetadata','loadeddata','play','playing'].forEach(function(t){v.addEventListener(t,r)});
+  var p=v.play();if(p&&p.catch)p.catch(function(){});
+})();
 </script>
 <script src="../platform-guard.js"></script>
 </body>
