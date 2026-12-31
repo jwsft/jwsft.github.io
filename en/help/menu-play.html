@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttons and menus · 🖼 play ▾ - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 10 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="-play--우측-메뉴-커플--아래">🖼 play ▾ (right menu, below [커플 ▾] (Couple))</h2>
+<p>Only <strong>one of camera, video or image</strong> is on as the background: turning one on (or choosing anew) turns the others off (turning image off also deletes the copied photos). With all off, the background is black.</p>
+<p>Area list order: camera, video, image ─ transparency ─ music, white noise ─ sleep timer (─ = divider). Areas that are <strong>on</strong> (camera, video or image on; transparency above 0%; music playing or paused; white noise playing; sleep timer running) are highlighted in the list with <strong>dark blue background and white bold text</strong></p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Camera</td>
+<td>Rear camera (default) / front camera (selfie) / off (menu shows "rear" / "front" / "off"). Live phone camera as the background (fills the screen, edges cropped, rotated to orientation). Camera permission is asked the first time; if denied you are only told. <strong>The camera is on only while the main screen is visible</strong> and turns off when you go home (on again when you return). The picture is only shown, not saved or sent</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Current file / <strong>position slider</strong> / <strong>playback speed · section repeat</strong> (below) / choose video (several play in turn) / loop / sound / off. <strong>The whole video is always shown</strong> (not cropped; black bars if the aspect differs)</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Current photo name / choose photos (1 = fixed, several = slideshow, 3 seconds at first) / loop / <strong>transition: name ▾</strong> / <strong>interval: 3 s ▾</strong> / black / off. <strong>Interval</strong> (time each photo shows): 1, 3, 5, 10, 15, 20, 30 seconds, 1 min, 1.5, 2, 3, 5, 10, 15, 30 minutes (3 s at first, current value colored with ✓, applied at once, same setting as transition speed in the slideshow menu). <strong>The whole photo is always shown</strong> (not cropped; black bars). <strong>Transition</strong> (between slideshow photos, 1 second): 12 buttons open in the same list: horizontal scroll (push) / vertical scroll / <strong>fade</strong> (default) / wipe (revealed from left) / cover (new photo slides in from the right) / open from center / box (grows as a rectangle from center) / zoom (grows in) / horizontal blinds / vertical blinds / mosaic (random pieces) / random. The chosen one is a filled button and is kept</td>
+</tr>
+<tr>
+<td>Transparency</td>
+<td>Background transparency slider (more transparent to the right; menu shows the value like "100%"). Applies to <strong>all backgrounds</strong> (black, camera, photo, video): the more transparent, the fainter the background and the more the phone wallpaper shows; clock text is unchanged. At 100% only the wallpaper shows (black if the wallpaper is black). The menu stays open while dragging. Always opaque in PIP. <strong>Default 0%</strong></td>
+</tr>
+<tr>
+<td>Music</td>
+<td>Current song / <strong>position slider</strong> / <strong>playback speed · section repeat</strong> (below) / play, pause / next / choose other music / off</td>
+</tr>
+<tr>
+<td>White noise</td>
+<td>Rain / waves / fan / white / pink / brown noise, and 3 Christmas moods: 🔥 fireplace (low fire and crackling logs) / 🛷 sleigh bells (snowy wind with bells to hoofbeats, nearer and farther every 50 seconds) / 🎄 music box carols (Silent Night and Jingle Bells repeated) (all generated by the app without files, play at once) / volume: low, normal, high / off. <strong>Keeps playing after leaving the main screen</strong> (stop with [정지] (Stop) in the notification, like music)</td>
+</tr>
+<tr>
+<td>Sleep timer</td>
+<td>After 15 / 30 / 45 / 60 / 90 / 120 minutes, off (menu shows "23 min left"). Sound fades in the last 30 seconds, then <strong>all sound stops</strong>: white noise stops, music pauses, video is muted (restored when you reopen the app or turn sound on)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Photos are kept as reduced copies inside the app (long side 2560 px), so the background stays even if you delete the originals.</li>
+<li><strong>Playback speed · section repeat</strong> (music and video menus, right below the position slider):</li>
+<li>Tap <strong>[재생 속도: 1.0배 ▾]</strong> (Speed) for 8 buttons: <strong>0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.5, 2.0×</strong> normal (current one colored). Pitch is unchanged; changing while paused keeps it paused. The speed carries to the next song or video (1.0× after restarting the app)</li>
+<li><strong>Section repeat (sections 1–5)</strong>: while playing, tap <strong>[구간 시작]</strong> (Section start) at the start and <strong>[구간 종료]</strong> (Section end) at the end → saved as "1:23 ~ 1:45" in the first empty slot (1 → 5; end at least 0.5 s after start; if all 5 are full delete one with ✕). Each has an <strong>on/off switch</strong> (new ones are on). <strong>[구간play]</strong> (Play sections) = plays the on sections <strong>one after another in time order, then repeats from the first forever</strong> ("🔁 Playing section 2"); tap again (<strong>[구간play 끄기]</strong>) to continue from there. Switch changes apply at once. <strong>Sections are saved per video file</strong> (kept after restart and shown again with that video). For music they are cleared when the song changes</li>
+<li><strong>Fragmented MP4</strong> files received by messengers have no length or index inside, so the original player cannot seek → the app scans the fragment headers when opening and builds the index itself (length, position slider and section repeat all work). If seeking still fails, the section buttons are disabled with a message (speed works)</li>
+<li><strong>Flip the phone in the dark to send the app to the background:</strong> while the app is visible, if the phone is face down and it is <strong>completely dark</strong> (light sensor 2 lx or less; near 0 on a floor) for over 0.8 seconds, music and white noise stop (like [정지] in the notification) and the app screen closes to the background (like the home button). Video background, slideshow and camera pause as when leaving and resume when reopened (the slideshow does not advance while away). Lying down holding the phone over your face in a lit room does not trigger it. Phones without a light sensor judge by face down only. <strong>Chime and schedule alert sounds</strong> always end if you flip the phone in the dark while they ring, whether or not the app is open (regardless of <strong>Silence when flipped</strong>; if that is on, one that rings while already face down stops at once). Reopening does not start music or white noise (resume with [재생] (Play)). Not applied in PIP</li>
+<li><strong>Shake hard to turn on the flashlight</strong> (hidden feature not in the menu): while the app is visible, 3 hard shakes (2.7 g or more) within 1.5 seconds turn on the rear flash. On only: turn off with the flashlight button in the menu, or by leaving the app.</li>
+<li><strong>Save, choose and browse slide lists</strong> (right below "choose photos" in the [이미지] (Image) menu): <strong>save current slide list</strong> = keeps the current photos under a name (default = date and time), <strong>choose slide list</strong> = tap one to start it, <strong>browse slide lists</strong> = photo previews per list + [재생] (Play) [이름 바꾸기] (Rename) [삭제] (Delete). Copies are stored in the app (files/slide_lists), so they remain if originals are deleted (at the cost of storage).</li>
+<li>Videos (chosen with [동영상 선택] (Choose video)) are not copied; only read permission to the original is saved.</li>
+<li>Music: several songs play in order and repeat (one song repeats). <strong>Keeps playing after leaving the main screen</strong> (stop with [정지] in the "Playing" notification; not interrupted by rotation).</li>
+<li><strong>Background transparency</strong> is set in [play ▾] → Transparency. Lower it to see photos, videos or camera (at 100% they are invisible).</li>
+</ul>
+
+<div class="pager"><a href="menu-sync.html">← Buttons and menus · 🔄 Calendar sync ▾</a><a href="menu-play2.html">Buttons and menus · 🖼 play ▾ details · sending and receiving →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

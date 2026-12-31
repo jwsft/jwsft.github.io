@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When you leave the main screen (background operation) - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 13 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<div class="toc"><b>On this page</b><ul><li><a href="#메인-화면을-나가도-작동하는-것">What keeps working after you leave the main screen</a></li><li><a href="#메인-화면을-나가면-멈추는-것">What stops when you leave the main screen</a></li><li><a href="#백그라운드에서-확실히-작동하게-하는-폰-설정-설정--애플리케이션--이-앱">Phone settings for reliable background operation (Settings → Apps → this app)</a></li><li><a href="#주의">Caution</a></li></ul></div><h2 id="메인-화면을-닫았을-때-백그라운드-작동">When you leave the main screen (background operation)</h2>
+<p>Leave the main screen with the <strong>home button (○)</strong>. There is no separate "background mode" button.</p>
+<h3 id="메인-화면을-나가도-작동하는-것">What keeps working after you leave the main screen</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Music</td>
+<td>Keeps playing. The notification shows <strong>"Playing · music: song title"</strong> + <strong>[정지]</strong> (Stop) (tap to pause; resume with [재생] (Play) in the app). When you return to the app the notification disappears and the sound continues</td>
+</tr>
+<tr>
+<td>White noise</td>
+<td>Keeps playing (same notification as music; both are shown together in one)</td>
+</tr>
+<tr>
+<td>Sleep timer</td>
+<td>Turns off music and white noise at the set time; once all sound stops, the "Playing" notification disappears by itself</td>
+</tr>
+<tr>
+<td>Hourly chime</td>
+<td>Plays on the hour even when the app is closed (a system alarm wakes it) + a "It is N o'clock" notification + main screen + 30-second pop-up (a dark screen is turned on only if [이벤트 때 화면 켜기] (Turn screen on for events) is on)</td>
+</tr>
+<tr>
+<td>Medication times</td>
+<td>Advance notice (notification, pop-up, sound, <strong>also opens the main screen</strong>; the sound repeats at alarm volume until you tap <strong>💊 약 알림 [확인]</strong> (Medication alert OK) on the clock screen, up to 5 minutes; it also stops when you check it as taken), and a "30 minutes have passed" notification + main screen pop-up (closes only with [확인] (OK))</td>
+</tr>
+<tr>
+<td>Timetables</td>
+<td>Reminders for leaving for and from work, classes and academy (<strong>also opens the main screen</strong>), class recording (opens the recorder app + notification), automatic re-apply after a temporary hold expires</td>
+</tr>
+<tr>
+<td>Naver · Google · Kakao · Outlook calendars</td>
+<td>Reminders for imported events (some minutes before; all-day events at 9 a.m.; multi-day events only on the first day). With automatic sync on, events are fetched at the set interval (you are notified only when events change or login details are wrong)</td>
+</tr>
+<tr>
+<td>Automatic features</td>
+<td>Auto run (daily at a set time), <strong>show clock when charging starts</strong> (when on, a "Clock standing by" notification stays up and the clock appears <strong>as soon as</strong> the charger is plugged in; if the standby service cannot start, a backup scheduled system job is used, usually a few seconds to 1–2 minutes later), <strong>show clock at boot</strong> (the clock appears at the first unlock after power-on. Because the system sends the boot signal to apps one by one, it usually appears tens of seconds to about a minute after unlocking. You may unlock long after turning on. The boot signal the system sends when you reopen a force-stopped app is ignored)</td>
+</tr>
+<tr>
+<td>Home screen widget</td>
+<td>Shows the time; tap for CoupleLook, double-tap to call your partner's contact</td>
+</tr>
+<tr>
+<td>Automatic CoupleLook receiving</td>
+<td>When on, a persistent notification service receives photos, videos and music sent by the other phone (if the app was closed you get a notification; tap it or open the app to play it as the background)</td>
+</tr>
+<tr>
+<td>Receiving CoupleLook by email</td>
+<td>When on, the mailbox is checked <strong>every 15 minutes</strong> (scheduled system job, no persistent notification) for background files your partner sent by email (if the app was closed you get a notification; tap it or open the app to play it). With "Wi-Fi only" on, only while on Wi-Fi</td>
+</tr>
+<tr>
+<td>Face down to silence alerts</td>
+<td><strong>Hourly chime and timetable alert sounds</strong> stop if you turn the phone face down in the dark while they play (even if the app is not showing, regardless of settings). <strong>Medication alert sounds keep playing even face down</strong></td>
+</tr>
+<tr>
+<td>Watchdog (alarm check)</td>
+<td><strong>Every hour</strong> it resets chime, medication, timetable and calendar alerts, auto run, charge detection and the widget, so alarms cut off by Samsung power saving and the like recover by themselves within an hour (periodic system job, kept after reboot)</td>
+</tr>
+<tr>
+<td>Small window (PIP)</td>
+<td>Shrink with [모드 ▾] (Mode) → [화면 ›] (Screen) → [축소] (Shrink) and a small clock floats over other apps; background and music continue</td>
+</tr>
+</tbody>
+</table>
+<p>For these features the app turns on the clock screen or shows a pop-up by itself when the time comes. If the main screen opens <strong>while the app is closed</strong> because of a chime, medication, timetable or automatic-feature event, or because you tap a notification (chime, timetable, medication, guidance), it opens as a <strong>small window</strong> ("show clock" at charging or boot stays full screen) (digital 16:9, analog square). Tap the small window and use the enlarge button for full screen. A small window cannot float over the lock screen, so it stays full screen and shrinks <strong>when you unlock</strong>. If you touch the screen before that, it stays full screen (to confirm pop-ups, silence alarms, etc.). Events and notifications while the app is already showing behave as before. Pop-ups (the chime "It is N o'clock", the medication window, etc.) are not visible in the small window and appear when you return to full screen. When the [닫힘] (Close) time is up and the main screen closes, a notification and pop-up say "Only the main screen is closed; it keeps working in the background". Chime, class recording and closing notices use the notification category <strong>"Guidance"</strong> (briefly shown at the top, silent, removed after 10 minutes).</p>
+<h3 id="메인-화면을-나가면-멈추는-것">What stops when you leave the main screen</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>When you leave</th>
+<th>When you return</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video background</td>
+<td>Paused</td>
+<td>Resumes</td>
+</tr>
+<tr>
+<td>Camera background</td>
+<td>Camera off</td>
+<td>Turns on again</td>
+</tr>
+<tr>
+<td>Flashlight</td>
+<td>Off</td>
+<td>Stays off</td>
+</tr>
+<tr>
+<td>Night light</td>
+<td>Not visible (drawn on the screen)</td>
+<td>Visible again</td>
+</tr>
+<tr>
+<td>Battery notices (fully charged, charger unplugged, low battery), opening the battery screen when the charger is plugged in</td>
+<td>Not working (watched only while the screen is showing)</td>
+<td>Watching again</td>
+</tr>
+<tr>
+<td>Flip to mute (music, white noise, video sound); face down in the dark sends the app to the background</td>
+<td>Not working (detected only while the screen is showing. Chime and timetable alert sounds are detected separately, as in the table above)</td>
+<td>Detecting again</td>
+</tr>
+<tr>
+<td>Shake for flashlight</td>
+<td>Not working (detected only while the screen is showing)</td>
+<td>Detecting again</td>
+</tr>
+<tr>
+<td>Clock screen indicators (work and class status at top left, anniversaries, battery, etc.)</td>
+<td>Not visible</td>
+<td>Visible again</td>
+</tr>
+</tbody>
+</table>
+<h3 id="백그라운드에서-확실히-작동하게-하는-폰-설정-설정--애플리케이션--이-앱">Phone settings for reliable background operation (Settings → Apps → this app)</h3>
+<p>When the app starts and any of the settings below is missing, a <strong>permission setup</strong> window appears. The permission to handle now is shown in <strong>red text (👉 mark)</strong>. Tap [설정 열기] (Open settings) to open that settings screen; after allowing, press back to move to the next item (the window closes when all are done; [나중에] (Later) asks again at the next start).</p>
+<ol>
+<li><strong>Notifications → Allow</strong>: shows notifications and the [정지] (Stop) button of the "Playing" notification</li>
+<li><strong>Battery → "Unrestricted"</strong>: keeps Samsung power saving from delaying or silencing alerts</li>
+<li><strong>Display over other apps → Allow</strong>: the clock screen, pop-ups and recorder app come to the front while you use other apps</li>
+<li><strong>Full-screen notifications → Allow</strong> (Android 14 or later): turns on the clock screen like an alarm when the screen is off (for chimes and medication times only if [이벤트 때 화면 켜기] (Turn screen on for events) under [자동 기능] (Automatic features) is on)</li>
+</ol>
+<h3 id="주의">Caution</h3>
+<ul>
+<li><strong>Do not tap "Force stop".</strong> All alarms the app has set (chimes, medication, timetables, auto run) and the watchdog are cancelled and will not sound until you open the app again.</li>
+<li>If you swipe the app away from recent apps, <strong>music stops</strong> (the player closes with the screen). Alarm-driven features keep working.</li>
+</ul>
+<div class="pager"><a href="menu-calendar.html">← Buttons and menus · 📅 Calendar...</a><a href="chime.html">Hourly chime →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

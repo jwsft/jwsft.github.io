@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttons and menus · 🔄 Calendar sync ▾ - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 9 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="-일정관리-연동--좌측-메뉴-스케쥴--아래">🔄 Calendar sync ▾ (left menu, below [스케쥴 ▾] (Schedule))</h2>
+<p>Menu for bringing in Google, Naver, Kakao and MS Outlook calendars. Tap an area for that calendar's list of download sync, view and alert method; closing a sub-window returns to that list. The phone calendar remains in [스케쥴 ▾].</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Calendar</td>
+<td>Same structure as Naver Calendar (items, views, alert method and auto sync are the same; only the color is blue). The difference: in <strong>download sync</strong>, instead of ID and password you enter Google Calendar's <strong>[secret address in iCal format]</strong> (Google blocks signing in to its calendar server with ID and password. Get it on a computer: calendar.google.com → ⚙ Settings → the calendar under [Settings for my calendars] → [Integrate calendar] → [Secret address in iCal format]). For several calendars, one per line. [붙여넣기] (Paste) = adds the copied address (on a new line if one exists), [저장] = saves only the address, 👁 = show/hide (anyone who knows the address can see your events, so it is hidden like a password). After [동기화] finishes, address and events are saved automatically. A wrong address gives "The address is not correct". The last item is the <strong>Google Calendar app</strong> (launches it, or guides you to install from Google Play)</td>
+</tr>
+<tr>
+<td>Naver Calendar</td>
+<td>The menu shows the number of synced events ("120", "off" if none). Items: <strong>download sync</strong> (enter Naver ID and password, pre-filled if saved. [동기화] = gets events of all calendars from the Naver CalDAV server → <strong>then saves ID, password and events automatically</strong>. [저장] at the right of the ID box saves only ID and password; [닫기] (Close). Progress "Getting events… 12 / 340", result "Sync complete: N events" or the reason for failure. The password box is named <strong>app password</strong>, with the address for app passwords below: https://nid.naver.com/user2/help/2StepVerif (tap for browser). The window shows only last sync time and count. ID and app password are stored only in this phone's app storage (the app password encrypted)) · <strong>last month / this month / next month</strong> (that month's events from those received; recurring events expanded to real dates (DAILY, WEEKLY, MONTHLY, YEARLY, EXDATE applied). A scrolling list in a separate window: date (weekday; Sat blue, Sun red), time (all day), title, @place; today has a green background. At the bottom <strong>[텍스트 공유]</strong> = that month's events as text, blank line between) · <strong>past 10 days</strong> (10 days ago to yesterday) / <strong>next 10 days</strong> (today to 9 days later): same window, with "11/19 (Thu) – 11/28 (Sat) · N events" under the title, [텍스트 공유] too · <strong>alert method</strong> (same as timetable class alerts: minutes before start (−/+ 5 min), [알림] [팝업창] [소리], [파일…], [테스트]. All-day events at 9 AM that day. Wakes at the next event time even with the app closed. Sync again if events change). [닫기] and [뒤로] in sub-windows return to the Naver Calendar list, not the main screen · <strong>Naver Calendar app</strong> (launches it if installed; otherwise a window says it is not installed with the Google Play address https://play.google.com/store/apps/details?id=com.nhn.android.calendar (tap to open) + [구글 플레이에서 설치] (Install from Google Play))</td>
+</tr>
+<tr>
+<td>Kakao Calendar</td>
+<td>Same as Google Calendar (only the color is Kakao yellow). In download sync enter the <strong>[iCal format address]</strong> of KakaoTalk TalkCalendar (TalkCalendar offers no ID and password access (CalDAV). Get it: KakaoTalk → TalkCalendar → ≡ at top right → ⚙ Settings → [캘린더 관리] (Manage calendars) → choose a calendar → [iCal 형식 주소 만들기] (Create iCal address) → copy link; same in PC KakaoTalk). The last item is <strong>KakaoTalk (TalkCalendar)</strong> (launches KakaoTalk, or guides you to install from Google Play)</td>
+</tr>
+<tr>
+<td>MS Outlook Calendar</td>
+<td>(Bottom, Outlook blue) Same structure as Google Calendar (items, views, alert method, auto sync). In download sync enter Outlook's <strong>[published calendar] ICS link</strong> (for both Outlook.com personal and Microsoft 365 work or school accounts, received without login. Get it in a computer browser: outlook.live.com (work or school: outlook.office.com) → ⚙ Settings → [Calendar] → [Shared calendars] → [Publish a calendar], choose calendar and permission [Can view all details] → [Publish] → copy the [ICS] link. Work or school administrators may disable publishing). Several calendars, one per line. 📷 in the address box (open camera app), [Outlook 일정 열기 (브라우저)] (Open Outlook calendar in browser) link. Open app = Microsoft Outlook app</td>
+</tr>
+<tr>
+<td>Google, Kakao and Outlook download sync window</td>
+<td>All explanations are removed, leaving <strong>one line of guidance</strong> (tap for browser): Google "iCal address: https://calendar.google.com/calendar/u/0/r --&gt; Settings (gear at top right) --&gt; my calendar settings (middle left) --&gt; Integrate calendar (middle left)", Kakao "iCal address: https://calendar.kakao.com/settings", Outlook "iCal address: https://outlook.live.com/calendar/options/calendar/SharedCalendars?ui=en-US&amp;rs=US --&gt; Calendar --&gt; Shared calendars --&gt; Publish a calendar". No auto sync explanation or "sync complete" line (the result is in the sync popup)</td>
+</tr>
+<tr>
+<td>(All calendars) Sync progress popup</td>
+<td>Tapping [동기화] (Sync) opens a <strong>separate popup</strong> showing progress (spinner + "Getting events… 12 / 340" / "Getting calendar… 1 / 3"). <strong>When finished, the result appears in the same popup</strong> ("Sync complete: N events …" or a red "Sync failed: …") with [확인] (OK), and <strong>it closes only with [확인]</strong> (not with Back or tapping outside). There is no separate result popup</td>
+</tr>
+<tr>
+<td>(All calendars) Check downloaded data (share)</td>
+<td>Button below [동기화] in the download sync window. Shares the text received from the server at the last sync (.ics, etc.) <strong>as is, without analysis</strong>, to another app (as a text file, also as text if short). It is overwritten in the app cache at each sync (responses of failed syncs remain too; addresses are not included). If nothing yet, "Tap [동기화] first". Not in phone calendar</td>
+</tr>
+<tr>
+<td>(Google, Kakao) Address box</td>
+<td>iCal addresses are too long to type, so the box is <strong>read-only</strong> (no keyboard). Add with [붙여넣기] (Paste), remove with [지우기] (Clear). Below the box a note says the address cannot be typed and to <strong>[copy/paste]</strong> it from the calendar (highlighted orange), and below it steps in <strong>red</strong>: "1) Issue the iCal address on a PC 2) Email it to yourself from the PC 3) Open the email on your smartphone 4) Copy and paste to register the address"</td>
+</tr>
+<tr>
+<td>📷 Camera</td>
+<td>📷 at the right of the Naver <strong>app password</strong> box and the Google, Kakao, Outlook <strong>iCal address</strong> boxes → opens the phone's <strong>default camera app</strong> (photo mode). Use it to photograph a password or address on a PC screen, or to copy text with camera features such as Samsung text recognition and paste it into the box</td>
+</tr>
+</tbody>
+</table>
+
+<div class="pager"><a href="menu-schedule.html">← Buttons and menus · 🔔 Schedule ▾</a><a href="menu-play.html">Buttons and menus · 🖼 play ▾ →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

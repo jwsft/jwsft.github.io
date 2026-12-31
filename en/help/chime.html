@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hourly chime - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 14 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="시보-매시-연주">Hourly chime</h2>
+<p>Wakes with an exact alarm and plays even when the app is closed (foreground service, with a [정지] (Stop) button in the notification).</p>
+<ul>
+<li><strong>Sound</strong>: grandfather clock strikes (synthesized by the app, struck as many times as the hour: 1 to 12) or a music file you choose</li>
+<li><strong>When it rings</strong>: every hour on the hour, or at a chosen minute past each hour</li>
+<li><strong>Play length</strong>: 5 seconds to 30 minutes, or to the end (at most 59 minutes so it does not overlap the next chime). The song does not repeat</li>
+<li><strong>Hours to skip</strong>: checked hours (0–23) do not ring (default: 0–6, midnight to 6 a.m.; only on first install, existing settings are kept)</li>
+<li><strong>Ring even in vibrate or silent mode</strong>: when on, rings at media volume (when off, only in sound mode)</li>
+<li>Does not ring during a call, and stops if a call arrives while playing. Other sounds are briefly lowered during the chime</li>
+<li>Play once right away with [들어보기] (Preview)</li>
+<li>When it rings, a notification says "It is N o'clock" (12-hour, matching the number of strikes; also with [들어보기] (Preview)). <strong>12 o'clock distinguishes midnight and noon: "It is midnight" / "It is noon"</strong>, and so does the main screen pop-up</li>
+<li><strong>When it rings, the main screen opens</strong> with a pop-up <strong>"It is N o'clock"</strong> in front (large text, a 30-second countdown bar, closes by itself after 30 seconds, or at once with [확인] (OK)). It appears even while you use other apps (without the "Display over other apps" permission, a full-screen notification). <strong>When the screen is off</strong>, it turns the screen on only if <strong>[이벤트 때 화면 켜기]</strong> (Turn screen on for events) under [자동 기능] (Automatic features) is on (off by default); otherwise sound only</li>
+<li><strong>Initial setup</strong>: if chime settings have never been saved when you open the app, defaults are saved (chime on, ring even in vibrate or silent mode <strong>on</strong>, every hour at :00, grandfather clock music, play to the end, skip hours 0–6, midnight to 6 a.m.) and played once (preview)</li>
+<li>Alarms are also reset after a reboot, a time or time zone change, and an app update</li>
+</ul>
+
+<div class="pager"><a href="background.html">← When you leave the main screen (background operation)</a><a href="couple.html">Couple registration · home screen widget →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

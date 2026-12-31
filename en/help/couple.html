@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couple registration · home screen widget - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 15 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="커플-등록--홈-화면-위젯">Couple registration · home screen widget</h2>
+<ul>
+<li><strong>Couple registration</strong> ([💑 커플] (Couple) → 커플 등록, formerly [모드] (Mode) → user registration): the window has, from the top, the <strong>User · Partner · IP address test for user and partner · Your own Telegram link · KakaoTalk</strong> areas, separated by thick colored lines (pink, green, blue, yellow). When partner information exists, below the IP test there is <strong>[커플 해제 (이 폰의 커플 정보 삭제)]</strong> (Unpair: delete partner information on this phone): after confirmation it deletes the partner name, phone number, email, Tailscale address, couple passcode and verification records on this phone, turns off automatic and email CoupleLook receiving, and clears the receiving address list and last-sent place (files already sent to the partner's phone must be deleted by the partner).</li>
+<li><strong>User:</strong> name (required) · <strong>phone number</strong> (when the window opens, the app checks and requests the READ_PHONE_NUMBERS permission and fills in this phone's number; if it cannot be read, type it or tap 📱 [폰에서 읽기] (Read from phone)) · <strong>email address</strong> (2 lines: line 1 the <strong>email ID</strong> box, line 2 pick the part after @ from the <strong>domain ▾</strong> list: <strong>nate.com</strong> (top) · naver.com · kakao.com · daum.net · hanmail.net · gmail.com · yahoo.com; the mail server follows the chosen domain. If you type or paste a full address, the part after @ moves to the list. The partner's email uses the same list) · <strong>email app password</strong> (👁 show/hide. For @nate.com the box is named <strong>account password</strong>: Nate uses the account password without an app password, and the login ID is only the part before @) · <strong>email verification</strong> (after the password: [이메일 인증] (Verify email) button, [인증번호] (Code) box, [확인] (OK) button. (1) [이메일 인증] → the app emails a 6-digit code from your account <strong>to yourself</strong> (subject "CoupleLook 이메일 인증번호 123456") and checks that it arrived in your mailbox (all folders except Sent; up to 30 seconds, one-line result). (2) A notice says "Check your mailbox for the 6-digit number and enter it" [확인]. (3) Enter the 6 digits and tap [확인] → if they match, <strong>registration is complete</strong> (user email, server and password are saved at once, "✅ Email verified (address)") + a notice "Check [IMAP enabled] in your email settings" (for Nate, a link to https://mail3.nate.com/app/option/out_imap; guidance for other mail later). If wrong, "The code does not match"; if 10 minutes passed or you changed the address, tap [이메일 인증] again. Changing the address requires verifying again)</li>
+<li><strong>Partner:</strong> <strong>partner contact</strong> (formerly emergency contact; pick one from the contacts app → no contacts or phone permission needed) · <strong>partner email</strong> (not typed by hand; <strong>registered from a text message your partner sends</strong>. Below the partner box, a thick line separates <strong>Step 1 · Partner request</strong> and <strong>Step 2 · Partner acceptance</strong>; each of you does both once: (1) <strong>Step 1 [커플 등록 요청 문자 보내기]</strong> (Send partner request text): available only after the user's [이메일 인증] (Verify email) above. The messaging app opens with your partner's number and the text below, and you tap send yourself (no SMS permission needed): a Korean message that greets your partner by name, asks to be registered as their partner, explains that the whole message should be copied and pasted, gives your CoupleLook email, and ends with a line such as "CL1 a@naver.com Naver 7F3A" (the recipient name is the partner contact name; the app reads the last line, and its last 4 characters are check characters that reject cut or altered messages). (2) <strong>Step 2 [커플 등록 요청 붙여넣기]</strong> (Paste partner request): long-press and copy the whole message your partner sent, then tap this (or paste it into the box below and tap [등록] (Register)). The partner email and server are saved at once with "✅ Partner email registered (address)". If the partner name is empty, it is filled from the message. Wrongly formatted or cut messages, and messages you sent yourself, are not registered. <strong>There is no box for typing the partner email by hand, and registration works only with a request text sent by the other person, so no one can register a fake partner without the other knowing</strong> (an edited message fails the check characters, and the other person can send a request only after verifying their email on their own phone). It also guarantees that <strong>the partner email on your phone = the (verified) user email on your partner's phone</strong>, so [커플룩 보내기(이메일)] (Send by email) and [이메일로 받기] (Receive by email) work. The old method (a 6-digit code to the partner email) was removed. <strong>Changing your email unpairs you</strong>: if a partner exists and you try to change the user email box, a warning appears first ("Change my email?", [바꾸기] (Change) / [취소] (Cancel); cancel restores the box). After [바꾸기], <strong>the moment you verify or [저장] (Save)</strong> the new email, all partner registration on this phone (partner contact, partner email, Tailscale address, couple passcode; automatic and email receiving are turned off) is deleted, and your partner is told by <strong>text</strong> (the messaging app opens with the partner number and an "unpaired" message; you send it) and <strong>email</strong> (from the new email, or the old one if that fails). To pair again, both do steps 1 and 2 from the start) · <strong>couple passcode</strong> (optional; if both phones have the same one, email receiving verifies by signature that the mail really came from the partner's phone; included in settings backup only if chosen)</li>
+<li><strong>IP address test for user and partner</strong> (where the old mail test was; the user and partner Tailscale addresses moved here): checks that the two phones can connect by Tailscale. <strong>Your Tailscale address (auto-detected)</strong> = when the window opens, the app finds and shows this phone's Tailscale address (100.64.0.0/10) (⟳ detect again; if not found, "Turn on the Tailscale app and sign in") · <strong>[문자로 커플에게 보내기]</strong> (Text to partner) = opens the default messaging app with the partner number and a "[CoupleLook] Tailscale address of …: 100.x.x.x" message (you send it; guidance is shown if there is no partner contact) · <strong>partner Tailscale address</strong> (received from your partner by text, in the <code>[___].[___].[___].[___]</code> boxes. 📋 = takes only the 100.x.x.x address that is not yours from the copied text. It is the default partner address for [커플룩 보내기] (Send CoupleLook)) · <strong>[테스트]</strong> (Test) (when both addresses exist): first checks that the partner address is <strong>a device this phone's Tailscale connection (VPN) knows</strong> (Tailscale routes only addresses of devices in the same tailnet through the VPN; otherwise the ping would go out over the carrier or Wi-Fi and the wrong host might answer, so it does not ping and says "Not a device connected to my Tailscale"), then pings 3 times → if any reply, "✅ Ping OK … (N of 3 replies, average N ms) → IP address registered" (both addresses are saved, "✅ IP address registered (me ↔ partner)"); if none, ❌ with things to check (registration is removed). Changing an address requires registering again. Servers: naver = smtp/imap.naver.com, kakao = smtp/imap.kakao.com (daum.net for Daum and Hanmail addresses), google = smtp/imap.gmail.com, yahoo = smtp/imap.mail.yahoo.com, nate = smtp.mail.nate.com (465 SSL) · imap.nate.com (IMAP login does not accept AUTHENTICATE PLAIN, so LOGIN is used). The <strong>app password</strong> is one you create in each mail service (required for Google and Yahoo; for Naver and Kakao if 2-step verification is on), and <strong>Naver, Kakao and Nate need IMAP/SMTP turned on in mail settings</strong>.</li>
+<li>[저장] (Save): name is required; email and Tailscale, if entered, must be correctly formatted (red text if not). The email app password and couple passcode go into a settings backup as "secrets" (only if chosen).</li>
+<li><strong>KakaoTalk "send to me"</strong> (in the couple registration window, below Telegram): <strong>[카카오톡으로 로그인]</strong> (Log in with KakaoTalk) → tap agree and continue in KakaoTalk (without KakaoTalk or if not logged in, the Kakao account login screen appears); if consent to send KakaoTalk messages is missing, additional consent is requested → a <strong>6-digit verification number</strong> arrives in your KakaoTalk "chat with me" → enter it in the CoupleLook verification box and tap [확인] (OK) → if it matches, login is done (✓ logged in to Kakao. If wrong, enter again; [다시 보내기] (Resend) = new number. Nothing is sent to KakaoTalk until the number matches) → <strong>[시험 전송]</strong> (Test send) = a test message in your "chat with me" (no button; the map address is in the text). After login, the <strong>[앱 개발 디버깅 정보 전송]</strong> (Send app debugging info) switch: when on, the same debugging information as Telegram is also sent to KakaoTalk each time the main screen appears (separate from the Telegram switch; with both on, both are sent at once), and [로그아웃] (Log out). Users need no key (official Kakao SDK, which also stores and renews the token). A message over 200 characters is split. The login is not included in settings backup (log in again after restoring).</li>
+<li><strong>Telegram link</strong> (lower part of the couple registration window, step-by-step helper): (1) <strong>Create a bot</strong>: [BotFather 열기] (Open BotFather) [/newbot 복사] (Copy /newbot) → send /newbot to BotFather → bot name → bot ID (ending in bot) → copy the message containing the token. (2) <strong>Bot token</strong>: [붙여넣기] (Paste) = picks only the token (<code>123456789:AA…</code>) from the whole copied message and checks it at once; [확인] (OK) = checks with Telegram getMe → "✓ verified: @botID" (a saved token is also checked when the window opens). On a temporary Telegram server error (5xx) or connection failure it retries once after 2 seconds, and says "paste again" only when the token is wrong. (3) <strong>Connect a chat to receive</strong>: once the token is verified, a connect link (<code>https://t.me/bot?start=invitecode</code>). [텔레그램에서 연결] (Connect in Telegram) (this phone) / [링크 보내기] (Send link) (another phone or group) → tap Start on the bot screen → the app <strong>checks every 3 seconds</strong>, <strong>fills in the Chat ID by itself</strong> and sends "✅ Connected!" to that chat (only a chat with the matching invite code; people who tapped Start without the link are ignored). If you chatted with this bot before, Telegram shows no Start button and does not send the code in the link, so tapping [텔레그램에서 연결] copies "/start invitecode" → paste it into the message box and send (orange hint on screen). You can also type the Chat ID yourself. [다른 대화방으로 다시 연결] (Reconnect to another chat) = new invite code (the old link stops working). (4) <strong>Send app debugging info</strong> on/off (off by default): when on, debugging information is sent <strong>each time the main screen appears</strong> (only once if it reappears within 10 seconds): time, app version and build type, device and Android version, battery (%, charging, temperature), memory, uptime, chime state, main screen settings. (5) [시험 전송] (Test send). The bot token is included in settings backup only if you chose to include passwords and addresses.</li>
+<li><strong>Home screen widget</strong> (flat, 2 lines, default 4×1): line 1 AM/PM HH:MM(:SS), line 2 month, day, weekday + user name.</li>
+<li><strong>Single tap</strong> = opens CoupleLook full screen</li>
+<li><strong>Double tap</strong> = opens the phone app with your partner's number entered (you press call yourself)</li>
+<li>When adding the widget or long-pressing and choosing widget settings (Android 12+): text colors of time, date and name, seconds display (per widget)</li>
+</ul>
+<div class="pager"><a href="chime.html">← Hourly chime</a><span></span></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

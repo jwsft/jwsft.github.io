@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttons and menus · # Digital clock ▾ - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 7 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<div class="toc"><b>On this page</b><ul><li><a href="#초침--아나로그-시계---디지탈-시계--안">Second hand › (in [아나로그 시계 ▾] and [디지탈 시계 ▾])</a></li><li><a href="#-화면--모드--의-1번째-항목">⧉ Screen › (1st item of [모드 ▾])</a></li><li><a href="#디자인--아나로그-시계--안">Design › (in [아나로그 시계 ▾])</a></li><li><a href="#글자--디지탈-시계--안">Text › (in [디지탈 시계 ▾])</a></li><li><a href="#스크롤--아나로그-시계---디지탈-시계--안-같은-설정">Scroll › (in [아나로그 시계 ▾] and [디지탈 시계 ▾], same setting)</a></li></ul></div><h2 id="-디지탈-시계--좌측-메뉴-아나로그-시계--아래"># Digital clock ▾ (left menu, below [아나로그 시계 ▾])</h2>
+<table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digital on/off</td>
+<td>on = switch to the digital clock (large numbers filling the screen, AM/PM + h:m:s), off = analog. <strong>Off by default</strong></td>
+</tr>
+<tr>
+<td>Text ›</td>
+<td>See [글자 ›] (Text) below (bold, neon, size, time color, date). The menu shows the current time color</td>
+</tr>
+<tr>
+<td>Second hand ›</td>
+<td>See [초침 ›] (Second hand) below. Digital always shows seconds, so there are only two items, without off</td>
+</tr>
+<tr>
+<td>Animation ›</td>
+<td>10 effects moving across the whole screen behind the numbers: twinkling starlight, snowy night, rising bubbles, fireflies, shooting stars, rain, falling petals, aurora, fireworks, digital rain (off by default). Colors follow [글자 › 시분초 색] (Text › time color) (several colors for rainbow). The list stays open after choosing</td>
+</tr>
+<tr>
+<td>Scroll ›</td>
+<td>See [스크롤 ›] (Scroll) below (same setting as scroll in [아나로그 시계 ▾])</td>
+</tr>
+</tbody>
+</table>
+<p>Tap <strong>[← name]</strong> at the top of a submenu to return to this list.</p>
+<h4 id="초침--아나로그-시계---디지탈-시계--안">Second hand › (in [아나로그 시계 ▾] and [디지탈 시계 ▾])</h4>
+<p>Chooses the second hand display and power saving together.</p>
+<table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>off (strong power saving)</td>
+<td>No second hand → updates once a minute; animation and scroll at 15 frames per second</td>
+</tr>
+<tr>
+<td>1-second steps (normal power saving, <strong>default</strong>)</td>
+<td>Second hand ticks (once a second); animation and scroll at 15 frames per second, no neon glow</td>
+</tr>
+<tr>
+<td>Smooth (no power saving)</td>
+<td>Second hand glides (20 times a second); animation and scroll at 30 frames per second (the screen maximum of 120 is limited because the phone heats up)</td>
+</tr>
+</tbody>
+</table>
+<p>Digital always shows seconds, so only two items appear, without off.</p>
+<h4 id="-화면--모드--의-1번째-항목">⧉ Screen › (1st item of [모드 ▾] (Mode))</h4>
+<p>Tap [← 화면] at the top to return to the [모드 ▾] list.</p>
+<table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shrink</td>
+<td>Picture-in-picture (PIP): the clock in a small window over other apps (digital 16:9, analog square). Buttons are hidden; background and music continue</td>
+</tr>
+<tr>
+<td>Night light</td>
+<td>Lays a solid light <strong>beneath</strong> the clock (covering photo and video backgrounds) and adjusts screen brightness. The clock stays visible on top. Touch the screen to show a control bar in the middle (hides with the buttons): color (pink (default), orange, candle, red, yellow, white, sky), brightness (very dim, dim, normal (default), bright), auto off (never, 10, 30, 60 minutes), [수면등 끄기] (Turn night light off). The [뒤로] (Back) key also turns it off. Choices are saved. Turning it off restores screen brightness</td>
+</tr>
+<tr>
+<td>Flashlight on / off</td>
+<td>Turns the rear camera flash (LED) on and off (no camera permission needed; ✓ when on). Turns off automatically when you leave the app</td>
+</tr>
+</tbody>
+</table>
+<h4 id="디자인--아나로그-시계--안">Design › (in [아나로그 시계 ▾])</h4>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design ›</td>
+<td><strong>Theme</strong>: default, rainbow, neon, ocean, sunset, forest, cherry blossom, gold, silver, red<br>(Animations are under [아나로그 시계 ▾ → 애니메이션 ›] (Animation))<br><strong>Numerals</strong>: off / 3·6·9·12 (inside the dial) / all (attached to the outer rim, shrinking the dial to fit) — below the divider, size: small (default) / normal / large<br><strong>Rim circle thickness</strong>: thick / medium (default) / thin / off<br><strong>Tick thickness</strong>: thick (default) / thin / hours off (minute ticks only) / minutes off (hour ticks only)<br><strong>Tick length</strong>: long (default) / medium / short / off (no ticks). The rim end stays; ticks shorten inward only</td>
+</tr>
+</tbody>
+</table>
+<h4 id="글자--디지탈-시계--안">Text › (in [디지탈 시계 ▾])</h4>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text ›</td>
+<td>In one list: ☑ <strong>Bold</strong> / ☑ <strong>Neon</strong> ─ <strong>Size</strong>: large (fills the screen, default) / small ─ <strong>Time color ›</strong> (one level down in the same list: white, red, orange, yellow, green, sky, blue, purple, pink, rainbow) ─ <strong>Date</strong>: <strong>date position ›</strong> (off / top / bottom: month, day, weekday line) · <strong>date color ›</strong> (white to rainbow, only when date is on). [← name] at the top of a lower list = back to the first list. The list stays open after choosing (─ = divider)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="스크롤--아나로그-시계---디지탈-시계--안-같은-설정">Scroll › (in [아나로그 시계 ▾] and [디지탈 시계 ▾], same setting)</h4>
+<p>In digital, the time and date text moves; in <strong>analog and hybrid, the dial</strong> (numerals, hands, hybrid weekday and date) moves. The animation behind stays put.</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scroll ›</td>
+<td>Off (default) / ← / → / ↔ / ↑ / ↓ / <strong>↕</strong>, <strong>all ping-pong</strong>: goes to the end and returns the same way, repeatedly. <strong>Digital</strong>: the text disappears completely off screen and returns (horizontal: off left ↔ off right; vertical: off top ↔ off bottom). <strong>Analog and hybrid</strong>: horizontal (← → ↔) on a landscape screen turns back when the dial touches the side walls; vertical (↑ ↓ ↕) on a portrait screen turns back when it touches ceiling or floor. Otherwise (horizontal in portrait, vertical in landscape, or when the dial fills the screen with little room) it goes off screen and returns like digital. Speed is the same either way. ← → ↑ ↓ start in that direction (also when you drag and release the text or dial, it starts in the drag direction); ↔ ↕ keep the current direction / ── / <strong>Shake (vertical)</strong> / <strong>Shake (horizontal)</strong> (below the divider. <strong>Vertical</strong>: the text (dial) rotates in place around the horizontal middle line: as the top half comes forward the bottom half goes back, then upright and the reverse, every 6 seconds, up to 65°, with perspective. <strong>Horizontal</strong>: the same around the vertical middle line. With both on it sways both ways. While tilted the <strong>text is 3D</strong> (thickness under [3차원 높이] (3D height), default high = 18% of text height; sides are a darker text color, drawn as 12 stacked copies). <strong>Each is turned on and off separately from scroll direction → they can be combined</strong> (e.g. bowing while drifting ←. Choosing a direction or dragging keeps the shake; tapping it again turns off only that shake; [스크롤 OFF] turns everything off. The menu checks everything that is on, and the button reads "Scroll ← + shake", or "Shake (vertical)", "Shake (horizontal)", "Shake (vertical · horizontal)" for shake only)). <strong>Drag</strong> the time or date text (the dial in analog and hybrid) to move it with your finger; release to scroll in that direction. <strong>Long-press</strong> the screen to stop scrolling. <strong>Turning it on from off shows a warning</strong>: "Long full-screen scrolling heats the phone excessively. Scrolling is limited to 30 minutes." It starts only if you tap [스크롤] (Scroll) ([취소], Back or tapping outside = cancel). No warning when adding a direction or shake while already scrolling. <strong>It turns off by itself 30 minutes after starting</strong> (with a notice). The app always opens with it off. <strong>The list stays open after choosing</strong> (to compare directions and shakes; close by tapping outside or [뒤로]; [← 스크롤] = upper menu)</td>
+</tr>
+<tr>
+<td>　└ 3D height ›</td>
+<td>Bottom of the menu (below the divider). Opens a list one level down: <strong>High</strong> (default, thickness 18% of text or dial height) / <strong>Medium</strong> (11%) / <strong>Low</strong> (5%). The 3D thickness seen when tilting. The list stays open for comparison; [← 3차원 높이] = first list. The setting is saved</td>
+</tr>
+</tbody>
+</table>
+
+<div class="pager"><a href="menu-analog.html">← Buttons and menus · 🕐 Analog clock ▾</a><a href="menu-schedule.html">Buttons and menus · 🔔 Schedule ▾ →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

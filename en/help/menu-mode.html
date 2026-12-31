@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttons and menus · 🕐 Mode ▾ - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 4 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="버튼과-메뉴">Buttons and menus</h2>
+<p>In a menu line the <strong>name shows in full first</strong> (two lines if long), and the current value at the right is shortened with … in the remaining width. Menus open toward the wider side above or below the button. Buttons form two groups stacked one per line from top to bottom <strong>in both landscape and portrait</strong>: <strong>right menu (top right)</strong> Mode, Couple, play; <strong>left menu (bottom left)</strong> Analog clock, Digital clock, Schedule, Calendar sync, Calendar... (if the screen is too short, scroll within the group). Button positions are always the same regardless of mode. Buttons with <code>▾</code> open a menu. Menus with several areas have 2 levels: the area list (current values at right) → tap an area to see only its items.</p>
+<h3 id="-모드--우측-메뉴-맨-위">🕐 Mode ▾ (right menu, top)</h3>
+<p>Switching between analog, hybrid and digital is done with on/off in [아나로그 시계 ▾] (Analog clock) and [디지탈 시계 ▾] (Digital clock).</p>
+<table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screen ›</td>
+<td>(1st) Shrink, night light, flashlight (see [화면 ›] (Screen) below)</td>
+</tr>
+<tr>
+<td>Hide clock</td>
+<td>(2nd) Turn on/off (✓ when on; the list stays open when tapped). Makes the clock semi-transparent to invisible. When on, a <strong>transparency slider (0–100%, default 50%)</strong> appears right below: 0% = as is, 50% = semi-transparent, <strong>100% = the clock body is invisible</strong> (only background and animation show), applied while dragging (saved). Applies to: digital = date and time text; analog and hybrid = clock body (dial, numerals, hands, inner text). Background and animation are unchanged. Saved (kept after reopening; [초기화] (Reset) turns it off)</td>
+</tr>
+<tr>
+<td>Automatic features</td>
+<td>(3rd) Automatic functions window (menu shows "4 on"). At the top, a <strong>permission</strong> check (display over other apps and notifications; [허용하기] (Allow) if missing). <strong>Silence when flipped</strong>: if the phone is face down and it is dark around (2 lx or less), this app's sounds (chime, music, white noise, video background, schedule alerts) are turned off. <strong>The medication time alert always keeps ringing even face down</strong>. <strong>Turn on screen for events</strong> (off by default; works only if you turn it on): if the screen is off at the hourly chime or a medication time, the clock screen is turned on (when off, a dark screen is not turned on: the chime is sound only. Medication time does not interrupt while you use the phone, shows over the lock screen, the screen then turns off per system settings, and touching the screen keeps it on). <strong>Auto run (up to 5)</strong>: a web address (default browser) or an app every day at a set time. If "display over other apps" is not allowed, it opens through a full-screen notification like an alarm when the screen is off</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>(4th) Close setting window: when on, the clock closes after the set time (30 seconds to 5 days) without touching the screen → the phone turns off the screen as usual. It says "If you don't touch it from now, it closes at HH:MM". Off means never. At closing, a notification and popup say "Only the main screen closes; it keeps working in the background" (chime, medication, schedule, etc. keep working)</td>
+</tr>
+<tr>
+<td>Reset</td>
+<td>After confirmation, all settings return to the initial state (background photos are deleted too)</td>
+</tr>
+<tr>
+<td>Settings backup and restore</td>
+<td>Saves all settings (clock screen, chime, schedule, anniversaries, automatic functions, alerts and auto sync of calendars (Naver, Google, Kakao, Outlook, phone calendar), couple registration, widget colors) into <strong>one plain text file</strong> (UTF-8, e.g. <code>CoupleLook설정_20261130_2215.txt</code>) and restores from it. <strong>[백업 파일 만들기]</strong> (Create backup file) = choose location (Downloads, My Files, Google Drive …) and name in the system file window. <strong>[백업 파일에서 복원]</strong> (Restore from backup file) = pick a file, confirm in the window (date made, number of settings, whether passwords and medication times are included) → [복원] (Restore) = settings are replaced with the file's values, alarms and monitoring are reset and the app restarts. ☐ <strong>네이버 비밀번호 · 구글·카카오·아웃룩 일정 주소 · 텔레그램 봇 토큰도 넣기</strong> (include Naver password, calendar addresses and Telegram bot token; also the email app password and couple passcode. Off by default because they are visible in the file. Restoring a file without them keeps current ones). ☐ <strong>약 먹을 시간 (건강 정보) 도 넣기</strong> (include medication times: dosing period, times, taken records, memo. Off by default because it is sensitive health information: medication times leave the phone only when you tap [텍스트 공유] (Share as text), so they go into a backup only if chosen. Don't send such a file to others. Restoring a file without them keeps current medication times). Not included: background photo and video files, imported events (sync again after restoring), KakaoTalk login (log in again). File format: one setting per line <code>name = type:value</code> under groups such as <code>[clock_prefs]</code> (s text, i integer, l long, f decimal, b true/false, set group of strings); lines starting <code>#</code> are comments → can be viewed and edited in a text editor</td>
+</tr>
+<tr>
+<td>Help</td>
+<td>Opens the user guide on the website (https://jwsft.github.io/help.html) in the browser (internet required; you are told if there is no browser)</td>
+</tr>
+<tr>
+<td>About</td>
+<td>Version (build date + git commit), build time, app ID, device, open source used (AndroidX, Compose, Material 3, Media3 ExoPlayer, Kakao SDK). Links at the bottom: <strong>App suggestions</strong> couplelookapp@gmail.com (opens mail app), <strong>Website</strong> jwsft.github.io, <strong>CoupleLook privacy policy</strong> jwsft.github.io/privacy.html (opens browser)</td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>(Last) Battery settings window (menu shows current state: "87% charging" / "100% fully charged" / "80% charging stopped" (charger plugged in but not charging, e.g. battery protection) / "87%" (no charger)). <strong>Show on screen</strong>: off / only while charging (default) / always: "⚡ 87%" + charge level bar at the top right of the clock screen with buttons hidden (also a large bar in the settings window). <strong>Charge complete alert</strong>: off / 80% (default) / 90% / 100%. Phones with Samsung battery protection (stops at 80%) never reach 100%, hence 80%. <strong>Charger unplugged alert</strong>: on (default). <strong>Low battery alert</strong>: off / 15% / 20% (default) / 30% or below. Alerts appear at the top with one sound. They <strong>do not disappear by themselves</strong>; they close when tapped or when the charger state changes (charge complete → unplug; unplugged or low battery → plug in). The state at app start is not announced. <strong>When you plug in the charger</strong>, the Samsung battery screen (or standard "battery usage") opens to show charging, and <strong>returns to the clock after 10 seconds</strong> (stays if you return first; not done if already plugged in at app start). <strong>[배터리 설정]</strong> (Battery settings) at the bottom = the phone's battery screen (Samsung battery, then standard "battery usage"; the clock does not return by itself)</td>
+</tr>
+</tbody>
+</table>
+
+<div class="pager"><a href="first-run.html">← First-run setup</a><a href="menu-couple.html">Buttons and menus · 💑 Couple ▾ →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>

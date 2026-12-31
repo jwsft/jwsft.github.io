@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 정우소프트웨어 (JungWoo Software). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttons and menus · 💑 Couple ▾ - CoupleLook Help - JungWoo Software</title>
+<meta name="description" content="CoupleLook app user guide">
+<!-- 이 파일은 tools/make_help.py 로 만듭니다. 직접 고치지 말고 couplelook README 를 고친 뒤 다시 만드세요. -->
+<style>
+  :root { --main:#e85a7a; --dark:#222; --gray:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--dark); background:#fafafa; line-height:1.75; }
+  header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:10; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 18px; }
+  header nav { display:flex; justify-content:space-between; align-items:center; height:56px; }
+  .logo { font-weight:800; font-size:1.15rem; color:var(--dark); text-decoration:none; }
+  .logo span { color:var(--main); }
+  nav a.back { color:#666; text-decoration:none; font-size:.95rem; }
+  main { background:#fff; margin:24px auto; padding:32px 28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,.05); overflow-wrap:anywhere; }
+  .ver { color:#999; font-size:.88rem; margin:0 0 18px; }
+  .toc { background:#fff5f7; border-radius:12px; padding:14px 18px; margin:0 0 24px; }
+  .toc b { display:block; margin-bottom:6px; }
+  .toc ul { margin:0; padding-left:20px; columns:2; column-gap:28px; }
+  .toc li { font-size:.93rem; break-inside:avoid; }
+  .toc ol { margin:0; padding-left:22px; }
+  .toc ol li { font-size:1rem; padding:3px 0; }
+  .toc ul.sub { columns:2; column-gap:20px; margin:2px 0 0; padding-left:18px; }
+  .toc ul.sub li { font-size:.93rem; padding:1px 0; }
+  .pager { display:flex; justify-content:space-between; gap:12px; margin-top:36px; padding-top:18px; border-top:1px solid #eee; }
+  .pager a { text-decoration:none; font-weight:600; }
+  .ver a { color:#c4405f; }
+  h1 { font-size:1.7rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin:2em 0 .6em; padding-left:10px; border-left:4px solid var(--main); scroll-margin-top:70px; }
+  h3 { font-size:1.08rem; margin:1.6em 0 .5em; scroll-margin-top:70px; }
+  h4 { font-size:1rem; margin:1.3em 0 .4em; color:#444; scroll-margin-top:70px; }
+  p, li { color:var(--gray); }
+  a { color:#c4405f; }
+  code { background:#f3f3f3; padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:#f6f6f6; padding:12px; border-radius:8px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  hr { border:none; border-top:1px solid #eee; margin:28px 0; }
+  .tbl { overflow-x:auto; margin:10px 0; }
+  table { border-collapse:collapse; font-size:.92rem; min-width:100%; }
+  th, td { border:1px solid #e5e5e5; padding:7px 9px; text-align:left; vertical-align:top; color:var(--gray); }
+  th { background:#fff5f7; color:var(--dark); }
+  /* 첫 칸은 줄바꿈 허용 + 폭 제한: 첫 칸 글이 길어도 설명 칸이 한 글자 폭으로 눌리지 않게 */
+  th:first-child, td:first-child { width:24%; min-width:5.5em; }
+  main { word-break:keep-all; }
+  img { max-width:100%; height:auto; }
+  footer { text-align:center; padding:26px 18px; color:#999; font-size:.85rem; }
+  footer a { color:#999; }
+  @media (max-width:640px){ main{padding:24px 16px;} .toc ul{columns:1;} }
+  /* 가로 화면 (높이가 낮음): 위쪽 머리줄을 고정하지 않아 본문이 넓게 보이게 */
+  @media (max-height:520px){ header{position:static;} h2,h3,h4{scroll-margin-top:10px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+  <a class="logo" href="../index.html">JungWoo <span>Software</span></a> <a class="back" href="../couplelook.html">About CoupleLook →</a>
+</nav></div></header>
+<div class="wrap"><main>
+<p class="ver"><a href="../help.html">Help contents</a> · 5 / 15<br>CoupleLook help as of 2026.12.13 · check the app version under [모드 ▾] (Mode) → 정보 (About)</p>
+<h2 id="-커플--우측-메뉴-모드--아래">💑 Couple ▾ (right menu, below [모드 ▾] (Mode))</h2>
+<p>Right menu: <strong>Mode · Couple · play</strong>; left menu: <strong>Analog clock · Digital clock · Schedule · Calendar sync · Calendar...</strong>. The former [💑 커플룩 ▾] was merged into this menu. There are two ways for two phones with this app to exchange backgrounds (photo slideshow, video, music): <strong>directly by IP address</strong> ([커플룩 보내기(ip주소)] (Send by IP) → [커플룩 자동 받기] (Auto receive) on the receiving phone; <strong>background exchange</strong> under [🖼 play ▾] below) and <strong>as email attachments</strong> ([커플룩 보내기(이메일)] (Send by email) → [이메일로 받기] (Receive by email, every 15 minutes) or [이메일 확인] (Check email, at once) on the receiving phone). Guidance and error messages of the [커플] menu (sending, sent, received, email check result, what to enter first, etc.) appear in a <strong>large window in the middle of the screen</strong> and close only with <strong>[확인]</strong> (OK) (a brief notification as before when the app is not on screen).</p>
+<table>
+<thead>
+<tr>
+<th>Items</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Couple registration</td>
+<td>User and partner information window (see <a href="couple.html#커플-등록--홈-화면-위젯">Couple registration · widget</a>)</td>
+</tr>
+<tr>
+<td>Automatic CoupleLook receiving</td>
+<td>(Menu shows on/off) Turn on automatic receiving, register addresses to receive from (the sending phone's IP) (<code>[___].[___].[___].[___]</code> boxes like the Tailscale address in couple registration; <strong>default = partner IP address</strong> (the partner Tailscale address under [커플 등록] → [사용자와 커플의 ip주소 테스트]): if there is no address, it is registered at once when the window opens, shown as "(partner IP address)"; change with each address's <strong>[수정]</strong> (Edit: moved to the box below, fix, then [등록]) or <strong>[삭제]</strong> (Delete)) · this phone's address to tell your partner. When on, photo slideshows, videos and music sent by another phone (this app) are received and played as the background at once. <strong>Receive by email On/Off</strong>: when on, every 15 minutes (even with the app closed) it looks in <strong>all folders</strong> of this user's mailbox (inbox first, then spam, folders filled by mail rules and every folder it can open; the same mail in several folders (such as Google All Mail) only once) for unread mail the partner sent with [커플룩 보내기(이메일)], takes the attached photos, videos and music and plays them as the background at once (received mail is marked read; mail from other addresses or with a wrong couple passcode is not received; mail over 80 MB is not received). <strong>Wi-Fi only</strong> (on by default, applies only to the 15-minute automatic check, can be set before turning receiving on) · last check result · [지금 확인] (Check now). <strong>Update clock settings too On/Off</strong> (on by default): whether to change this phone's clock screen with the clock design settings your partner sent along. At the end of the window, <strong>Save to gallery On/Off</strong>: when on, each received photo is saved <strong>as the original</strong> to Pictures/CoupleLook in the gallery and each video to Movies/CoupleLook (received backgrounds are replaced in the app the next time the same type arrives, so use this to keep them). Turning it on also saves photos and videos already received but not saved. Music is not saved. Android 10 or later</td>
+</tr>
+<tr>
+<td>Receive CoupleLook email now</td>
+<td>Checks this user's mailbox <strong>right now</strong> (all folders, same as automatic receiving); if there is unread mail the partner sent with [커플룩 보내기(이메일)], the attached photos, videos and music are received and played <strong>as the background at once</strong> (mail is marked read). <strong>My email · partner email</strong> addresses are shown at the top of the window. The result is a toast ("Received 1 email and set the background" / "No new CoupleLook mail" / login failure, etc.). The menu shows "Checking…" meanwhile. [이메일로 받기] need not be on, and because you tapped it yourself it receives regardless of "Wi-Fi only". The conditions (only from the partner email, couple passcode) are the same as automatic receiving</td>
+</tr>
+<tr>
+<td>Send CoupleLook (IP address)</td>
+<td>Sends <strong>the current background setup as it is</strong> to the partner's phone: the current background (video, or photo/slideshow) and then the chosen music (same transfer as the paper-plane [보내기] (Send) in the dedicated menu). The window shows what will be sent, such as "10 photos (slideshow) + 3 songs", and boxes for <strong>name · partner IP address</strong> (default = the last name and address sent to, or partner name and partner IP if never sent; editable). The camera background is not a file and cannot be sent (music only); if there is nothing to send you are told. <strong>Clock screen settings are sent too</strong> (see "Sending clock screen settings" below)</td>
+</tr>
+<tr>
+<td>Send CoupleLook (email)</td>
+<td>Sends the same background files (photo, slideshow photos, video, music) as attachments <strong>from the user email to the partner email</strong> (subject <code>[coupleLook 배경 파일]</code>). A confirmation window shows what will be sent, number and size of attachments, sender and recipient and subject, and it is sent only when you tap [보내기] (Send). If the user email, server, app password or partner email is missing from couple registration, it says what is missing with a [커플 등록] button. If it exceeds the per-mail limit reported by the mail server (SIZE), it is not sent and you are told (total attachments roughly Google 25 MB, Naver and Yahoo 28 MB, Kakao 50 MB). Files are read and sent little by little, so large videos do not use much memory. With a couple passcode, it is signed. <strong>Clock screen settings</strong> go along as the attachment <code>couplelook_clock_settings.json</code>. <strong>After successful sending, the phone's default messaging app</strong> opens (the "open messaging app after sending" check in the confirmation window, on by default) with the partner number and a message saying a background file was sent as an attachment to the partner email (you tap send)</td>
+</tr>
+<tr>
+<td>Install TailScale</td>
+<td>Information window: when TailScale (a VPN app) is needed (sender and receiver on different routers / one on a router and the other on mobile data / both on mobile data) and when it is not (both on the same router); once installed, both <strong>log in to TailScale with the same ID</strong>. <strong>[설치]</strong> (Install) = TailScale on Google Play (https://play.google.com/store/apps/details?id=com.tailscale.ipn), <strong>[취소]</strong> (Cancel) = closes the window</td>
+</tr>
+</tbody>
+</table>
+
+<div class="pager"><a href="menu-mode.html">← Buttons and menus · 🕐 Mode ▾</a><a href="menu-analog.html">Buttons and menus · 🕐 Analog clock ▾ →</a></div>
+</main></div>
+<footer>
+  © 2026 JungWoo Software · <a href="../index.html">Home</a> · <a href="../help.html">Help contents</a> · <a href="../couplelook.html">CoupleLook</a> · <a href="../privacy.html">Privacy Policy</a> · Contact <a href="mailto:couplelookapp@gmail.com">couplelookapp@gmail.com</a>
+</footer>
+<script>document.querySelectorAll('main table').forEach(function(t){var d=document.createElement('div');d.className='tbl';t.parentNode.insertBefore(d,t);d.appendChild(t);});</script>
+</body>
+</html>
