@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<!-- 홈 도우미 원격 접속 (시험용): 서버의 ID 방식에 브라우저로 접속. 서버 프로그램은 고치지 않음.
+     연결: 중계 서버(0.peerjs.com)는 처음 연결만 돕고, 자료는 WebRTC 데이터 채널로 서버 PC 와 직접 주고받음 (암호화)
+     자료 형식: src/inc/rdp_common.inc 와 같음 (종류 1바이트 + 길이 4바이트 + 내용, 리틀 엔디언) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>홈 도우미 원격 접속 (시험용)</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 "Segoe UI","Malgun Gothic",sans-serif;background:#eef2f8;color:#1e283c;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#login{margin:auto;width:min(360px,92vw);background:#fff;border:1px solid #cfd8e6;border-radius:10px;padding:24px}
+h1{font-size:19px;margin:0 0 16px}
+label{display:block;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid #9fb0c8;border-radius:6px}
+button{font:inherit;padding:6px 14px;border:1px solid #9fb0c8;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+button:hover{background:#e6eefb}
+button.on,#go{background:#2459b8;border-color:#2459b8;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#go{width:100%;margin-top:18px;padding:9px}
+#say{min-height:3em;margin:12px 0 0;color:#b3261e;white-space:pre-line}
+#say.ok{color:#40506a}
+#view{flex:1;min-height:0;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #cfd8e6}
+#bar button{padding:3px 10px}
+#stat{margin-left:auto;color:#40506a;font-size:13px}
+#box{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#cv{max-width:100%;max-height:100%;outline:none}
+</style>
+</head>
+<body>
+<form id="login" autocomplete="off">
+  <h1>홈 도우미 원격 접속 (시험용)</h1>
+  <label for="sid">서버 ID</label>
+  <input id="sid" autocapitalize="none" spellcheck="false" maxlength="40">
+  <label for="pw">비밀번호 (ID 방식)</label>
+  <input id="pw" type="password" maxlength="200" autocomplete="off">
+  <button id="go">연결</button>
+  <p id="say" role="status"></p>
+</form>
+<div id="view" hidden>
+  <div id="bar">
+    <span id="mons"></span>
+    <button id="kHan">한/영</button>
+    <button id="kWin">Win</button>
+    <button id="kTab">Alt+Tab</button>
+    <button id="full">전체 화면</button>
+    <button id="bye">연결 끊기</button>
+    <span id="stat"></span>
+  </div>
+  <div id="box"><canvas id="cv" tabindex="0"></canvas></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const AUTH = 1, FRAME = 2, INPUT = 3, INFO = 4, ACK = 7, PING = 8, BUSY = 9;      // 메시지 종류
+const MOVE = 1, BTN = 2, WHEEL = 3, KEY = 4;                                      // 입력 종류
+const DOWN = [0x02, 0x20, 0x08], UP = [0x04, 0x40, 0x10];                         // 왼쪽, 가운데, 오른쪽 단추
+const SIGNAL = "wss://0.peerjs.com/peerjs?key=peerjs";
+const STUN = ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"];
+const cv = $("cv"), g = cv.getContext("2d");
+let S = null;                                   // 지금 연결 (하나뿐)
+
+const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijkmnpqrstuvwxyz23456789"[b & 31]).join("");
+const say = (t, ok) => { $("say").textContent = t; $("say").className = ok ? "ok" : ""; };
+
+// ---------------------------------------------------------------- 연결
+function connect(id, pw) {
+  const s = S = { id, pw, me: "gsrc-" + rand(8), cid: "dc_" + rand(12), step: 0, buf: null, got: 0, head: new Uint8Array(5), hn: 0, type: 0,
+                  mons: [], cur: 0, last: [], chain: Promise.resolve(), frames: 0, bytes: 0, rx: performance.now(), timers: [] };
+  $("go").disabled = true;
+  say("중계 서버에 연결하고 있습니다...", true);
+  const live = () => S === s;
+  const ws = s.ws = new WebSocket(SIGNAL + "&id=" + s.me + "&token=" + rand(10));
+  const tell = (type, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, dst: peer, payload })); };
+  const peer = id.startsWith("gsrm-") ? id : "gsrm-" + id;
+  const wait = [];                              // 제안(OFFER)보다 먼저 나온 경로 정보
+  let offered = false;
+  ws.onerror = () => { if (live() && !s.step) end("중계 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요."); };
+  ws.onmessage = async e => {
+    if (!live()) return;
+    const m = JSON.parse(e.data), p = m.payload || {};
+    try {
+      if (m.type === "OPEN") {
+        say("서버 PC 를 찾고 있습니다...", true);
+        const pc = s.pc = new RTCPeerConnection({ iceServers: [{ urls: STUN }] });
+        const dc = s.dc = pc.createDataChannel(s.cid, { ordered: true });
+        dc.binaryType = "arraybuffer";
+        dc.onopen = () => { if (!live()) return; s.step = 1; say("비밀번호를 확인하고 있습니다...", true); send(AUTH, new TextEncoder().encode(s.pw)); s.pw = ""; };
+        dc.onmessage = ev => { if (live()) feed(s, new Uint8Array(ev.data)); };
+        dc.onclose = () => { if (live()) end(s.step < 2 ? "서버가 연결을 닫았습니다. 비밀번호를 확인하세요." : "서버와 연결이 끊겼습니다."); };
+        pc.onicecandidate = ev => {
+          if (!ev.candidate || !ev.candidate.candidate) return;
+          const c = { candidate: { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex }, type: "data", connectionId: s.cid };
+          offered ? tell("CANDIDATE", c) : wait.push(c);
+        };
+        pc.onconnectionstatechange = () => { if (live() && pc.connectionState === "failed") end(s.step ? "서버와 연결이 끊겼습니다." : "서버 PC 까지 길을 만들지 못했습니다.\n이 네트워크에서는 직접 연결이 막혀 있을 수 있습니다."); };
+        await pc.setLocalDescription(await pc.createOffer());
+        tell("OFFER", { sdp: { type: "offer", sdp: pc.localDescription.sdp }, type: "data", connectionId: s.cid, label: s.cid, reliable: true, serialization: "raw", browser: "web" });
+        offered = true;
+        for (const c of wait) tell("CANDIDATE", c);
+      } else if (m.type === "ANSWER" && p.connectionId === s.cid) {
+        say("서버 PC 에 연결하고 있습니다...", true);
+        await s.pc.setRemoteDescription({ type: "answer", sdp: p.sdp.sdp });
+        s.remote = true;
+        for (const c of s.early || []) await s.pc.addIceCandidate(c);
+      } else if (m.type === "CANDIDATE" && p.connectionId === s.cid && p.candidate) {
+        if (s.remote) await s.pc.addIceCandidate(p.candidate); else (s.early = s.early || []).push(p.candidate);
+      } else if (m.type === "EXPIRE" && !s.step) end("서버 ID 를 찾을 수 없습니다.\nID 가 맞는지, 서버 PC 의 ID 방식이 켜져 있는지 확인하세요.");
+      else if ((m.type === "ERROR" || m.type === "ID-TAKEN") && !s.step) end("중계 서버가 연결을 받지 않았습니다. 잠시 뒤 다시 해 주세요.");
+    } catch (err) { if (live() && !s.step) end("연결하지 못했습니다. (" + err.message + ")"); }
+  };
+  s.timers.push(setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000));
+  s.timers.push(setTimeout(() => { if (live() && s.step < 2) end("30초 안에 연결되지 않았습니다.\n서버 ID 와 서버 PC 의 상태를 확인하세요."); }, 30000));
+}
+
+function end(why) {
+  const s = S;
+  if (!s) return;
+  S = null;
+  s.timers.forEach(t => { clearInterval(t); clearTimeout(t); });
+  try { s.dc && s.dc.close(); } catch (e) {}
+  setTimeout(() => { try { s.pc && s.pc.close(); } catch (e) {} s.ws.close(); }, 200);
+  held.clear();
+  pressed = 0;
+  if (document.fullscreenElement) document.exitFullscreen();
+  $("view").hidden = true;
+  $("login").hidden = false;
+  $("go").disabled = false;
+  say(why);
+}
+
+function send(type, body) {
+  if (!S || !S.dc || S.dc.readyState !== "open") return;
+  const n = body ? body.length : 0, b = new Uint8Array(5 + n);
+  b[0] = type;
+  new DataView(b.buffer).setUint32(1, n, true);
+  if (n) b.set(body, 5);
+  S.dc.send(b);
+}
+
+// ---------------------------------------------------------------- 받기: 메시지가 여러 조각으로 나뉘거나 붙어서 옴
+function feed(s, d) {
+  s.rx = performance.now();
+  s.bytes += d.length;
+  let i = 0;
+  while (i < d.length && S === s) {
+    if (!s.buf) {
+      while (s.hn < 5 && i < d.length) s.head[s.hn++] = d[i++];
+      if (s.hn < 5) return;
+      const n = new DataView(s.head.buffer).getUint32(1, true);
+      if (n > 64 << 20) return end("서버가 보낸 자료를 읽을 수 없습니다.");
+      s.type = s.head[0]; s.buf = new Uint8Array(n); s.got = 0; s.hn = 0;
+    }
+    const k = Math.min(s.buf.length - s.got, d.length - i);
+    s.buf.set(d.subarray(i, i + k), s.got);
+    s.got += k; i += k;
+    if (s.got === s.buf.length) { const b = s.buf; s.buf = null; take(s, s.type, b); }
+  }
+}
+
+function take(s, type, b) {
+  const v = new DataView(b.buffer);
+  if (type === BUSY) return end("서버 PC 에 다른 사람이 연결되어 있습니다.\n(" + new TextDecoder().decode(b) + ")");
+  if (type === AUTH) { if (!b[0]) end("비밀번호가 틀렸거나 서버가 연결을 거부했습니다."); return; }
+  if (type === INFO && b.length >= 12) {
+    s.mons = [];
+    for (let i = 0, n = v.getInt32(0, true); i < n && 12 + i * 8 <= b.length; i++) s.mons.push({ w: v.getInt32(4 + i * 8, true), h: v.getInt32(8 + i * 8, true) });
+    if (s.step < 2) start(s); else pick(Math.min(s.cur, s.mons.length - 1));
+    return;
+  }
+  if (type === FRAME && b.length > 4) {
+    const i = v.getInt32(0, true), blob = new Blob([b.subarray(4)]);
+    s.last[i] = blob;
+    if (i !== s.cur) return send(ACK, [1]);     // 안 보는 모니터: 마지막 그림만 둠
+    s.chain = s.chain.then(() => draw(s, i, blob)).then(() => { if (S === s) send(ACK, [1]); });
+    s.frames++;
+  }
+}
+
+async function draw(s, i, blob) {
+  try {
+    const p = await createImageBitmap(blob);
+    if (S === s && s.cur === i) g.drawImage(p, 0, 0, cv.width, cv.height);
+    p.close();
+  } catch (e) {}
+}
+
+function start(s) {
+  s.step = 2;
+  send(ACK, [0]);                               // 화면을 받았다고 알리는 클라이언트임
+  send(PING);
+  let n = 0, b = 0;
+  s.timers.push(setInterval(() => {
+    send(PING);
+    $("stat").textContent = ((s.frames - n) / 3).toFixed(1) + " 장/초 · " + Math.round((s.bytes - b) / 3072) + " KB/초";
+    n = s.frames; b = s.bytes;
+    if (performance.now() - s.rx > 15000) end("서버가 15초 동안 응답하지 않아 연결을 끊었습니다.");
+  }, 3000));
+  $("pw").value = "";
+  $("login").hidden = true;
+  $("view").hidden = false;
+  $("stat").textContent = "";
+  $("mons").replaceChildren(...(s.mons.length < 2 ? [] : s.mons.map((m, i) => {
+    const e = document.createElement("button");
+    e.textContent = "모니터 " + (i + 1);
+    e.onclick = () => { pick(i); cv.focus(); };
+    return e;
+  })));
+  $("mons").style.cssText = "display:flex;gap:6px";
+  pick(0);
+  cv.focus();
+}
+
+function pick(i) {
+  const s = S, m = s.mons[i];
+  s.cur = i;
+  cv.width = m.w; cv.height = m.h;
+  [...$("mons").children].forEach((e, k) => e.classList.toggle("on", k === i));
+  if (s.last[i]) s.chain = s.chain.then(() => draw(s, i, s.last[i]));
+}
+
+// ---------------------------------------------------------------- 마우스
+function event(t, a, b = 0, m = 0) {
+  const d = new DataView(new ArrayBuffer(16));
+  [t, a, b, m].forEach((v, i) => d.setInt32(i * 4, v, true));
+  send(INPUT, new Uint8Array(d.buffer));
+}
+const ready = () => S && S.step === 2;
+let pressed = 0, spot = null, due = false, roll = 0;
+function move() {
+  due = false;
+  if (!spot || !ready()) return;
+  const r = cv.getBoundingClientRect(), f = (v, n) => Math.max(0, Math.min(65535, Math.round(v * 65535 / (n - 1))));
+  event(MOVE, f(spot.x - r.left, r.width), f(spot.y - r.top, r.height), S.cur);
+  spot = null;
+}
+addEventListener("mousemove", e => {
+  if (!ready() || (e.target !== cv && !pressed)) return;
+  spot = { x: e.clientX, y: e.clientY };
+  if (!due) { due = true; requestAnimationFrame(move); }
+});
+cv.addEventListener("mousedown", e => {
+  if (!ready() || e.button > 2) return;
+  e.preventDefault();
+  cv.focus();
+  spot = { x: e.clientX, y: e.clientY };
+  move();                                       // 누르기 전에 커서부터 그 자리로
+  pressed |= 1 << e.button;
+  event(BTN, DOWN[e.button]);
+});
+addEventListener("mouseup", e => {
+  if (!ready() || !(pressed & 1 << e.button)) return;
+  spot = { x: e.clientX, y: e.clientY };
+  move();
+  pressed &= ~(1 << e.button);
+  event(BTN, UP[e.button]);
+});
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("wheel", e => {
+  if (!ready()) return;
+  e.preventDefault();
+  roll -= e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1.2);
+  const n = Math.trunc(roll / 120) * 120;
+  if (n) { roll -= n; event(WHEEL, n); }
+}, { passive: false });
+
+// ---------------------------------------------------------------- 키보드: 키 자리(code) -> [가상 키, 스캔 코드, 확장 키]
+const K = {};
+"1234567890".split("").forEach((c, i) => K["Digit" + c] = [c.charCodeAt(0), 2 + i]);
+[["QWERTYUIOP", 0x10], ["ASDFGHJKL", 0x1E], ["ZXCVBNM", 0x2C]].forEach(([r, s]) => r.split("").forEach((c, i) => K["Key" + c] = [c.charCodeAt(0), s + i]));
+for (let i = 1; i <= 12; i++) K["F" + i] = [0x6F + i, i < 11 ? 0x3A + i : 0x4C + i];
+Object.assign(K, { Escape: [27, 1], Minus: [0xBD, 0x0C], Equal: [0xBB, 0x0D], Backspace: [8, 0x0E], Tab: [9, 0x0F], BracketLeft: [0xDB, 0x1A], BracketRight: [0xDD, 0x1B],
+  Enter: [13, 0x1C], Semicolon: [0xBA, 0x27], Quote: [0xDE, 0x28], Backquote: [0xC0, 0x29], Backslash: [0xDC, 0x2B], Comma: [0xBC, 0x33], Period: [0xBE, 0x34], Slash: [0xBF, 0x35],
+  IntlBackslash: [0xE2, 0x56], Space: [32, 0x39], CapsLock: [20, 0x3A], NumLock: [0x90, 0x45, 1], ScrollLock: [0x91, 0x46], Pause: [0x13, 0x45], PrintScreen: [0x2C, 0x37, 1],
+  ShiftLeft: [0xA0, 0x2A], ShiftRight: [0xA1, 0x36], ControlLeft: [0xA2, 0x1D], ControlRight: [0xA3, 0x1D, 1], AltLeft: [0xA4, 0x38], AltRight: [0xA5, 0x38, 1],
+  MetaLeft: [0x5B, 0x5B, 1], MetaRight: [0x5C, 0x5C, 1], ContextMenu: [0x5D, 0x5D, 1], Home: [0x24, 0x47, 1], ArrowUp: [0x26, 0x48, 1], PageUp: [0x21, 0x49, 1],
+  ArrowLeft: [0x25, 0x4B, 1], ArrowRight: [0x27, 0x4D, 1], End: [0x23, 0x4F, 1], ArrowDown: [0x28, 0x50, 1], PageDown: [0x22, 0x51, 1], Insert: [0x2D, 0x52, 1], Delete: [0x2E, 0x53, 1],
+  NumpadEnter: [13, 0x1C, 1], NumpadDivide: [0x6F, 0x35, 1], NumpadMultiply: [0x6A, 0x37], NumpadSubtract: [0x6D, 0x4A], NumpadAdd: [0x6B, 0x4E] });
+const PAD = { 7: [0x24, 0x47], 8: [0x26, 0x48], 9: [0x21, 0x49], 4: [0x25, 0x4B], 5: [0x0C, 0x4C], 6: [0x27, 0x4D], 1: [0x23, 0x4F], 2: [0x28, 0x50], 3: [0x22, 0x51], 0: [0x2D, 0x52], Decimal: [0x2E, 0x53] };
+const HAN = [0x15, 0x72], HANJA = [0x19, 0x71];
+const held = new Map();                         // 눌려 있는 키
+const key = (k, up) => event(KEY, k[0], (up ? 1 : 0) | (k[2] ? 2 : 0), k[1]);
+const tap = (...ks) => { if (ready()) { ks.forEach(k => key(k)); ks.reverse().forEach(k => key(k, true)); } cv.focus(); };
+function code(e) {
+  if (e.code.startsWith("Numpad") && PAD[e.code.slice(6)]) {     // 숫자판: NumLock 이 켜져 있으면 숫자
+    const n = e.code.slice(6), p = PAD[n];
+    return e.getModifierState("NumLock") ? [n === "Decimal" ? 0x6E : 0x60 + +n, p[1]] : p;
+  }
+  return K[e.code];
+}
+cv.addEventListener("keydown", e => {
+  if (!ready()) return;
+  e.preventDefault();
+  if (e.key === "HangulMode" || e.code === "Lang1") { if (!e.repeat) tap(HAN); return; }      // 떼는 신호가 안 오는 키
+  if (e.key === "HanjaMode" || e.code === "Lang2") { if (!e.repeat) tap(HANJA); return; }
+  const k = held.get(e.code) || code(e);
+  if (!k) return;
+  held.set(e.code, k);
+  key(k);
+});
+addEventListener("keyup", e => {
+  const k = held.get(e.code);
+  if (!k) return;
+  e.preventDefault();
+  held.delete(e.code);
+  key(k, true);
+});
+function letGo() {                              // 창을 떠날 때: 눌린 채로 남지 않게
+  if (!ready()) return;
+  held.forEach(k => key(k, true));
+  held.clear();
+  for (let i = 0; i < 3; i++) if (pressed & 1 << i) event(BTN, UP[i]);
+  pressed = 0;
+}
+addEventListener("blur", letGo);
+cv.addEventListener("blur", letGo);
+
+// ---------------------------------------------------------------- 단추
+$("login").addEventListener("submit", e => {
+  e.preventDefault();
+  if (S) return;
+  const id = $("sid").value.replace(/\s/g, "").toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 4 || id.length > 20 || !/[a-z]/.test(id)) return say("서버 ID 는 영문자와 숫자, - 로 된 4 ~ 20자입니다.");
+  if (!$("pw").value) return say("비밀번호를 넣으세요.");
+  connect(id, $("pw").value);
+});
+$("kHan").onclick = () => tap(HAN);
+$("kWin").onclick = () => tap(K.MetaLeft);
+$("kTab").onclick = () => tap(K.AltLeft, K.Tab);
+$("bye").onclick = () => end("연결을 끊었습니다.");
+$("full").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  await $("view").requestFullscreen();
+  if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});   // 되는 브라우저에서는 Alt+Tab, Win 도 서버로
+  cv.focus();
+};
+addEventListener("pagehide", () => { if (S) end(""); });
+</script>
+</body>
+</html>
