@@ -117,6 +117,7 @@ const EN = {
   "30초 안에 연결되지 않았습니다.\n서버 ID 와 서버 PC 의 상태를 확인하세요.": "No connection within 30 seconds.\nCheck the server ID and the server PC.",
   "서버가 보낸 자료를 읽을 수 없습니다.": "The data from the server could not be read.",
   "서버 PC 에 다른 사람이 연결되어 있습니다.\n(": "Someone else is connected to the server PC.\n(",
+  "비밀번호를 여러 번 틀려 서버가 1분 동안 접속을 받지 않습니다.\n1분 뒤에 다시 시도하세요.": "Too many wrong passwords: the server refuses connections for 1 minute.\nTry again in 1 minute.",
   "비밀번호가 틀렸거나 서버가 연결을 거부했습니다.": "Wrong password, or the server refused the connection.",
   "서버 화면에 뜬 창에서 받을 파일을 고르세요.": "Choose the files to download in the window on the server screen.",
   " 장/초 · ": " fps · ",
@@ -318,7 +319,7 @@ function feed(s, d) {
 function take(s, type, b) {
   const v = new DataView(b.buffer);
   if (type === BUSY) return end(T("서버 PC 에 다른 사람이 연결되어 있습니다.\n(") + new TextDecoder().decode(b) + ")");
-  if (type === AUTH) { if (!b[0]) end(T("비밀번호가 틀렸거나 서버가 연결을 거부했습니다.")); return; }
+  if (type === AUTH) { if (!b[0]) end(T(b[1] ? "비밀번호를 여러 번 틀려 서버가 1분 동안 접속을 받지 않습니다.\n1분 뒤에 다시 시도하세요." : "비밀번호가 틀렸거나 서버가 연결을 거부했습니다.")); return; }
   if (type === INFO && b.length >= 12) {
     s.mons = [];
     for (let i = 0, n = v.getInt32(0, true); i < n && 12 + i * 8 <= b.length; i++) s.mons.push({ w: v.getInt32(4 + i * 8, true), h: v.getInt32(8 + i * 8, true) });
