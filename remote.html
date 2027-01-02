@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:default}
 #say.ok{color:#40506a}
 /* 왼쪽 93.5% = 서버 화면, 오른쪽 6.5% = 세로 버튼 줄 (좁은 창에서는 누를 수 있게 적어도 73px) */
 #view{--side:max(6.5%,73px);flex:1;min-height:0;display:flex}
-#bar{order:1;touch-action:pan-y;background:#eef2f8;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(3px,(100vh - 950px)*.06 + 3px,10px);padding:3px 4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
+#bar{order:1;touch-action:pan-y;background:#eef2f8;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(2px,(100vh - 950px)*.045 + 2px,10px);padding:3px 4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
 #bar button{width:100%;padding:calc(clamp(1px,.5vh,6px)*1.3 + .3px) 1px;font-size:clamp(14.3px,1.105vw,20.8px);line-height:1.3;overflow-wrap:anywhere}
 #bar .g{display:flex;flex-direction:column;gap:clamp(1px,(100vh - 950px)*.025 + 1px,4px)}
 #job{position:absolute;left:12px;bottom:12px;z-index:5;max-width:60%;padding:5px 12px;border-radius:8px;background:rgba(20,30,50,.85);color:#fff;font-size:14px;overflow-wrap:anywhere;pointer-events:none}
@@ -75,10 +75,12 @@ dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 </form>
 <div id="view" hidden>
   <div id="bar">
+    <span id="top" class="g"></span>
     <span id="mons" class="g"></span>
     <span id="keys" style="display:contents"></span>
     <span class="g"><button id="kHan">한/영</button><button id="kTab">Alt+Tab</button></span>
     <span id="stat"></span>
+    <span id="last" class="g"></span>
   </div>
   <div id="box"><canvas id="cv" tabindex="0"></canvas></div>
   <div id="job" role="status"></div>
@@ -535,7 +537,7 @@ $("login").addEventListener("submit", e => {
   if (!$("pw").value) return say(T("비밀번호를 넣으세요."));
   connect(id, $("pw").value);
 });
-// 버튼 줄은 홈 도우미의 원격 제어 창과 같은 순서, 같은 동작
+// 버튼 줄은 홈 도우미의 원격 제어 창과 같은 순서, 같은 동작 (전체 화면은 맨 위, 종료는 맨 아래)
 const SK = [["Ctrl", [0x11, 0x1D]], ["Alt", [0x12, 0x38]], ["Shift", [0x10, 0x2A]], ["Win", K.MetaLeft],
   ["Enter", K.Enter], ["BkSp", K.Backspace], ["PgUp", K.PageUp], ["PgDn", K.PageDown], ["←", K.ArrowLeft], ["↑", K.ArrowUp], ["→", K.ArrowRight], ["↓", K.ArrowDown]];
 const armed = new Set();                        // 켜 둔 조합키 (SK 의 번호 0 ~ 3)
@@ -568,9 +570,9 @@ function button(text, fn, to) { const b = document.createElement("button"); b.te
       [T("서버 reboot"), async () => { if (await box(T("서버 reboot"), T("서버 PC 를 지금 바로 재부팅합니다.\n계속하시겠습니까?"), true)) send(CMD, [REBOOT]); }],
       [T("브라우저 닫기"), () => { send(CMD, [BROWSERS]); note(T("서버의 브라우저를 모두 닫으라고 했습니다.")); }],
       [T("재시작(동반앱 무시)"), async () => { if (await box(T("서버 재시작(동반앱 무시)"), T("서버의 홈 도우미를 다시 시작합니다.\n이번에는 서버의 동반 실행 앱을 실행하지 않습니다.\n계속하시겠습니까?"), true)) send(CMD, [RESTART]); }], null,
-      [T("FTP 접속"), ftpAsk]]), e),
-    e => fullBtn = button(T("전체 화면"), full, e),
-    e => button(T("종료"), async () => { if (await box(T("원격 제어"), T("서버 연결을 종료합니까?\n(30초 동안 답이 없으면 연결을 유지합니다)"), true, 30)) end(T("연결을 끊었습니다.")); }, e));
+      [T("FTP 접속"), ftpAsk]]), e));
+  fullBtn = button(T("전체 화면"), full, $("top"));                // 맨 위
+  button(T("종료"), async () => { if (await box(T("원격 제어"), T("서버 연결을 종료합니까?\n(30초 동안 답이 없으면 연결을 유지합니다)"), true, 30)) end(T("연결을 끊었습니다.")); }, $("last"));   // 맨 아래
 }
 $("kHan").onclick = () => tap(HAN);
 $("kTab").onclick = () => tap(K.AltLeft, K.Tab);
