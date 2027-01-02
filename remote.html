@@ -26,7 +26,39 @@ button:disabled{opacity:.5;cursor:default}
 #say.ok{color:#40506a}
 #view{flex:1;min-height:0;display:flex;flex-direction:column}
 #bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #cfd8e6}
-#bar button{padding:3px 10px}
+#bar button{padding:3px 9px}
+#bar .g{display:flex;gap:3px;margin-right:8px}
+#job{position:absolute;left:12px;bottom:12px;z-index:5;max-width:60%;padding:5px 12px;border-radius:8px;background:rgba(20,30,50,.85);color:#fff;font-size:14px;overflow-wrap:anywhere;pointer-events:none}
+#job:empty{display:none}
+#view.full #bar{display:none}
+#view{position:relative}
+#unfull{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;border-radius:0 0 8px 8px}
+#veil{position:absolute;inset:0;z-index:8}
+#menu{position:absolute;z-index:9;min-width:190px;max-height:80%;overflow:auto;background:#fff;border:1px solid #9fb0c8;border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(20,30,60,.25)}
+#menu b{display:block;padding:5px 12px;background:#10893e;color:#fff;border-radius:5px;margin-bottom:3px}
+#menu button{display:block;width:100%;text-align:left;border:0;padding:6px 12px}
+#menu hr{border:0;border-top:1px solid #dbe3ef;margin:4px 0}
+.pan{position:absolute;z-index:6;right:12px;bottom:12px;width:min(620px,calc(100% - 24px));max-height:min(70%,560px);display:flex;flex-direction:column;background:#fff;border:1px solid #9fb0c8;border-radius:10px;box-shadow:0 6px 24px rgba(20,30,60,.3)}
+#got{z-index:7;left:12px;right:auto;bottom:54px;width:min(380px,calc(100% - 24px));max-height:45%}
+.pan header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid #dbe3ef}
+.pan header strong{flex:1;overflow-wrap:anywhere}
+#fPath{flex:1 0 100%}
+.pan header button{padding:2px 10px}
+.pan .in{overflow:auto;flex:1;min-height:90px}
+.pan footer{padding:6px 10px;border-top:1px solid #dbe3ef;color:#40506a;font-size:13px;min-height:33px;display:flex;gap:8px;align-items:center}
+.pan footer span{flex:1;overflow-wrap:anywhere}
+.pan table{width:100%;border-collapse:collapse}
+.pan td{padding:3px 10px;white-space:nowrap}
+.pan td:first-child{width:100%;white-space:normal;overflow-wrap:anywhere}
+.pan td:nth-child(2){text-align:right}
+.pan td button,.pan a{border:0;padding:2px 0;background:none;color:#1c4fa8;text-align:left;text-decoration:none}
+.pan td button:hover,.pan a:hover{text-decoration:underline;background:none}
+.pan a{display:block;padding:4px 10px;overflow-wrap:anywhere}
+dialog{border:1px solid #9fb0c8;border-radius:10px;padding:18px 20px;width:min(420px,92vw);color:inherit}
+dialog::backdrop{background:rgba(20,30,60,.35)}
+dialog h2{font-size:17px;margin:0 0 8px}
+dialog p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #stat{margin-left:auto;color:#40506a;font-size:13px}
 #box{flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #cv{max-width:100%;max-height:100%;outline:none}
@@ -44,20 +76,34 @@ button:disabled{opacity:.5;cursor:default}
 </form>
 <div id="view" hidden>
   <div id="bar">
-    <span id="mons"></span>
-    <button id="kHan">한/영</button>
-    <button id="kWin">Win</button>
-    <button id="kTab">Alt+Tab</button>
-    <button id="full">전체 화면</button>
-    <button id="bye">연결 끊기</button>
+    <span id="mons" class="g"></span>
+    <span id="keys" style="display:contents"></span>
+    <span class="g"><button id="kHan">한/영</button><button id="kTab">Alt+Tab</button></span>
     <span id="stat"></span>
   </div>
   <div id="box"><canvas id="cv" tabindex="0"></canvas></div>
+  <div id="job" role="status"></div>
+  <button id="unfull" hidden>전체 화면 끝내기</button>
+  <section id="ftp" class="pan" hidden>
+    <header><strong id="fPath"></strong><button id="fUp">위로</button><button id="fNew">새로 고침</button><button id="fDir">새 폴더</button><button id="fPut">업로드</button><button id="fEnd">닫기</button></header>
+    <div class="in"><table><tbody id="fList"></tbody></table></div>
+    <footer><span id="fSay"></span><button id="fStop" hidden>취소</button></footer>
+  </section>
+  <section id="got" class="pan" hidden>
+    <header><strong>받은 파일</strong><button id="gEnd">닫기</button></header>
+    <div class="in" id="gList"></div>
+    <footer><span>저장되지 않은 파일은 이름을 누르면 저장됩니다.</span></footer>
+  </section>
+  <div id="veil" hidden></div>
+  <div id="menu" role="menu" hidden></div>
 </div>
+<dialog id="dlg"><h2></h2><p></p><input hidden maxlength="120"><div><button id="dYes"></button><button id="dNo"></button></div></dialog>
+<input id="pick" type="file" multiple hidden>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const AUTH = 1, FRAME = 2, INPUT = 3, INFO = 4, ACK = 7, PING = 8, BUSY = 9;      // 메시지 종류
+const AUTH = 1, FRAME = 2, INPUT = 3, INFO = 4, FILE = 5, CMD = 6, ACK = 7, PING = 8, BUSY = 9, TUN = 10;      // 메시지 종류
+const LOGS = 1, REBOOT = 2, BROWSERS = 3, RESTART = 4, PICK = 5, FTP = 6;         // CMD 의 명령
 const MOVE = 1, BTN = 2, WHEEL = 3, KEY = 4;                                      // 입력 종류
 const DOWN = [0x02, 0x20, 0x08], UP = [0x04, 0x40, 0x10];                         // 왼쪽, 가운데, 오른쪽 단추
 const SIGNAL = "wss://0.peerjs.com/peerjs?key=peerjs";
@@ -71,7 +117,8 @@ const say = (t, ok) => { $("say").textContent = t; $("say").className = ok ? "ok
 // ---------------------------------------------------------------- 연결
 function connect(id, pw) {
   const s = S = { id, pw, me: "gsrc-" + rand(8), cid: "dc_" + rand(12), step: 0, buf: null, got: 0, head: new Uint8Array(5), hn: 0, type: 0,
-                  mons: [], cur: 0, last: [], chain: Promise.resolve(), frames: 0, bytes: 0, rx: performance.now(), timers: [] };
+                  mons: [], cur: 0, last: [], chain: Promise.resolve(), frames: 0, bytes: 0, rx: performance.now(), timers: [],
+                  file: null, ack: null, sending: false, stop: false, asked: {}, tun: new Map(), next: 1, ctl: null };
   $("go").disabled = true;
   say("중계 서버에 연결하고 있습니다...", true);
   const live = () => S === s;
@@ -126,7 +173,13 @@ function end(why) {
   try { s.dc && s.dc.close(); } catch (e) {}
   setTimeout(() => { try { s.pc && s.pc.close(); } catch (e) {} s.ws.close(); }, 200);
   held.clear();
+  armed.clear();
   pressed = 0;
+  s.tun.forEach(t => dead(t));
+  closeMenu();
+  if ($("dlg").open) $("dlg").close("no");
+  $("ftp").hidden = $("got").hidden = true;
+  $("job").textContent = "";
   if (document.fullscreenElement) document.exitFullscreen();
   $("view").hidden = true;
   $("login").hidden = false;
@@ -173,6 +226,16 @@ function take(s, type, b) {
     if (s.step < 2) start(s); else pick(Math.min(s.cur, s.mons.length - 1));
     return;
   }
+  if (type === FILE && b.length) return fileIn(s, b);
+  if (type === TUN) return tunIn(s, b);
+  if (type === CMD && b.length) {
+    if (!s.asked[b[0]]) return;
+    clearTimeout(s.asked[b[0]]);
+    s.asked[b[0]] = 0;
+    if (b[0] === PICK) note("서버 화면에 뜬 창에서 받을 파일을 고르세요.");
+    if (b[0] === FTP && b.length >= 4) ftpReply(s, b);
+    return;
+  }
   if (type === FRAME && b.length > 4) {
     const i = v.getInt32(0, true), blob = new Blob([b.subarray(4)]);
     s.last[i] = blob;
@@ -192,6 +255,7 @@ async function draw(s, i, blob) {
 
 function start(s) {
   s.step = 2;
+  s.dc.bufferedAmountLowThreshold = 128 * 1024;
   send(ACK, [0]);                               // 화면을 받았다고 알리는 클라이언트임
   send(PING);
   let n = 0, b = 0;
@@ -211,7 +275,7 @@ function start(s) {
     e.onclick = () => { pick(i); cv.focus(); };
     return e;
   })));
-  $("mons").style.cssText = "display:flex;gap:6px";
+  syncMods();
   pick(0);
   cv.focus();
 }
@@ -299,7 +363,12 @@ cv.addEventListener("keydown", e => {
   if (e.key === "HangulMode" || e.code === "Lang1") { if (!e.repeat) tap(HAN); return; }      // 떼는 신호가 안 오는 키
   if (e.key === "HanjaMode" || e.code === "Lang2") { if (!e.repeat) tap(HANJA); return; }
   const k = held.get(e.code) || code(e);
-  if (!k) return;
+  if (!k || used === e.code && e.repeat) return;
+  if (armed.size && !/^(Control|Alt|Shift|Meta)/.test(e.code)) {       // 켜 둔 Ctrl / Alt / Shift / Win 과 함께 보내고 켜 둔 키는 끔
+    used = e.code;
+    return combo(k);
+  }
+  used = "";
   held.set(e.code, k);
   key(k);
 });
@@ -329,16 +398,364 @@ $("login").addEventListener("submit", e => {
   if (!$("pw").value) return say("비밀번호를 넣으세요.");
   connect(id, $("pw").value);
 });
+// 버튼 줄은 홈 도우미의 원격 제어 창과 같은 순서, 같은 동작
+const SK = [["Ctrl", [0x11, 0x1D]], ["Alt", [0x12, 0x38]], ["Shift", [0x10, 0x2A]], ["Win", K.MetaLeft],
+  ["Enter", K.Enter], ["BkSp", K.Backspace], ["PgUp", K.PageUp], ["PgDn", K.PageDown], ["←", K.ArrowLeft], ["↑", K.ArrowUp], ["→", K.ArrowRight], ["↓", K.ArrowDown]];
+const armed = new Set();                        // 켜 둔 조합키 (SK 의 번호 0 ~ 3)
+let used = "";
+const modBtn = [];
+const syncMods = () => modBtn.forEach((b, i) => { b.classList.toggle("on", armed.has(i)); b.setAttribute("aria-pressed", armed.has(i)); });
+function combo(k) {                             // 켜 둔 조합키와 함께 한 번 눌렀다 뗌
+  const m = [...armed].sort().map(i => SK[i][1]);
+  armed.clear();
+  syncMods();
+  tap(...m, k);
+}
+function mod(i) {                               // 누르면 켜 둠, 켜진 것을 다시 누르면 그 키만 한 번 보냄
+  if (armed.has(i)) { armed.delete(i); return combo(SK[i][1]); }
+  armed.add(i);
+  syncMods();
+  cv.focus();
+}
+function button(text, fn, to) { const b = document.createElement("button"); b.textContent = text; b.onclick = () => fn(b); to.append(b); return b; }
+{
+  const g = (...list) => { const e = document.createElement("span"); e.className = "g"; list.forEach(f => f(e)); $("keys").append(e); };
+  const k = i => e => button(SK[i][0], () => combo(SK[i][1]), e);
+  g(...[0, 1, 2, 3].map(i => e => modBtn.push(button(SK[i][0], () => mod(i), e))));
+  g(e => button("ESC/Tab ...", b => menu(b, "특수키", [["Esc", K.Escape], ["Tab", K.Tab], ["Del", K.Delete], ["Ins", K.Insert], ["Home", K.Home], ["End", K.End]].map(([t, v]) => [t, () => combo(v)])), e), k(4), k(5), k(6), k(7));
+  g(k(8), k(9), k(10), k(11));
+  g(e => button("F...", b => menu(b, "F1 ~ F12", Array.from({ length: 12 }, (_, i) => ["F" + (i + 1), () => combo(K["F" + (i + 1)])])), e),
+    e => button("....", b => menu(b, "원격 제어", [
+      ["다운로드", download], [S && S.sending ? "업로드 취소" : "업로드", () => { if (S.sending) S.stop = true; else choose(f => upload(f)); }], ["서버의 로그 파일 가져오기", () => { send(CMD, [LOGS]); note("서버의 로그 파일을 기다리고 있습니다."); }], null,
+      ["서버 reboot", async () => { if (await box("서버 reboot", "서버 PC 를 지금 바로 재부팅합니다.\n계속하시겠습니까?", true)) send(CMD, [REBOOT]); }],
+      ["브라우저 닫기", () => { send(CMD, [BROWSERS]); note("서버의 브라우저를 모두 닫으라고 했습니다."); }],
+      ["재시작(동반앱 무시)", async () => { if (await box("서버 재시작(동반앱 무시)", "서버의 홈 도우미를 다시 시작합니다.\n이번에는 서버의 동반 실행 앱을 실행하지 않습니다.\n계속하시겠습니까?", true)) send(CMD, [RESTART]); }], null,
+      ["FTP 접속", ftpAsk]]), e),
+    e => button("전체 화면", full, e),
+    e => button("종료", async () => { if (await box("원격 제어", "서버 연결을 종료합니까?\n(30초 동안 답이 없으면 연결을 유지합니다)", true, 30)) end("연결을 끊었습니다."); }, e));
+}
 $("kHan").onclick = () => tap(HAN);
-$("kWin").onclick = () => tap(K.MetaLeft);
 $("kTab").onclick = () => tap(K.AltLeft, K.Tab);
-$("bye").onclick = () => end("연결을 끊었습니다.");
-$("full").onclick = async () => {
-  if (document.fullscreenElement) return document.exitFullscreen();
-  await $("view").requestFullscreen();
-  if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});   // 되는 브라우저에서는 Alt+Tab, Win 도 서버로
+
+function closeMenu() { $("menu").hidden = $("veil").hidden = true; }
+function menu(b, title, items) {                // 버튼 바로 밑에 목록
+  const m = $("menu"), v = $("view").getBoundingClientRect(), r = b.getBoundingClientRect();
+  const h = document.createElement("b");
+  h.textContent = title;
+  m.replaceChildren(h);
+  for (const it of items) it ? button(it[0], () => { closeMenu(); cv.focus(); it[1](); }, m) : m.append(document.createElement("hr"));
+  m.hidden = $("veil").hidden = false;
+  m.style.left = Math.max(4, Math.min(r.left - v.left, v.width - m.offsetWidth - 4)) + "px";
+  m.style.top = r.bottom - v.top + 2 + "px";
+  m.querySelector("button").focus();
+}
+$("veil").onmousedown = e => { e.preventDefault(); closeMenu(); cv.focus(); };
+$("menu").onkeydown = e => {
+  const l = [...$("menu").querySelectorAll("button")], i = l.indexOf(document.activeElement);
+  if (e.key === "Escape") { closeMenu(); cv.focus(); }
+  else if (e.key === "ArrowDown" || e.key === "ArrowUp") l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
+  else return;
+  e.preventDefault();
+};
+
+// 안내 / 예, 아니요 / 글 넣기 (type = "글"). 답: 예 = true (글 넣기 = 그 글), 아니요 = false. sec 초 동안 답이 없으면 아니요
+let asking = Promise.resolve();
+function box(title, text, ask, sec, type) {
+  const run = () => new Promise(done => {
+    const d = $("dlg"), i = d.querySelector("input");
+    d.querySelector("h2").textContent = title;
+    d.querySelector("p").textContent = text;
+    i.hidden = !type; i.value = "";
+    $("dYes").textContent = type ? "확인" : ask ? "예" : "확인";
+    $("dNo").textContent = type ? "취소" : "아니요";
+    $("dNo").hidden = !ask;
+    d.returnValue = "no";
+    const t = sec ? setTimeout(() => d.close("no"), sec * 1000) : 0;
+    $("dYes").onclick = () => d.close("yes");
+    $("dNo").onclick = () => d.close("no");
+    i.onkeydown = e => { if (e.key === "Enter") d.close("yes"); };
+    d.onclose = () => { clearTimeout(t); if (S) cv.focus(); done(d.returnValue === "yes" && (type ? i.value.trim() : true)); };
+    d.showModal();
+    (type ? i : ask ? $("dNo") : $("dYes")).focus();
+  });
+  return asking = asking.then(run);
+}
+let noteT = 0;
+function note(t, stay) { clearTimeout(noteT); $("job").textContent = t; if (!stay) noteT = setTimeout(() => $("job").textContent = "", 8000); }
+
+// ---- 전체 화면: 버튼 줄을 감추고, 마우스를 맨 위로 올리면 끝내기 버튼이 나옴
+let fullT = 0;
+const showUnfull = ms => { $("unfull").hidden = false; clearTimeout(fullT); fullT = setTimeout(() => { if ($("unfull").matches(":hover")) showUnfull(1000); else $("unfull").hidden = true; }, ms); };
+async function full() {
+  try { await $("view").requestFullscreen(); } catch (e) { return note("이 브라우저에서는 전체 화면을 쓸 수 없습니다."); }
+  if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});   // 되는 브라우저에서는 Esc, Alt+Tab, Win 도 서버로
+  cv.focus();
+}
+document.addEventListener("fullscreenchange", () => {
+  const on = !!document.fullscreenElement;
+  $("view").classList.toggle("full", on);
+  if (on) showUnfull(4000); else { clearTimeout(fullT); $("unfull").hidden = true; if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); }
+  cv.focus();
+});
+$("unfull").onclick = () => document.exitFullscreen();
+addEventListener("mousemove", e => { if (document.fullscreenElement && e.clientY <= 1 && !pressed) showUnfull(2500); });
+
+// ---------------------------------------------------------------- 파일 주고받기
+const size = n => n < 1024 ? n + " B" : n < 1 << 20 ? (n / 1024).toFixed(0) + " KB" : n < 1 << 30 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+const pct = (n, all) => all ? Math.floor(n * 100 / all) : 100;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 받은 조각 모으기: 큰 파일이면 브라우저가 디스크로 옮길 수 있게 32MB 마다 묶음
+function pile() { let done = [], now = [], n = 0; return { n: 0, add(d) { now.push(d); n += d.length; this.n += d.length; if (n >= 32 << 20) { done.push(new Blob(now)); now = []; n = 0; } }, blob() { return new Blob([...done, ...now]); } }; }
+async function room(s) {                        // 보낼 것이 쌓이지 않게 기다림 (마우스 / 키보드가 먼저 가게)
+  while (S === s && s.dc.bufferedAmount > 256 * 1024)
+    await new Promise(r => { const t = setTimeout(r, 200); s.dc.addEventListener("bufferedamountlow", () => { clearTimeout(t); r(); }, { once: true }); });
+  if (S !== s) throw new Error("연결이 끊어짐");
+}
+function save(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.textContent = name + "  (" + size(blob.size) + ")";
+  $("gList").prepend(a);
+  $("got").hidden = false;
+  a.click();
+}
+$("gEnd").onclick = () => { $("got").hidden = true; $("gList").querySelectorAll("a").forEach(a => setTimeout(() => URL.revokeObjectURL(a.href), 60000)); $("gList").replaceChildren(); cv.focus(); };
+
+function ask(s, cmd, ms, title) {               // 서버의 답을 기다리는 명령
+  if (s.asked[cmd]) return;
+  send(CMD, [cmd]);
+  s.asked[cmd] = setTimeout(() => { s.asked[cmd] = 0; if (S === s) box(title, "서버가 [" + title + "]에 답하지 않습니다.\n\n서버의 홈 도우미가 이 기능이 없는 옛 버전이면, 서버를 새 버전으로 바꾼 뒤 다시 눌러 주세요."); }, ms);
+}
+function download() { ask(S, PICK, 6000, "다운로드"); }
+
+// 서버 -> 브라우저: 시작 0 (크기 8 + 이름), 조각 1, 끝 2, 취소 3 / 브라우저 -> 서버로 보낸 파일의 저장 결과 4
+function fileIn(s, b) {
+  const sub = b[0];
+  if (sub === 4) { if (s.ack) s.ack(b[1] === 1); return; }
+  if (sub === 0 && b.length >= 10) { s.file = { name: new TextDecoder().decode(b.subarray(9)), size: Number(new DataView(b.buffer).getBigUint64(1, true)), pile: pile(), at: 0 }; return; }
+  const f = s.file;
+  if (!f) return;
+  if (sub === 1) {
+    f.pile.add(b.subarray(1));
+    if (performance.now() - f.at > 200) { f.at = performance.now(); note("받는 중: " + f.name + " (" + pct(f.pile.n, f.size) + "%)", true); }
+  } else {
+    s.file = null;
+    const ok = sub === 2 && f.pile.n === f.size;
+    if (sub === 2) send(FILE, [4, ok ? 1 : 0]);
+    note((ok ? "받았습니다: " : "받지 못했습니다: ") + f.name);
+    if (ok) save(f.name, f.pile.blob());
+  }
+}
+
+function choose(fn) { const p = $("pick"); p.value = ""; p.onchange = () => { const f = [...p.files]; if (f.length && S) fn(f); }; p.click(); }
+async function upload(files) {
+  const s = S;
+  if (!s || s.sending) return;
+  s.sending = true; s.stop = false;
+  let good = 0;
+  const bad = [];
+  for (let i = 0; i < files.length && S === s && !s.stop; i++) {
+    const f = files[i], name = new TextEncoder().encode(f.name), head = new Uint8Array(9 + name.length), t0 = performance.now();
+    new DataView(head.buffer).setBigUint64(1, BigInt(f.size), true);
+    head.set(name, 9);
+    const ack = new Promise(r => s.ack = r);
+    let why = "", at = 0;
+    try {
+      await room(s);
+      send(FILE, head);
+      for (let n = 0; n < f.size;) {
+        let d;
+        try { d = new Uint8Array(await f.slice(n, n + (1 << 20)).arrayBuffer()); } catch (e) { throw new Error("파일을 읽을 수 없음"); }
+        for (let k = 0; k < d.length; k += 65536) {
+          await room(s);
+          if (s.stop) throw new Error("사용자가 취소함");
+          const c = d.subarray(k, k + 65536), m = new Uint8Array(1 + c.length);
+          m[0] = 1;
+          m.set(c, 1);
+          send(FILE, m);
+          n += c.length;
+          if (performance.now() - at > 200) { at = performance.now(); note("업로드 중 (" + (i + 1) + "/" + files.length + ", " + pct(n, f.size) + "%, " + (n / 1048.576 / Math.max(1, at - t0)).toFixed(1) + " MB/s)", true); }
+        }
+      }
+      send(FILE, [2]);
+      const ok = await Promise.race([ack, sleep(60000)]);
+      if (S !== s) throw new Error("연결이 끊어짐");
+      if (ok === undefined) throw new Error("서버 응답 없음");
+      if (!ok) throw new Error("서버가 저장하지 못함 (디스크/권한 확인)");
+      good++;
+    } catch (e) { why = e.message; if (S === s) send(FILE, [3]); bad.push(f.name + " : " + why); }
+  }
+  s.ack = null; s.sending = false;
+  if (S !== s) return;
+  note("");
+  box("파일 전송", good + " / " + files.length + " 개 전송 완료\n(서버 PC 의 up_down\\날짜 폴더에 저장됨)" + (bad.length ? "\n\n실패:\n - " + bad.join("\n - ") : "") + (s.stop ? "\n\n사용자가 전송을 취소했습니다." : ""));
+}
+
+// ---------------------------------------------------------------- FTP 접속: 원격 접속 연결 안의 통로로 서버의 FTP 서버에 이음 (src/inc/rdp_tunnel.inc 와 같은 형식)
+// 통로 = 종류 1 (0 열기, 1 자료, 2 받았음, 3 다 보냄, 4 끊음) + 줄기 번호 4 + 내용
+const WIN = 256 * 1024;
+function tunOut(t, kind, d = []) { const m = new Uint8Array(5 + d.length); m[0] = kind; new DataView(m.buffer).setUint32(1, t.id, true); m.set(d, 5); if (S === t.s) send(TUN, m); }
+function tunOpen(s, port, on) {
+  const t = { s, id: s.next++, credit: WIN, on, over: false, dead: false, sent: false, wake: [] };
+  t.ended = new Promise(r => t.end = r);
+  s.tun.set(t.id, t);
+  tunOut(t, 0, [port & 255, port >> 8]);
+  return t;
+}
+function dead(t) { t.dead = true; t.s.tun.delete(t.id); t.end(); t.wake.splice(0).forEach(f => f()); if (t.lost) t.lost(); }
+function tunDrop(t) { if (!t.dead) { tunOut(t, 4); dead(t); } }
+function tunDone(t) { if (t.dead || t.sent) return; t.sent = true; tunOut(t, 3); if (t.over) t.s.tun.delete(t.id); }
+function tunIn(s, b) {
+  if (b.length < 5) return;
+  const v = new DataView(b.buffer), t = s.tun.get(v.getUint32(1, true)), d = b.subarray(5);
+  if (!t) return;
+  if (b[0] === 1) { t.on(d); const n = new Uint8Array(4); new DataView(n.buffer).setUint32(0, d.length, true); tunOut(t, 2, n); }
+  else if (b[0] === 2 && d.length === 4) { t.credit = Math.min(WIN, t.credit + v.getUint32(5, true)); t.wake.splice(0).forEach(f => f()); }
+  else if (b[0] === 3) { t.over = true; t.end(); tunDone(t); if (t.sent) s.tun.delete(t.id); if (t.lost) { t.dead = true; t.lost(); } }
+  else if (b[0] === 4) dead(t);
+}
+async function tunWrite(t, d) {
+  for (let i = 0; i < d.length;) {
+    while (t.credit <= 0 && !t.dead) await new Promise(r => t.wake.push(r));
+    await room(t.s);
+    if (t.dead) throw new Error("서버가 전송을 끊었습니다.");
+    const n = Math.min(16384, t.credit, d.length - i);
+    t.credit -= n;
+    tunOut(t, 1, d.subarray(i, i + n));
+    i += n;
+  }
+}
+
+function ftpAsk() { if (!$("ftp").hidden) return; ask(S, FTP, 8000, "FTP 접속"); }
+let fPort = 0, fCwd = "/", fLine = Promise.resolve(), fBusy = 0, fData = null;
+function ftpReply(s, b) {
+  const port = b[2] | b[3] << 8, text = new TextDecoder().decode(b.subarray(4));
+  if (!b[1] || !port) return box("FTP 접속", "서버가 FTP 서버를 켜지 못했습니다.\n\n" + text);
+  if (!(b[1] & 2)) return box("FTP 접속", "서버의 홈 도우미를 새 버전으로 바꾸면 여기에서 서버의 폴더를 열 수 있습니다.");
+  fPort = port;
+  $("ftp").hidden = false;
+  ftpOpen("/");
+}
+async function ftpLogin(s) {                    // 명령을 주고받는 줄기
+  if (s.ctl && !s.ctl.dead) return s.ctl;
+  const q = [], wait = [], dec = new TextDecoder();
+  let line = "", many = "";
+  const c = s.ctl = tunOpen(s, fPort, d => {
+    line += dec.decode(d, { stream: true });
+    for (let i; (i = line.indexOf("\n")) >= 0;) {
+      const l = line.slice(0, i).replace(/\r$/, "");
+      line = line.slice(i + 1);
+      if (many) { if (!l.startsWith(many + " ")) continue; many = ""; }
+      else if (/^\d{3}-/.test(l)) { many = l.slice(0, 3); continue; }
+      const r = { code: +l.slice(0, 3), text: l.slice(4) };
+      wait.length ? wait.shift().ok(r) : q.push(r);
+    }
+  });
+  c.lost = () => wait.splice(0).forEach(w => w.no(new Error("FTP 연결이 끊어졌습니다.")));
+  c.reply = (ms = 30000) => q.length ? Promise.resolve(q.shift()) : c.dead ? Promise.reject(new Error("FTP 연결이 끊어졌습니다.")) : new Promise((ok, no) => {
+    const t = setTimeout(() => { no(new Error("서버의 FTP 가 답하지 않습니다.")); tunDrop(c); }, ms);
+    wait.push({ ok: r => { clearTimeout(t); ok(r); }, no: e => { clearTimeout(t); no(e); } });
+  });
+  c.cmd = async (l, ms) => { await tunWrite(c, new TextEncoder().encode(l + "\r\n")); return c.reply(ms); };
+  const must = async (p, code) => { const r = await p; if (r.code !== code) { tunDrop(c); throw new Error("FTP 에 로그인하지 못했습니다. (" + r.code + " " + r.text + ")"); } };
+  await must(c.reply(), 220);
+  await must(c.cmd("USER anonymous"), 331);
+  await must(c.cmd("PASS web"), 230);
+  await c.cmd("OPTS UTF8 ON");
+  await c.cmd("TYPE I");
+  return c;
+}
+async function ftpData(s, line, on, put) {      // 자료 줄기를 열고 목록 / 파일을 주고받음
+  const c = await ftpLogin(s), p = await c.cmd("EPSV"), m = /\|\|\|(\d+)\|/.exec(p.text);
+  if (p.code !== 229 || !m) throw new Error(p.code + " " + p.text);
+  const d = fData = tunOpen(s, +m[1], on || (() => {}));
+  try {
+    const r = await c.cmd(line);
+    if (r.code >= 200) throw new Error(r.code + " " + r.text);
+    if (put) { await put(d); tunDone(d); }
+    await d.ended;
+    const z = await c.reply(60000);
+    if (z.code >= 300 || d.dead) throw new Error(d.dead ? "취소했습니다." : z.code + " " + z.text);
+  } finally { fData = null; tunDrop(d); }
+}
+function ftpDo(what, fn) {                      // 한 번에 하나씩
+  const s = S;
+  fBusy++;
+  return fLine = fLine.then(async () => {
+    if (S !== s) return;
+    $("fSay").textContent = what;
+    try { await fn(s); $("fSay").textContent = ""; } catch (e) { if (S === s) $("fSay").textContent = e.message; }
+  }).finally(() => { fBusy--; $("fStop").hidden = true; });
+}
+const join = (dir, name) => (dir === "/" ? "" : dir) + "/" + name;
+function ftpOpen(path) {
+  return ftpDo("폴더를 열고 있습니다...", async s => {
+    const p = pile();
+    await ftpData(s, "MLSD " + path, d => p.add(d));
+    const list = (await p.blob().text()).split(/\r?\n/).map(l => {
+      const i = l.indexOf("; "), f = {};
+      if (i < 0) return null;
+      l.slice(0, i).split(";").forEach(x => { const k = x.indexOf("="); f[x.slice(0, k).toLowerCase()] = x.slice(k + 1); });
+      return { name: l.slice(i + 2), dir: f.type === "dir", file: f.type === "file", size: +f.size || 0, at: f.modify || "" };
+    }).filter(f => f && (f.dir || f.file)).sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name, "ko", { numeric: true }));
+    fCwd = path;
+    $("fPath").textContent = "서버의 " + (path === "/" ? "모든 드라이브" : path.slice(1).replace("/", ":/").replace(/^([A-Z])$/, "$1:"));
+    $("fUp").disabled = $("fPut").disabled = $("fDir").disabled = path === "/";
+    $("fList").replaceChildren(...list.map(f => {
+      const tr = document.createElement("tr"), [a, b, c] = [0, 1, 2].map(() => tr.appendChild(document.createElement("td")));
+      button((f.dir ? "📁 " : "📄 ") + f.name, () => f.dir ? ftpOpen(join(path, f.name)) : ftpGet(path, f), a);
+      if (f.file) b.textContent = size(f.size);
+      const t = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(f.at);
+      if (t && path !== "/") c.textContent = new Date(Date.UTC(t[1], t[2] - 1, t[3], t[4], t[5], t[6])).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
+      return tr;
+    }));
+    if (!list.length) $("fList").innerHTML = "<tr><td>비어 있는 폴더입니다.</td></tr>";
+  });
+}
+function ftpGet(path, f) {
+  return ftpDo("받는 중: " + f.name, async s => {
+    const p = pile();
+    let at = 0;
+    $("fStop").hidden = false;
+    await ftpData(s, "RETR " + join(path, f.name), d => { p.add(d); if (performance.now() - at > 200) { at = performance.now(); $("fSay").textContent = "받는 중: " + f.name + " (" + pct(p.n, f.size) + "%)"; } });
+    save(f.name, p.blob());
+  });
+}
+function ftpPut(files) {
+  const path = fCwd;
+  let fail = "";
+  for (const f of files) ftpDo("올리는 중: " + f.name, async s => {
+    try {
+      await ftpData(s, "STOR " + join(path, f.name), null, async t => {
+        for (let n = 0; n < f.size; n += 1 << 20) {
+          await tunWrite(t, new Uint8Array(await f.slice(n, n + (1 << 20)).arrayBuffer()));
+          $("fSay").textContent = "올리는 중: " + f.name + " (" + pct(Math.min(f.size, n + (1 << 20)), f.size) + "%)";
+        }
+      });
+    } catch (e) { fail += f.name + ": " + e.message + "  "; throw e; }
+  });
+  ftpOpen(path).then(() => { if (fail) $("fSay").textContent = "올리지 못함 - " + fail; });
+}
+$("fUp").onclick = () => ftpOpen(fCwd.slice(0, fCwd.lastIndexOf("/")) || "/");
+$("fNew").onclick = () => ftpOpen(fCwd);
+$("fPut").onclick = () => choose(ftpPut);
+$("fDir").onclick = async () => {
+  const path = fCwd, n = await box("새 폴더", "만들 폴더의 이름을 넣으세요.", true, 0, true);
+  if (!n) return;
+  let why = "";
+  ftpDo("폴더를 만들고 있습니다...", async s => { const c = await ftpLogin(s), r = await c.cmd("MKD " + join(path, n)); if (r.code !== 257) { why = "폴더를 만들지 못했습니다. (" + r.code + " " + r.text + ")"; } });
+  ftpOpen(path).then(() => { if (why) $("fSay").textContent = why; });
+};
+$("fStop").onclick = () => { if (fData) tunDrop(fData); };
+$("fEnd").onclick = () => {
+  if (fBusy) { $("fSay").textContent = "전송이 끝난 뒤에 닫을 수 있습니다."; return; }
+  $("ftp").hidden = true;
+  if (S.ctl) tunDrop(S.ctl);
   cv.focus();
 };
+addEventListener("dragover", e => e.preventDefault());              // 파일을 잘못 놓아도 페이지가 바뀌지 않게
+addEventListener("drop", e => { e.preventDefault(); if (ready() && e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
 addEventListener("pagehide", () => { if (S) end(""); });
 </script>
 </body>
