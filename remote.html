@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:default}
 #say.ok{color:#40506a}
 /* 왼쪽 95% = 서버 화면, 오른쪽 5% = 세로 버튼 줄 (좁은 창에서는 누를 수 있게 적어도 56px) */
 #view{--side:max(5%,56px);flex:1;min-height:0;display:flex}
-#bar{order:1;background:#eef2f8;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);padding:4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
+#bar{order:1;touch-action:pan-y;background:#eef2f8;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);padding:4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
 #bar button{width:100%;padding:clamp(1px,.5vh,6px) 1px;font-size:clamp(11px,.85vw,16px);line-height:1.3;overflow-wrap:anywhere}
 #bar .g{display:flex;flex-direction:column;gap:clamp(2px,.4vh,4px)}
 #job{position:absolute;left:12px;bottom:12px;z-index:5;max-width:60%;padding:5px 12px;border-radius:8px;background:rgba(20,30,50,.85);color:#fff;font-size:14px;overflow-wrap:anywhere;pointer-events:none}
@@ -59,8 +59,8 @@ dialog h2{font-size:17px;margin:0 0 8px}
 dialog p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
 dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #stat{margin-top:auto;color:#40506a;font-size:11px;line-height:1.3;text-align:center}
-#box{flex:1;min-width:0;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#cv{max-width:100%;max-height:100%;outline:none}
+#box{flex:1;min-width:0;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#cv{max-width:100%;max-height:100%;outline:none;transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -383,6 +383,7 @@ function pick(i) {
   const s = S, m = s.mons[i];
   s.cur = i;
   cv.width = m.w; cv.height = m.h;
+  zoomTo(1);
   [...$("mons").children].forEach((e, k) => e.classList.toggle("on", k === i));
   if (s.last[i]) s.chain = s.chain.then(() => draw(s, i, s.last[i]));
 }
@@ -431,6 +432,42 @@ cv.addEventListener("wheel", e => {
   const n = Math.trunc(roll / 120) * 120;
   if (n) { roll -= n; event(WHEEL, n); }
 }, { passive: false });
+
+// ---------------------------------------------------------------- 두 손가락 확대 / 축소 (1 ~ 6배). 서버 화면만 커지고 버튼 줄은 그대로
+// 브라우저의 확대는 전체 화면에서 막히므로 직접 함. 마우스 자리는 move() 가 커진 그림의 자리로 셈하므로 따로 고칠 것 없음
+const bx = $("box");
+let zoom = 1, panX = 0, panY = 0, pinch = null, fingers = false;
+const spotIn = (x, y) => { const r = bx.getBoundingClientRect(); return [x - r.left - (cv.offsetLeft - bx.offsetLeft), y - r.top - (cv.offsetTop - bx.offsetTop)]; };   // 크기 1 일 때의 그림 왼쪽 위에서 잰 자리
+function zoomTo(z, x = 0, y = 0, qx = 0, qy = 0) {       // 그림의 점 (qx, qy) 가 (x, y) 에 오게
+  zoom = z < 1.04 ? 1 : Math.min(6, z);
+  const fit = (pan, base, len, all) => len * zoom <= all ? (all - len * zoom) / 2 - base : Math.max(all - len * zoom - base, Math.min(-base, pan));   // 그림 밖이 보이지 않게
+  panX = fit(x - zoom * qx, cv.offsetLeft - bx.offsetLeft, cv.offsetWidth, bx.clientWidth);
+  panY = fit(y - zoom * qy, cv.offsetTop - bx.offsetTop, cv.offsetHeight, bx.clientHeight);
+  cv.style.transform = zoom === 1 ? "" : `translate(${panX}px,${panY}px) scale(${zoom})`;
+}
+const two = e => { const [a, b] = e.touches; return { d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), p: spotIn((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
+function touch(e) {                             // 한 손가락은 그대로 두어 클릭이 되고, 두 손가락이 닿으면 다 뗄 때까지 서버로 보내지 않음
+  if (e.touches.length > 1) fingers = true;
+  if (!fingers) return;
+  if (e.cancelable) e.preventDefault();
+  if (e.touches.length !== 2) pinch = null;
+  else {
+    const t = two(e);
+    if (!pinch || e.type !== "touchmove") pinch = { d: t.d, z: zoom, q: [(t.p[0] - panX) / zoom, (t.p[1] - panY) / zoom] };
+    else zoomTo(pinch.z * t.d / pinch.d, ...t.p, ...pinch.q);
+  }
+  if (!e.touches.length) fingers = false;
+}
+["touchstart", "touchmove", "touchend", "touchcancel"].forEach(n => bx.addEventListener(n, touch, { passive: false }));
+bx.addEventListener("wheel", e => {             // 노트북 터치패드의 두 손가락 벌리기 = Ctrl 을 누르지 않았는데 ctrlKey 인 휠
+  if (!e.ctrlKey || held.has("ControlLeft") || held.has("ControlRight")) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = spotIn(e.clientX, e.clientY);
+  let z = zoom * Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * .01);
+  if (zoom === 1 && e.deltaY < 0) z = Math.max(z, 1.04);
+  zoomTo(z, ...p, (p[0] - panX) / zoom, (p[1] - panY) / zoom);
+}, { passive: false, capture: true });
+new ResizeObserver(() => zoomTo(zoom, panX, panY)).observe(bx);      // 창 크기, 전체 화면, 폰 방향이 바뀌면 자리를 다시 맞춤
 
 // ---------------------------------------------------------------- 키보드: 키 자리(code) -> [가상 키, 스캔 코드, 확장 키]
 const K = {};
