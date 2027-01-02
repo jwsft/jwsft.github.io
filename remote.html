@@ -26,15 +26,12 @@ button:disabled{opacity:.5;cursor:default}
 #say.ok{color:#40506a}
 /* 왼쪽 95% = 서버 화면, 오른쪽 5% = 세로 버튼 줄 (좁은 창에서는 누를 수 있게 적어도 56px) */
 #view{--side:max(5%,56px);flex:1;min-height:0;display:flex}
-#view.full{--side:0px}
-#bar{order:1;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);padding:4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
+#bar{order:1;background:#eef2f8;flex:0 0 var(--side);width:var(--side);min-width:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);padding:4px;border-left:1px solid #cfd8e6;overflow:hidden auto;scrollbar-width:thin}
 #bar button{width:100%;padding:clamp(1px,.5vh,6px) 1px;font-size:clamp(11px,.85vw,16px);line-height:1.3;overflow-wrap:anywhere}
 #bar .g{display:flex;flex-direction:column;gap:clamp(2px,.4vh,4px)}
 #job{position:absolute;left:12px;bottom:12px;z-index:5;max-width:60%;padding:5px 12px;border-radius:8px;background:rgba(20,30,50,.85);color:#fff;font-size:14px;overflow-wrap:anywhere;pointer-events:none}
 #job:empty{display:none}
-#view.full #bar{display:none}
 #view{position:relative}
-#unfull{position:absolute;top:0;left:calc((100% - var(--side)) / 2);transform:translateX(-50%);z-index:5;border-radius:0 0 8px 8px}
 #veil{position:absolute;inset:0;z-index:8}
 #menu{position:absolute;z-index:9;min-width:190px;max-height:calc(100% - 8px);overflow:auto;background:#fff;border:1px solid #9fb0c8;border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(20,30,60,.25)}
 #menu b{display:block;padding:5px 12px;background:#10893e;color:#fff;border-radius:5px;margin-bottom:3px}
@@ -85,7 +82,6 @@ dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
   </div>
   <div id="box"><canvas id="cv" tabindex="0"></canvas></div>
   <div id="job" role="status"></div>
-  <button id="unfull" hidden>전체 화면 끝내기</button>
   <section id="ftp" class="pan" hidden>
     <header><strong id="fPath"></strong><button id="fUp">위로</button><button id="fNew">새로 고침</button><button id="fDir">새 폴더</button><button id="fPut">업로드</button><button id="fEnd">닫기</button></header>
     <div class="in"><table><tbody id="fList"></tbody></table></div>
@@ -507,6 +503,7 @@ const SK = [["Ctrl", [0x11, 0x1D]], ["Alt", [0x12, 0x38]], ["Shift", [0x10, 0x2A
 const armed = new Set();                        // 켜 둔 조합키 (SK 의 번호 0 ~ 3)
 let used = "";
 const modBtn = [];
+let fullBtn;
 const syncMods = () => modBtn.forEach((b, i) => { b.classList.toggle("on", armed.has(i)); b.setAttribute("aria-pressed", armed.has(i)); });
 function combo(k) {                             // 켜 둔 조합키와 함께 한 번 눌렀다 뗌
   const m = [...armed].sort().map(i => SK[i][1]);
@@ -534,7 +531,7 @@ function button(text, fn, to) { const b = document.createElement("button"); b.te
       [T("브라우저 닫기"), () => { send(CMD, [BROWSERS]); note(T("서버의 브라우저를 모두 닫으라고 했습니다.")); }],
       [T("재시작(동반앱 무시)"), async () => { if (await box(T("서버 재시작(동반앱 무시)"), T("서버의 홈 도우미를 다시 시작합니다.\n이번에는 서버의 동반 실행 앱을 실행하지 않습니다.\n계속하시겠습니까?"), true)) send(CMD, [RESTART]); }], null,
       [T("FTP 접속"), ftpAsk]]), e),
-    e => button(T("전체 화면"), full, e),
+    e => fullBtn = button(T("전체 화면"), full, e),
     e => button(T("종료"), async () => { if (await box(T("원격 제어"), T("서버 연결을 종료합니까?\n(30초 동안 답이 없으면 연결을 유지합니다)"), true, 30)) end(T("연결을 끊었습니다.")); }, e));
 }
 $("kHan").onclick = () => tap(HAN);
@@ -586,22 +583,19 @@ function box(title, text, ask, sec, type) {
 let noteT = 0;
 function note(t, stay) { clearTimeout(noteT); $("job").textContent = t; if (!stay) noteT = setTimeout(() => $("job").textContent = "", 8000); }
 
-// ---- 전체 화면: 버튼 줄을 감추고, 마우스를 맨 위로 올리면 끝내기 버튼이 나옴
-let fullT = 0;
-const showUnfull = ms => { $("unfull").hidden = false; clearTimeout(fullT); fullT = setTimeout(() => { if ($("unfull").matches(":hover")) showUnfull(1000); else $("unfull").hidden = true; }, ms); };
+// ---- 전체 화면: 화면을 나눈 그대로 (오른쪽에 버튼 줄). 같은 버튼을 다시 누르면 끝냄
 async function full() {
+  if (document.fullscreenElement) return document.exitFullscreen();
   try { await $("view").requestFullscreen(); } catch (e) { return note(T("이 브라우저에서는 전체 화면을 쓸 수 없습니다.")); }
   if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});   // 되는 브라우저에서는 Esc, Alt+Tab, Win 도 서버로
   cv.focus();
 }
 document.addEventListener("fullscreenchange", () => {
   const on = !!document.fullscreenElement;
-  $("view").classList.toggle("full", on);
-  if (on) showUnfull(4000); else { clearTimeout(fullT); $("unfull").hidden = true; if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); }
+  fullBtn.textContent = T(on ? "전체 화면 끝내기" : "전체 화면");
+  if (!on && navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
   cv.focus();
 });
-$("unfull").onclick = () => document.exitFullscreen();
-addEventListener("mousemove", e => { if (document.fullscreenElement && e.clientY <= 1 && !pressed) showUnfull(2500); });
 
 // ---------------------------------------------------------------- 파일 주고받기
 const size = n => n < 1024 ? n + " B" : n < 1 << 20 ? (n / 1024).toFixed(0) + " KB" : n < 1 << 30 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
